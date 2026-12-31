@@ -2665,10 +2665,13 @@ function swap() {
     grounded = true;
     tell("POP! You grew onto the table.");
   } else tell(giant ? "GIANT · Jump twice to slam." : "TINY · Jump twice to glide.");
+  if(!giant&&stage===2&&!wingStep)tell("Bonus · Jump at the arrows, then glide.");
+  if(giant&&stage===3&&wingStep===1)tell("Jump twice by the smash target for your wing.");
   sound(giant ? "grow" : "shrink");
 }
 function fail() {
   state = "end";
+  gateVisible(false);
   renderStats(false);
   $("result").dataset.outcome = "failed";
   $("actionMeter").style.display = "none";
@@ -2704,6 +2707,14 @@ function renderStats(won) {
   if (bestChain>1 || slamHits) {
     const line=document.createElement("div");
     line.textContent=[bestChain>1?"Best streak  ×"+bestChain:"",slamHits?"Beetles slammed  "+slamHits:""].filter(Boolean).join("  ·  ");
+    host.append(line);
+  }
+  if (wingStep || won) {
+    const line=document.createElement("div");
+    line.textContent = wingStep===2 && won ? "★ Wing badge earned  ·  "+wingCount()+"/5" :
+      wingStep===2 ? "Finish the chapter to keep the badge" :
+      wingStep===1 ? "Wing 1/2  ·  Slam the smash target next time" :
+      "Bonus  ·  Glide through the hoop, then slam";
     host.append(line);
   }
   if (won) {
@@ -3254,6 +3265,10 @@ function drawMap() {
       mc.fillStyle = "#ffea99";
       mc.fillRect(X(s.o.position.x) - 1.6, Z(s.o.position.z) - 1.6, 3.2, 3.2);
     }
+  if(wingGate.visible){
+    mc.beginPath();mc.arc(X(5),Z(2),5,0,2*Math.PI);
+    mc.lineWidth=2;mc.strokeStyle="#ffc229";mc.stroke();
+  }
   let target = currentTarget();
   mc.strokeStyle = "#f8d46e88";
   mc.lineWidth = 1.4;
@@ -5818,7 +5833,7 @@ function selectChapter(i) {
       let name = ["Garden", "Orchard", "Night", "Desk", "Kitchen"][k];
       let b = document.createElement("button");
       b.disabled = number(k) > number(unlocked());
-      b.textContent = "0" + number(k) + " " + name + (records[k] ? " ✓" : "");
+      b.textContent = "0" + number(k) + " " + name + (wingMask&(1<<k) ? " ★" : records[k] ? " ✓" : "");
       b.classList.toggle("selected", i === k);
       b.onclick = () => selectChapter(k);
       return b;
@@ -5856,6 +5871,83 @@ function startWindow(){
  const wait=giant===required?0:phaseLeft;
  taskLeft=TASKS[stage]=wait+(required?GIANT:TINY);
 }
+// Optional two-form challenge. Chapter medals live outside the score save.
+const wingKey="massSwapWings1";
+let wingMask=0,wingStep=0;
+try {
+  const saved=Number(localStorage.getItem(wingKey));
+  if(Number.isInteger(saved)&&saved>=0&&saved<32)wingMask=saved;
+} catch {}
+function wingCount(){return order.filter(i=>wingMask&(1<<i)).length}
+function makeGate(){
+  const pieces=[],frame=new T.Group();
+  function part(geo,tint,x=0,y=0,z=0){
+    const item=new T.Mesh(geo,gold);
+    item.position.set(x,y,z);item.userData.tint=tint;pieces.push(item);
+    return item;
+  }
+  part(new T.TorusGeometry(1.04,.074,10,64),0xffab22);
+  part(new T.TorusGeometry(.99,.026,6,64),0xfff3ae);
+  for(let i=0;i<12;i++){
+    const a=i*Math.PI/6;
+    const gem=part(new T.OctahedronGeometry(.092),i%3?0xffef90:0x38fada,1.045*Math.sin(a),1.045*Math.cos(a));
+    gem.scale.y=1.55;gem.rotation.z=-a;
+  }
+  for(const side of [-1,1])for(let i=0;i<3;i++){
+    const feather=part(new T.SphereGeometry(1,12,6),[0xffdf6e,0xffae2d,0xf07829][i],
+      side*(1.34-.06*i),.18-i*.155);
+    feather.scale.set(.41-.055*i,.085,.054);feather.rotation.z=side*(.4-.14*i);
+  }
+  const trim=new T.MeshStandardMaterial({vertexColors:true,roughness:.34,metalness:.22,emissive:0x723106});
+  const hoop=packScenery(pieces,frame,trim,true);
+  pieces.forEach(part=>part.geometry.dispose());
+  hoop.rotation.y=Math.PI/2;
+  frame.position.set(5,1.84,2);frame.visible=false;scene.add(frame);
+  return frame;
+}
+const wingGate=makeGate();
+// Each pair of arrows is a single mesh. Aim toward the middle of the bridge.
+function launchMark(side){
+  const pieces=[];
+  for(const x of [-.22,.16])for(const z of [-1,1]){
+    const bar=new T.Mesh(new T.BoxGeometry(.56,.038,.13),gold);
+    bar.position.set(x,0,z*.198);
+    bar.rotation.y=z*.89;
+    bar.userData.tint=x>0?0xffe878:0xffa226;
+    pieces.push(bar);
+  }
+  const mark=packScenery(pieces,scene,new T.MeshBasicMaterial({vertexColors:true}),true);
+  pieces.forEach(o=>o.geometry.dispose());
+  mark.position.set(5+side*2.95,.12,2);
+  mark.rotation.y=side>0?Math.PI:0;
+  mark.visible=false;
+  return mark;
+}
+const launchMarks=[launchMark(-1),launchMark(1)];
+function gateVisible(on){
+  wingGate.visible=on;
+  for(const mark of launchMarks)mark.visible=on;
+}
+function tickGate(oldX,oldY,oldZ){
+  gateVisible(stage===2&&bridgeReady&&wingStep===0);
+  if(!wingGate.visible)return;
+  for(const mark of launchMarks)mark.position.y=.15+.045*Math.sin(time*5);
+  const center=wingGate.position;
+  const size=giant?.65:1;
+  wingGate.scale.setScalar(size);
+  if(giant||!gliding||grounded||oldX===pos.x)return;
+  // Test the segment through the plane, so fast movement cannot skip the hoop.
+  const t=(center.x-oldX)/(pos.x-oldX);
+  if(t<=0||t>1)return;
+  const y=oldY+(pos.y-oldY)*t+bodyHeight()*.5;
+  const z=oldZ+(pos.z-oldZ)*t;
+  if(Math.hypot(y-center.y,z-center.z)>.95)return;
+  wingStep=1;
+  gateVisible(false);
+  signal("WING  1/2  ·  GLIDE");
+  sound("collect");
+}
+
 // A second jump press activates a different airborne move for each form.
 let airborneSince=Infinity, gliding=false, slamming=false, waveAge=1;
 let lastStar=-Infinity, magnetUntil=0, chain=0, bestChain=0, slamHits=0;
@@ -5906,6 +5998,7 @@ function canTrick(){
     pos.y-platform(pos.x,pos.z,pos.y+.02)>.46;
 }
 function resetTricks(){
+  wingStep=0;gateVisible(false);
   stow();waveAge=1;shock.visible=false;
   lastStar=-Infinity;magnetUntil=chain=bestChain=slamHits=0;
   $('jump').textContent='JUMP';
@@ -5923,7 +6016,14 @@ function slamAt(y){
   waveAge=0;shock.visible=true;shock.position.set(pos.x,y+.065,pos.z);
   screenShake=.34;actionPulse=1;
   // A well-aimed landing can replace one of the three manual strikes.
-  if(stage===3&&inRange())use();
+  if(stage===3&&inRange()){
+    if(wingStep===1){
+      wingStep=2;
+      signal("WING  2/2  ·  FINISH TO KEEP");
+      sound("collect");
+    }
+    use();
+  }
   sound('smash');
 }
 function moveWave(dt){
@@ -6129,9 +6229,14 @@ function inRange() {
 function finish() {
   won = true;
   state = "end";
+  gateVisible(false);
   carryCat = !chapter;
   catFlight = 1;
   flame.visible = true;
+  if(wingStep===2){
+    wingMask|=1<<chapter;
+    try{localStorage.setItem(wingKey,String(wingMask))}catch{}
+  }
   records[chapter] = Math.max(records[chapter], score);
   try {
     localStorage.massSwapCampaign = JSON.stringify(records);
@@ -6211,6 +6316,18 @@ function use() {
   }
   startWindow();
   retarget();
+  if(stage===2){
+    const crossing=["the bridge to the switch","the bridge to the mill","the bridge to the lanterns","the pencil to the eraser","the ducks to the mixer"][chapter];
+    tell("Cross "+crossing+". Bonus · Glide through the hoop as Tiny.");
+    return;
+  }
+  if(stage===3){
+    gateVisible(false);
+    if(wingStep===1){
+      tell("Smash three times. Use a Giant slam for one hit to earn a wing.");
+      return;
+    }
+  }
   if (chapter >= 3) {
     tell(
       (chapter === 3
@@ -6390,7 +6507,9 @@ function loop(t) {
     jumpPulse = Math.max(0, jumpPulse - dt);
     const dx = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0) + jx;
     const dz = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0) + jy;
+    const oldX=pos.x,oldY=pos.y,oldZ=pos.z;
     moving=walkPhysics(dt,dx,dz);
+    tickGate(oldX,oldY,oldZ);
     starTick(dt);
     canopy.rotation.z=.07*Math.sin(time*5);
     const trickName=giant?"SLAM":"GLIDE";

@@ -30,6 +30,10 @@ Tiny accelerates and brakes quickly. Giant needs more stopping room. Both forms 
 - Press jump again in midair as Giant to slam down. The shockwave disables nearby beetles for ten seconds. Land within striking range during a smash task to score one strike.
 - Collect two stars within six seconds to attract nearby stars for five seconds. Each star still counts once.
 
+## Wing badges
+
+Each chapter has one optional badge. After opening the bridge, line up with the gold arrows as Tiny. Jump, then press Jump again in the air to glide through the hoop. At the smash objective, jump as Giant and press Jump again to slam onto the target. Finish the chapter to save your badge. Badges are separate from your 29-point record and add no time to the clock.
+
 ## Controls
 
 - Move with WASD or the arrow keys. Look with the mouse, scroll to zoom and press Space to jump.

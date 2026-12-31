@@ -50,6 +50,13 @@ reset();pos.set(-16.9,0,0);walkPhysics(.05,-1,1);
 check(pos.x>=-17+bodyRadius()&&pos.z>0,'wall slide');
 let q=shards[0];q.life=1;q.spin=4;q.o.position.set(-13,.1,0);q.v.set(2,-5,0);
 debrisStep(q,.02);check(q.v.y>0&&q.v.y<5&&q.o.position.y>=.06,'bounce');
+reset();stage=2;bridgeReady=true;pos.set(5.12,1.65,2);grounded=false;
+tickGate(4.9,1.65,2);check(wingStep===0,'ordinary jump');
+gliding=true;pos.z=3.04;tickGate(4.9,1.65,3.04);check(wingStep===0,'outside hoop');
+pos.z=2;tickGate(4.9,1.65,2);check(wingStep===1&&!wingGate.visible,'through hoop');
+swap();stage=3;pos.set(12,0,5.25);slamAt(0);
+check(wingStep===2&&wingMask===0,'pending badge');
+reset();check(wingStep===0&&wingMask===0,'retry clears pending badge');
 return true
 }
 """
