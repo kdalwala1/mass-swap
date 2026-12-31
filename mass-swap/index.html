@@ -1237,7 +1237,7 @@
   <body>
     <div id="hud">
       <div class="pill" id="phasecard">
-        <small>FORM · AUTO SWAP</small><strong id="form">TINY</strong><span id="phaseTime">Giant in 20s</span>
+        <small id="formLabel">FORM · AUTO SWAP</small><strong id="form">TINY</strong><span id="phaseTime">Giant in 20s</span>
         <div id="phasebar"><div id="phasefill"></div></div>
       </div>
       <div class="pill">
@@ -2538,6 +2538,8 @@ function jump() {
     return;
   }
   ledgeUntil = bufferedUntil = -1;
+  vaultJump = !giant && !shieldReady && grace <= 0;
+  vaulted = null;
   vy = giant ? 12.6 : 7.6;
   grounded = false;
   jumpPulse = 0.2;
@@ -2546,6 +2548,8 @@ function jump() {
 function swap() {
   if (state !== "play") return;
   screenShake = 0.22;
+  vaultJump = false;
+  vaulted = null;
   giant = !giant;
   phaseLeft = giant ? GIANT : TINY;
   if (giant) {
@@ -2597,7 +2601,11 @@ function renderStats(won) {
       (i < stage ? "   " + missionTimes[i] + "s" : "");
     host.append(line);
   }
-  if(loss){const hit=document.createElement("div");hit.textContent="Beetle penalties  −"+loss+"s";host.append(hit)}
+  if (loss || secondsSaved) {
+    const line = document.createElement("div");
+    line.textContent = "Beetles  −" + loss + "s  ·  Shield saved " + secondsSaved + "s";
+    host.append(line);
+  }
   if (won) {
     let line = document.createElement("strong");
     line.textContent =
@@ -5534,7 +5542,7 @@ function selectChapter(i) {
     (desktop
       ? "WASD move · Mouse look · Space jump · P pause"
       : "Joystick to move · Swipe to look · Hold the action button") +
-    " · Jump red beetles · Auto swap " +
+    " · Vault a beetle for a shield · Auto swap " +
     TINY +
     "s / " +
     GIANT +
@@ -5588,9 +5596,36 @@ function startWindow(){
 }
 const patrols=[];
 let grace=0,loss=0,alertTime=0;
+// A Tiny jump must pass above a live beetle and land without taking a hit.
+// Only the shield carries across size changes. No campaign save fields change.
+let vaultJump = false, vaulted = null, shieldReady = false, secondsSaved = 0;
+function setShield(ready) {
+  shieldReady = ready;
+  const label = $("formLabel");
+  label.textContent = ready ? "◆ SHIELD ×1" : "FORM · AUTO SWAP";
+  label.style.color = ready ? "#85ffe2" : "";
+}
+function shieldNotice(message) {
+  signal(message);
+  danger.style.background = "#075648";
+  danger.style.borderColor = "#85ffe2";
+  alertTime = 1.35;
+  sound("collect");
+}
+function landVault() {
+  if (vaultJump && vaulted && !giant && grace <= 0 &&
+      dist(vaulted.root.position.x, vaulted.z) >= .65) {
+    vaulted.claimed = true;
+    setShield(true);
+    shieldNotice("CLEAN JUMP  ·  SHIELD +1");
+  }
+  vaulted = null;
+  vaultJump = false;
+}
 const danger=document.createElement('div');
 danger.id='danger';$('controls').append(danger);
 function signal(text,hit=false){
+ danger.style.borderColor='';
  danger.textContent=text;danger.style.background=hit?'#a93125':'#6a3218';
  danger.hidden=false;alertTime=hit?1.2:.64;
 }
@@ -5631,8 +5666,10 @@ function setupPatrols(){
  if(chapter===2)routes[1]=[10.35,1.55,1.95,2.7];
  patrols.forEach((q,i)=>{
    [q.x,q.z,q.span,q.period]=routes[i];q.period+=.13*(5-n);
+   q.claimed=false;
    q.active=i<2+(n>=2)+(n>=4);q.root.visible=false;q.sleep=0;q.warned=0;
  });
+ vaultJump=false;vaulted=null;secondsSaved=0;setShield(false);
  grace=0;loss=0;alertTime=0;danger.hidden=true;
 }
 function patrolTick(dt){
@@ -5650,12 +5687,26 @@ function patrolTick(dt){
     if(d<1.72&&pos.y<.75){q.sleep=time+5;burst(xx,.34,q.z);sound('smash');screenShake=.13}
     continue;
    }
-   if(grace>0||pos.y>.79)continue;
+   if(grace>0)continue;
+   if(pos.y>.79){
+     if(vaultJump && !grounded && !q.claimed && d<.65) vaulted=q;
+     continue;
+   }
    if(d<2.9&&q.warned<time&&Math.abs(q.z-pos.z)<1.75){
     signal(desktop?'BEETLE  ·  SPACE TO JUMP':'BEETLE  ·  JUMP');sound('warning');q.warned=time+1.5;
    }
    if(d<.65){
     const penalty=Math.min(number(chapter)<3?2:3,stage%2?Math.max(0,Math.floor(taskLeft-phaseLeft-(stage===5?(chapter===2?10:8):4)+.001)):3);if(!penalty)continue;
+    vaultJump=false;vaulted=null;
+    if(shieldReady){
+      setShield(false);
+      secondsSaved+=penalty;
+      q.sleep=time+5;
+      q.root.visible=false;
+      grace=2;
+      shieldNotice("BLOCKED  ·  "+penalty+"s SAVED");
+      continue;
+    }
     taskLeft=Math.max(0,taskLeft-penalty);loss+=penalty;
     q.sleep=time+7;grace=2;effort=0;screenShake=.29;signal('HIT  −'+penalty+'s',true);sound('hit');
    }
@@ -5894,7 +5945,6 @@ function loop(t) {
       sound("warning");
     }
     vertical(dt);
-    if (grounded && time <= bufferedUntil) jump();
     jumpPulse = Math.max(0, jumpPulse - dt);
     let dx = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0) + jx,
       dz = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0) + jy,
@@ -5927,6 +5977,8 @@ function loop(t) {
       }
     }
     patrolTick(dt);if(taskLeft<=0){fail();return}
+    if (grounded && vaultJump) landVault();
+    if (grounded && time <= bufferedUntil) jump();
     let near = inRange();
     let held = !!keys[actionKeys[stage]] || touchAction;
     if (near && held && stage !== 3) actionPulse = Math.max(actionPulse, 0.35);

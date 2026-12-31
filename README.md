@@ -14,6 +14,8 @@ Nothing grows unless something else shrinks. Become Tiny to slip under obstacles
 
 Each task must be completed by the end of the next matching form. Move toward your next target while waiting for the automatic swap. Red dots on the minimap mark clockwork beetles. As Tiny, jump or dodge to avoid losing up to two seconds in the first two chapters and three seconds later. As Giant, step on beetles to disable them for five seconds.
 
+Jump directly over a moving beetle as Tiny and land safely to earn a shield. It survives automatic swaps and blocks the next beetle time penalty. You can carry one shield at a time and earn one per beetle per run. The results screen shows how much time you saved.
+
 ## Controls
 
 - Move with WASD or the arrow keys. Look with the mouse, scroll to zoom and press Space to jump.
@@ -27,7 +29,7 @@ Each level awards 20 points for objectives and up to nine collectible points. Ea
 
 From the repository root, run `python -m http.server 8000` and open [the local game](http://localhost:8000/mass-swap/). The full 3D game uses WebGL. If the browser disables WebGL, a software renderer draws the same 3D scene with simplified lighting and materials. Three.js r160 is bundled under its MIT license.
 
-Run the scripted campaign tests from the repository root with Python and Playwright installed. Install Chromium with `python -m playwright install chromium`, then run `python tests/campaign.py` and `python tests/touch.py`. They use accelerated simulation time and skip frame drawing. The touch simulation stubs pointer capture and cannot verify physical sensors.
+Run the scripted campaign tests from the repository root with Python and Playwright installed. Install Chromium with `python -m playwright install chromium`, then run `python tests/campaign.py`, `python tests/touch.py` and `python tests/beetle_vault.py`. They use accelerated simulation time and skip frame drawing. The touch simulation stubs pointer capture and cannot verify physical sensors.
 
 ## Previous project
 
