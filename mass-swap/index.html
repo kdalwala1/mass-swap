@@ -1241,7 +1241,9 @@
       #brief strong{color:#a5f2da}
       #menu #chapters{margin-top:13px}
       @media(max-height:540px){#menu #brief{gap:4px;margin-top:0}}
-    </style>
+    #menu #explore{background:#99f4d0;color:#103b30;width:100%;padding:12px 6px;border:0;border-radius:14px;font:bold 14px system-ui;cursor:pointer;margin:5px 0}
+@media(orientation:landscape) and (max-height:540px){#menu #explore{grid-column:2;padding:8px}}
+</style>
   </head>
   <body>
     <div id="hud">
@@ -1290,6 +1292,7 @@
           Pip is stranded across the stream. Find a way through before time runs out.
         </p>
         <div id="chapters"></div>
+        <button id="explore">FREE ROAM · BLOOM VALLEY</button>
         <button id="start">BEGIN ADVENTURE</button>
         <p style="font-size: 12px">
           Joystick / WASD to move · Move mouse / swipe to orbit · Scroll to zoom · Space to jump · F
@@ -2654,7 +2657,12 @@ function swap() {
   stow();
   giant = !giant;
   phaseLeft = giant ? GIANT : TINY;
-  if (giant) {
+  if(giant&&roaming){
+    for(const w of valley.walls)if(overlaps(w,pos.x,pos.z)&&pos.y<w.hi){
+      pos.y=w.hi;vy=0;grounded=true;
+    }
+  }
+  if (giant && !roaming) {
     pos.x = T.MathUtils.clamp(pos.x, -15.62, 15.62);
     pos.z = T.MathUtils.clamp(pos.z, -11.92, 11.92);
     for (let o of solids)
@@ -2666,6 +2674,10 @@ function swap() {
   }
   warnSecond = -1;
   swapFx = 1;
+  if(roaming){
+    tell(giant?'Double jump on an orange flower to slam.':'Run onto mint, then glide through the floating seed.');
+    sound(giant?'grow':'shrink');return;
+  }
   if (giant && pos.y === 1.35) {
     pos.y = 1.35;
     vy = 0;
@@ -2834,7 +2846,7 @@ function togglePause() {
   }
 }
 $("resume").onclick = togglePause;
-$("restartChapter").onclick = beginPlay;
+$("restartChapter").onclick = ()=>roaming?enterValley():beginPlay();
 $("pauseMobile").onclick = togglePause;
 function beginPlay() {
   reset();
@@ -2912,6 +2924,8 @@ document.addEventListener("mousemove", (e) => {
     mouseLook &&
     (document.pointerLockElement === cv || (matchMedia("(pointer:fine)").matches && e.target === cv))
   ) {
+    // Ignore the cursor warp when capture starts, before the first playable frame.
+    if(roaming && time<.15 && Math.hypot(e.movementX,e.movementY)>120)return;
     yaw -= e.movementX * 0.003;
     pitch = T.MathUtils.clamp(pitch + e.movementY * 0.003, 0.08, 0.62);
   }
@@ -2999,16 +3013,17 @@ function overlaps(o, x, z, r = bodyRadius()) {
 }
 function platform(x, z, limit = pos.y + 0.06) {
   let y = 0;
-  for (let o of solids) if (o.hi <= limit && overlaps(o, x, z, bodyRadius() * 0.8)) y = Math.max(y, o.hi);
+  for (let o of (roaming?valley.walls:solids)) if (o.hi <= limit && overlaps(o, x, z, bodyRadius() * 0.8)) y = Math.max(y, o.hi);
   if (bridgeReady && x > 3 && x < 7 && Math.abs(z - 2) < 1.28 && (limit >= 0.24 || grounded))
     y = Math.max(y, 0.24);
   return y;
 }
 function allowed(x, z) {
   let r = bodyRadius(), stepHeight=pos.y;
-  if (Math.abs(x) > 17 - r || Math.abs(z) > 13.3 - r) return false;
-  if (x > 3 && x < 7 && (!bridgeReady || Math.abs(z - 2) > 1.12)) return false;
-  for (let o of solids) {
+  if(roaming){if(Math.hypot(x,z)>47)return false}
+  else if (Math.abs(x) > 17 - r || Math.abs(z) > 13.3 - r) return false;
+  if (!roaming && x > 3 && x < 7 && (!bridgeReady || Math.abs(z - 2) > 1.12)) return false;
+  for (let o of (roaming?valley.walls:solids)) {
     if (!overlaps(o, x, z, r) || pos.y >= o.hi - 0.015 || pos.y + bodyHeight() <= o.lo + 0.015) continue;
     if (grounded && o.hi - pos.y <= (giant ? 0.62 : 0.16) && o.lo <= pos.y + 0.02) {
       stepHeight=Math.max(stepHeight,o.hi);
@@ -3018,6 +3033,7 @@ function allowed(x, z) {
       continue;
     return false;
   }
+  if(roaming){pos.y=stepHeight;return true}
   if (
     pos.y < 1 &&
     landmarks.some(
@@ -3083,7 +3099,7 @@ function debrisStep(q,dt) {
     v.y-=GRAVITY*h;
     const gap=p.x>3&&p.x<7;
     let floor=gap?(bridgeReady&&Math.abs(p.z-2)<1.12?.24:-2):0;
-    for(const o of solids){
+    for(const o of (roaming?valley.walls:solids)){
       if(o.hi<=oldY-r+.001&&o.hi>floor&&overlaps(o,p.x,p.z,r))floor=o.hi;
     }
     if(v.y<0&&p.y<=floor+r){
@@ -3110,7 +3126,7 @@ function vertical(dt) {
     let y1=y0+(vy+nextVy)*.5*dt;
     vy=nextVy;
     if (y1 > y0) {
-      for (let o of solids)
+      for (let o of (roaming?valley.walls:solids))
         if (overlaps(o, pos.x, pos.z) && y0 + bodyHeight() <= o.lo + 0.02 && y1 + bodyHeight() > o.lo) {
           y1 = o.lo - bodyHeight();
           vy = 0;
@@ -3166,7 +3182,7 @@ function adjustCamera(dt, offset, eye) {
   boomRay.set(boomCenter, boomDir);
   boomRay.far = offset + 0.1;
   let clear = offset;
-  for (let hit of boomRay.intersectObjects(cameraSolids, false)) {
+  for (let hit of boomRay.intersectObjects(roaming?valley.blockers:cameraSolids, false)) {
     if (!hit.object.visible || hit.object.parent?.visible === false) continue;
     clear = Math.max(0.05, hit.distance - 0.08);
     break;
@@ -3180,7 +3196,7 @@ function adjustCamera(dt, offset, eye) {
     );
     boomRay.set(boomCenter, elevated);
     const h = boomRay
-      .intersectObjects(cameraSolids, false)
+      .intersectObjects(roaming?valley.blockers:cameraSolids, false)
       .find((h) => h.object.visible && h.object.parent?.visible !== false);
     if (!h || h.distance > clear + 0.16) {
       clear = h ? Math.max(0.05, h.distance - 0.08) : offset;
@@ -5858,6 +5874,7 @@ function selectChapter(i) {
   retarget();
 }
 function homeScreen() {
+  if(roaming)valleyMode(false);
   clearControls();
   paused = false;
   resetTricks();
@@ -6025,6 +6042,10 @@ function trick(){
 function slamAt(y){
   waveAge=0;shock.visible=true;shock.position.set(pos.x,y+.065,pos.z);
   screenShake=.34;actionPulse=1;
+  if(roaming){
+    for(const s of valley.sites)if(s.big&&dist(s.x,s.z)<2.25)bloomHit(s);
+    sound('smash');return;
+  }
   // A well-aimed landing can replace one of the three manual strikes.
   if(stage===3&&inRange()){
     if(wingStep===1){
@@ -6045,7 +6066,7 @@ function moveWave(dt){
     ring.material.opacity=1-u*u;
   });
   for(const q of patrols){
-    if(!q.active||q.sleep>time||!q.root.visible)continue;
+    if(roaming||!q.active||q.sleep>time||!q.root.visible)continue;
     const p=q.root.position;
     if(Math.hypot(p.x-shock.position.x,p.z-shock.position.z,shock.position.y)<=radius){
       q.sleep=time+10;q.root.visible=false;slamHits++;
@@ -6194,6 +6215,235 @@ function patrolTick(dt){
     q.sleep=time+7;grace=2;effort=0;screenShake=.29;signal('HIT  −'+penalty+'s',true);sound('hit');
    }
  }
+}
+
+// Bloom Valley shares the keeper, physics and controls, but has its own continuous map.
+let roaming=false, valley;
+const groves=[
+  [0,-30,"Toadstool Wood",0xfa5435],
+  [33,0,"Prism Ridge",0x36ccd5],
+  [0,33,"Sunwheel Fields",0xffab22],
+  [-33,0,"Blossom Ruins",0xf889ae]
+];
+function makeValley(){
+  const world=new T.Scene(), walls=[], blockers=[], sites=[], mills=[];
+  world.background=new T.Color(0xa8e1ff);
+  world.fog=new T.Fog(0xc5ece7,28,88);
+  world.add(new T.HemisphereLight(0xfff7de,0x97b4ab,2.1));
+  const light=new T.DirectionalLight(0xffdfaa,2.4);
+  light.position.set(-20,34,14);world.add(light);
+  let seed=777;
+  function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+  const paint=new T.MeshStandardMaterial({vertexColors:true,roughness:.82});
+  const orb=new T.SphereGeometry(1,10,7),rockGeo=new T.DodecahedronGeometry(1),
+    cube=new T.BoxGeometry(), stem=new T.CylinderGeometry(.72,1,1,10),
+    spike=new T.CylinderGeometry(.02,1,1,6);
+  let batch=[];
+  function piece(geo,c,x,y,z,w,h=w,d=w){
+    const o=new T.Mesh(geo,paint);
+    o.scale.set(w,h,d);o.position.set(x,y,z);o.userData.tint=c;batch.push(o);return o;
+  }
+  function bake(parent=world){
+    const obj=packScenery(batch,parent,paint,true);batch=[];return obj;
+  }
+  function wall(x,z,r,h){
+    walls.push({x,z,hx:r,hz:r,lo:0,hi:h});
+    piece(orb,0x476447,x,.004,z,r*1.8,.018,r*1.65);
+  }
+  const field=new T.PlaneGeometry(140,140,140,140);
+  field.rotateX(-Math.PI/2);
+  const a=field.attributes.position,colors=[];
+  for(let i=0;i<a.count;i++){
+    const x=a.getX(i),z=a.getZ(i),r=Math.hypot(x,z);
+    const path=Math.min(Math.abs(r-32),Math.abs(x+Math.sin(z*.2)),Math.abs(z+Math.sin(x*.2)));
+    const c=new T.Color(Math.abs(z)>Math.abs(x)?z<0?0x8bba54:0xd1bb53:x>0?0x59b59e:0xb197ba);
+    c.lerp(new T.Color(0x96bf62),Math.max(0,1-r/30));
+    c.lerp(new T.Color(0xeac185),1-T.MathUtils.smoothstep(path,1,3));
+    c.multiplyScalar(.9+rnd()*.15+.05*Math.sin(x+.4*z));
+    colors.push(c.r,c.g,c.b);
+    if(r>48)a.setY(i,(r-48)*(.46+.23*Math.sin(x*.31)+.1*Math.cos(z)));
+  }
+  field.setAttribute('color',new T.Float32BufferAttribute(colors,3));field.computeVertexNormals();
+  // Bake soft shadows and mottled turf once. Reuse the field UVs in both renderers.
+  const atlas=document.createElement("canvas");
+  atlas.width=atlas.height=1024;
+  const ctx=atlas.getContext("2d");
+  ctx.fillStyle="#f5f6ed";ctx.fillRect(0,0,1024,1024);
+  const soil=paint.clone();soil.map=new T.CanvasTexture(atlas);
+  world.add(new T.Mesh(field,soil));
+  const tau=Math.PI*2;
+  for(let i=0;i<80;i++){
+    const angle=i*tau/80,r=51+rnd()*8,x=Math.sin(angle)*r,z=Math.cos(angle)*r,h=7+rnd()*19;
+    piece(rockGeo,i%2?0x508a78:0x49717b,x,0,z,5,h,6);
+    piece(orb,0xfffaf0,x*1.16,21+rnd()*8,z*1.16,7,2,4);
+  }
+  bake();
+  function flower(x,y,z,s,c){
+    for(let k=0;k<9;k++){
+      const b=k*tau/9;
+      piece(orb,k%2?c:0xffdf74,x+s*Math.sin(b),y,z+s*Math.cos(b),s*.43,s*.22,s*.81).rotation.y=b;
+    }
+    piece(orb,0xff9634,x,y+.07*s,z,.72*s,.34*s,.72*s);
+  }
+  for(let i=0;i<4;i++){
+    const [cx,cz,name,color]=groves[i],ux=cx/33,uz=cz/(cz===-30?30:33);
+    for(let j=0;j<8;j++){
+      const along=(j%4-1.5)*6,side=(j<4?1:-1)*(7+rnd()*3);
+      const x=cx+ux*along-uz*side,z=cz+uz*along+ux*side,h=5+rnd()*7;
+      if(i===0){
+        wall(x,z,1,h);
+        piece(stem,0xffdda1,x,h/2,z,1.15,h,1.15);
+        piece(orb,0xffca73,x,h-.3,z,3,.58,3);
+        piece(orb,color,x,h,z,3.2,1.7,3.2);
+        for(let k=0;k<8;k++)piece(orb,0xfff8d3,x+2.35*Math.sin(k*tau/8),h+1.12,z+2.35*Math.cos(k*tau/8),.42,.24,.42);
+      }else if(i===1){
+        wall(x,z,1.5,h);
+        for(let k=-1;k<=1;k++){
+          const v=h*(k?.55:1);
+          piece(stem,k?0x5595d1:color,x+k,v*.4,z,1,v*.8,1);
+          piece(spike,k?0xa297ff:0xb7fff3,x+k,v*.9,z,.73,v*.2,.73);
+        }
+      }else if(i===2){
+        if(j%2){wall(x,z,.5,h);piece(stem,0x537935,x,h*.5,z,.5,h,.5);flower(x,h,z,1.6,color)}
+        else{
+          wall(x,z,2,12);piece(stem,0xffdfab,x,5,z,2,10,2);piece(spike,0xa34028,x,11,z,2,3,2);
+          for(let k=0;k<3;k++)piece(stem,0x984e36,x,1+k*4,z,2.1-k*.21,.25,2.1);
+          bake();
+          for(let k=0;k<4;k++){
+            const b=k*tau/4;
+            piece(cube,k%2?0xffc942:0xfff2bb,2.45*Math.sin(b),2.45*Math.cos(b),0,.92,4.6,.22).rotation.z=-b;
+          }
+          piece(orb,0x87402c,0,0,0,.75);
+          const mill=bake();mill.position.set(x,8,z-2.3);mills.push(mill);
+        }
+      }else{
+        wall(x,z,1.4,h);piece(cube,0x897992,x,h/2,z,2.8,h,2.8);
+        for(let k=0;k<3;k++)piece(cube,0xd8b3a1,x,h*k/2,z,3.4,.55,3.4);
+        piece(orb,color,x,h+1,z,3,2.4,3);
+        piece(orb,0xffc7cb,x-1,h+2,z+.6,2.5,1.9,2.4);
+      }
+    }
+    bake();
+    // Each spring points outwards to a floating seed, with a separate slam pad beyond.
+
+    for(let k=0;k<2;k++){
+      const x=cx+ux*(k?6:-6),z=cz+uz*(k?6:-6);
+      flower(0,0,0,1.15,k?0xff8127:0x32efce);
+      const pad=bake();pad.position.set(x,.02,z);pad.scale.y=.22;
+      const ring=new T.Mesh(new T.TorusGeometry(1.65,.09,6,36),new T.MeshBasicMaterial({color:k?0xff7e18:0x18ffda}));
+      ring.rotation.x=-Math.PI/2;ring.position.set(x,.13,z);world.add(ring);
+      const gem=new T.Mesh(new T.OctahedronGeometry(.78),new T.MeshStandardMaterial({color:k?0xff862a:0xffed55,emissive:k?0x9a3300:0x867411,roughness:.23}));
+      gem.position.set(k?x:cx,k?1:5,k?z:cz);world.add(gem);
+      sites.push({x,z,ring,gem,pad,name,big:!!k,bit:1<<sites.length});
+    }
+  }
+  for(let j=0;j<8;j++){
+    for(let i=0;i<65;i++){
+      const r=5+rnd()*41,b=(j+rnd())*tau/8,x=r*Math.sin(b),z=r*Math.cos(b);
+      if(Math.min(Math.abs(x),Math.abs(z),Math.abs(r-32))<3)continue;
+      const h=.12+rnd()*.58;
+      for(let k=-1;k<=1;k++)piece(spike,k?0x71983c:0x497a44,x+k*.1,h*.42,z,.12,h,.11).rotation.z=-k*.45;
+      if(i%4===0)piece(rockGeo,i%3?0xffeb83:0xff98c1,x,h,z,.16);
+      if(r>14&&i%10===0){
+        piece(stem,0x74523b,x,2,z,.64,4,.64);
+        piece(rockGeo,0x519448,x,5,z,2.7,3,2.7);wall(x,z,.55,6);
+      }
+    }
+    bake();
+  }
+  // Simple proxies keep the camera ray independent of decoration density.
+  for(const w of walls){
+    const proxy=new T.Mesh(cube,paint);
+    proxy.position.set(w.x,w.hi*.5,w.z);
+    proxy.scale.set(w.hx*2,w.hi,w.hz*2);
+    proxy.updateMatrixWorld();blockers.push(proxy);
+    ctx.save();
+    ctx.translate(512+w.x*1024/140,512+w.z*1024/140);
+    ctx.rotate(-.72);
+    ctx.scale(15*w.hx+6*w.hi,15*w.hx+4);
+    const grad=ctx.createRadialGradient(.26,0,0,.26,0,.79);
+    grad.addColorStop(0,"#23374ad9");grad.addColorStop(.63,"#40546570");grad.addColorStop(1,"#34566000");
+    ctx.fillStyle=grad;ctx.fillRect(-1,-1,2.2,2);ctx.restore();
+  }
+  const image=ctx.getImageData(0,0,1024,1024);
+  for(let i=0;i<image.data.length;i+=4){
+    const shade=1-rnd()*.19;
+    for(let j=0;j<3;j++)image.data[i+j]*=shade;
+  }
+  ctx.putImageData(image,0,0);soil.map.needsUpdate=true;
+  piece(stem,0x377952,0,4,0,.5,8,.5);
+  flower(0,8,0,3,0xff566a);
+  const bloom=bake();
+  return {world,sites,mills,walls,blockers,bloom};
+}
+let petals=0,springLock=null;
+function valleyMode(active){
+  roaming=active;
+  if(active&&!valley)valley=makeValley();
+  (active?valley.world:scene).add(player,contact,shock);
+  $('act').style.display=active?'none':'';
+  $('clock').previousElementSibling.textContent=active?'BLOOM VALLEY':'TASK TIME LEFT';
+  $('restartChapter').textContent=active?'RETURN TO TRAIL':'RESTART CHAPTER';
+  if(active)document.querySelector('#pauseLayer small').textContent='BLOOM VALLEY';
+}
+function enterValley(){
+  valleyMode(true);
+  beginPlay();
+  pos.set(0,0,-15);pitch=.24;springLock=null;
+  try{petals=Number(localStorage.massSwapBloom1)&255}catch{}
+  tell('Pick any trail. Run onto a mint flower, then jump in the air to glide.');
+}
+$('explore').onclick=enterValley;
+function bloomHit(site){
+  if(petals&site.bit)return;
+  petals|=site.bit;
+  try{localStorage.massSwapBloom1=String(petals)}catch{}
+  sound(petals===255?'success':'collect');
+  signal(petals===255?'FULL BLOOM':site.name+'  +1');
+  if(petals===255)tell('All eight seeds! The valley’s heart has bloomed. Find it at the crossroads.');
+}
+function valleyTick(dt){
+  const {sites,mills,bloom}=valley;
+  let nearest=null,best=Infinity,count=0;
+  for(const mill of mills)mill.rotation.z+=dt*.72;
+  if(springLock&&dist(springLock.x,springLock.z)>1.9)springLock=null;
+  alertTime-=dt;if(alertTime<=0)danger.hidden=true;
+  for(const s of sites){
+    const d=dist(s.x,s.z),p=s.gem.position;
+    if(!s.big&&!giant&&grounded&&d<1.5&&springLock!==s){
+      springLock=s;jump();vy=13.5;
+      tell('Keep moving toward the seed. Press jump to glide!');
+    }
+    if(!s.big&&gliding&&!giant&&dist(p.x,p.z)<1.55&&Math.abs(pos.y+.2-p.y)<1.7)bloomHit(s);
+    const done=!!(petals&s.bit);
+    if(done)count++;
+    s.gem.visible=!done;s.gem.rotation.y+=dt*2;
+    s.ring.material.color.setHex(done?0x58be69:s.big?0xff781b:0x1affed);
+    s.pad.scale.y+=((done?1:.22)-s.pad.scale.y)*Math.min(1,dt*6);
+    if(!done&&s.big===giant&&d<best){nearest=s;best=d}
+  }
+  bloom.scale.setScalar(.13+.87*count/8);
+  const flying=nearest&&!giant&&!grounded&&best<10;
+  const x=nearest?(flying?nearest.gem.position.x:nearest.x):0;
+  const z=nearest?(flying?nearest.gem.position.z:nearest.z):0;
+  compass.style.display=nearest||count===8?'flex':'none';
+  compass.firstChild.style.transform='rotate('+(Math.atan2(x-pos.x,pos.z-z)+yaw)+'rad)';
+  compass.lastChild.textContent=Math.ceil(dist(x,z))+' m';
+  $('goal').textContent=nearest?(giant?'Slam orange flower':flying?'Glide into seed':'Run onto mint flower'):count===8?'Full bloom!':'Explore freely';
+  $('score').textContent=nearest?nearest.name:count===8?'Visit the crossroads':'Other seeds after swap';
+  $('zone').textContent='FREE ROAM  /  '+(groves.find(([a,b])=>dist(a,b)<15)?.[2]||'Crossroads');
+  $('clock').textContent=count+' / 8';
+  $('progress').textContent='Seeds';
+  $('taskfill').style.width=count*12.5+'%';
+  mc.fillStyle='#193e39';mc.fillRect(0,0,220,184);
+  mc.save();mc.translate(110,92);mc.scale(1.82,1.82);
+  function dot(x,z,r,c){mc.fillStyle=c;mc.beginPath();mc.arc(x,z,r,0,Math.PI*2);mc.fill()}
+  dot(0,0,48,'#548668');dot(0,0,33,'#a79e69');dot(0,0,31,'#508264');
+  mc.fillStyle='#a79e69';mc.fillRect(-1.5,-41,3,82);mc.fillRect(-41,-1.5,82,3);
+  dot(0,0,3,'#ff91aa');
+  for(const s of sites)dot(s.x,s.z,3,petals&s.bit?'#295939':s.big?'#ff9723':'#42fff0');
+  mc.translate(pos.x,pos.z);mc.rotate(-yaw);
+  mc.fillStyle='white';mc.beginPath();mc.moveTo(0,-5);mc.lineTo(-3,3);mc.lineTo(3,3);mc.fill();mc.restore();
 }
 
 selectChapter(unlocked());
@@ -6503,7 +6753,7 @@ function loop(t) {
     time += dt;
     actionPulse = Math.max(0, actionPulse - dt * 4);
     phaseLeft -= dt;
-    taskLeft -= dt;
+    if(!roaming)taskLeft -= dt;
     swapFx = Math.max(0, swapFx - dt * 2.5);
     if (taskLeft <= 0) {
       fail();
@@ -6524,8 +6774,7 @@ function loop(t) {
       pendingTrick = false;
       if (vy > 0 && canTrick()) trick();
     }
-    tickGate(oldX,oldY,oldZ);
-    starTick(dt);
+    if(!roaming){tickGate(oldX,oldY,oldZ);starTick(dt)}
     canopy.rotation.z=.07*Math.sin(time*5);
     const trickName=giant?"SLAM":"GLIDE";
     const ready=canTrick() || pendingTrick;
@@ -6533,6 +6782,10 @@ function loop(t) {
     if ($("jump").textContent!==label) $("jump").textContent=label;
     $("jump").classList.toggle("special",ready||gliding);
     moveWave(dt);
+    if(roaming){
+      if(grounded&&time<=bufferedUntil)jump();
+      valleyTick(dt);
+    }else{
     patrolTick(dt);if(taskLeft<=0){fail();return}
     if (grounded && vaultJump) landVault();
     if (grounded && time <= bufferedUntil) jump();
@@ -6552,6 +6805,7 @@ function loop(t) {
       (desktop ? "[" + actionKeys[stage].toUpperCase() + "] " : "") +
       (stage === 3 ? "STRIKE " + smashCount + "/3" : "HOLD TO " + actions[stage]);
     $("actionFill").style.width = (stage === 3 ? smashCount / 3 : effort / durations[stage]) * 100 + "%";
+    }
     if (moving && grounded) {
       stepClock += dt;
       if (stepClock > (giant ? 0.43 : 0.24)) {
@@ -6566,6 +6820,7 @@ function loop(t) {
     $("form").textContent = giant ? "GIANT" : "TINY";
     $("phasecard").classList.toggle("giant", giant);
     $("phasecard").classList.toggle("tiny", !giant);
+    if(!roaming){
     $("progress").textContent = stage + " / 6 tasks";
     $("goal").textContent = goals[stage] || "Complete";
     $("score").textContent =
@@ -6578,9 +6833,10 @@ function loop(t) {
     pointToGoal();
     let sec = Math.ceil(taskLeft);
     $("clock").textContent = Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
+    $("taskfill").style.width = (taskLeft / TASKS[stage]) * 100 + "%";
+    }
     $("phaseTime").textContent = (giant ? "Tiny" : "Giant") + " in " + Math.ceil(phaseLeft) + "s";
     $("phasefill").style.width = (phaseLeft / (giant ? GIANT : TINY)) * 100 + "%";
-    $("taskfill").style.width = (taskLeft / TASKS[stage]) * 100 + "%";
     $("phasecard").classList.toggle("urgent", phaseLeft <= 5);
     $("clock").style.color = taskLeft <= 5 ? "#ffb292" : "";
   }
@@ -6625,12 +6881,18 @@ function loop(t) {
   camera.near = visualScale > 0.6 ? 0.1 : 0.025;
   camera.fov += ((giant ? 58 : 66) - camera.fov) * Math.min(1, dt * 5);
   camera.updateProjectionMatrix();
+  if(roaming){offset+=1.25;eye+=.35}
   adjustCamera(dt, offset, eye);
   if (screenShake > 0) {
     camera.position.x += (Math.random() - 0.5) * screenShake * 0.25;
     camera.position.y += (Math.random() - 0.5) * screenShake * 0.18;
   }
   camera.lookAt(look);
+  if(roaming){
+    heroFrame(t,dt,moving);
+    renderer.render(valley.world,camera);
+    return;
+  }
   levelFrame(t);
   if(state!=='play')for(let q of patrols)q.root.visible=false;
   pipFrame(t);

@@ -2,6 +2,16 @@
 
 [Play MASS SWAP](https://kdalwala1.github.io/mass-swap/mass-swap/)
 
+## Free roam in Bloom Valley
+
+Select **Free Roam · Bloom Valley** on the title screen. Four trails link Toadstool Wood, Prism Ridge, Sunwheel Fields and Blossom Ruins in one continuous area. Follow the compass to a nearby seed for your current size or use the map to choose another route. Sizes swap automatically. There is no deadline.
+
+- As Tiny, run out from the crossroads onto a mint flower. Keep moving and press Jump in the air to glide through the floating seed.
+- As Giant, stand on an orange flower and press Jump twice to slam.
+- Collect all eight seeds to grow the flower at the crossroads. Seed progress saves separately in this browser. Pause and choose Return to Trail to get back to the starting path.
+
+## Timed campaign
+
 Nothing grows unless something else shrinks. Become Tiny to slip under obstacles and Giant to push, smash and rescue. The transformation runs on its own clock. Every objective has a separate deadline.
 
 ![The garden keeper in the new window light](mass-swap/keeper-1.5.jpg)
@@ -47,7 +57,7 @@ Each level awards 20 points for objectives and up to nine collectible points. Ea
 
 From the repository root, run `python -m http.server 8000` and open [the local game](http://localhost:8000/mass-swap/). The full 3D game uses WebGL. If the browser disables WebGL, a software renderer draws the same 3D scene with simplified lighting and materials. Three.js r160 is bundled under its MIT license.
 
-Run the scripted campaign tests from the repository root with Python and Playwright installed. Install Chromium with `python -m playwright install chromium`, then run `python tests/campaign.py`, `python tests/touch.py`, `python tests/beetle_vault.py` and `python tests/tricks.py`. They use accelerated simulation time and skip frame drawing. The touch simulation stubs pointer capture and cannot verify physical sensors.
+Run the scripted campaign tests from the repository root with Python and Playwright installed. Install Chromium with `python -m playwright install chromium`, then run `python tests/campaign.py`, `python tests/touch.py`, `python tests/beetle_vault.py`, `python tests/tricks.py` and `python tests/valley.py`. They use accelerated simulation time and skip frame drawing. The touch simulation stubs pointer capture and cannot verify physical sensors.
 
 ## Previous project
 
