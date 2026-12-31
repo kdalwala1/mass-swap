@@ -2430,6 +2430,7 @@ function reset() {
   vy = 0;
   grounded = true;
   jumpPulse = 0;
+  ledgeUntil = bufferedUntil = -1;
   yaw = 0;
   pitch = 0.24;
   zoom = 1;
@@ -2479,8 +2480,15 @@ function reset() {
 function dist(x, z) {
   return Math.hypot(pos.x - x, pos.z - z);
 }
+// Use simulation time so pausing freezes both input windows.
+let ledgeUntil = -1, bufferedUntil = -1;
 function jump() {
-  if (state !== "play" || paused || !grounded) return;
+  if (state !== "play" || paused) return;
+  if (!grounded && time > ledgeUntil) {
+    if (vy <= 0) bufferedUntil = time + 0.14;
+    return;
+  }
+  ledgeUntil = bufferedUntil = -1;
   vy = giant ? 12.6 : 7.6;
   grounded = false;
   jumpPulse = 0.2;
@@ -2549,7 +2557,10 @@ function renderStats(won) {
   }
 }
 $("start").onclick = beginPlay;
-$("jump").onclick = jump;
+$("jump").addEventListener("pointerdown", e => {
+  if (e.button === 0) jump();
+});
+$("jump").onclick = e => { if (e.detail === 0) jump() };
 let touchAction = false;
 $("act").onpointerdown = (e) => {
   e.preventDefault();
@@ -2874,6 +2885,7 @@ function vertical(dt) {
   } else {
     let floor = platform(pos.x, pos.z, pos.y + 0.06);
     if (pos.y > floor + 0.025) {
+      ledgeUntil = time + 0.1;
       grounded = false;
       vy = 0;
     } else pos.y = floor;
@@ -5833,6 +5845,7 @@ function loop(t) {
       sound("warning");
     }
     vertical(dt);
+    if (grounded && time <= bufferedUntil) jump();
     jumpPulse = Math.max(0, jumpPulse - dt);
     let dx = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0) + jx,
       dz = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0) + jy,
@@ -5851,6 +5864,7 @@ function loop(t) {
     if (grounded) {
       let floor = platform(pos.x, pos.z, pos.y + 0.06);
       if (pos.y > floor + 0.025) {
+        ledgeUntil = time + 0.1;
         grounded = false;
         vy = 0;
       } else pos.y = floor;
