@@ -1299,12 +1299,220 @@
   <script type="module">
 import * as T from "./three.module.min.js";
 const $ = (id) => document.getElementById(id);
+// Canvas mode shares the complete simulation, controls and save file.
+function makeCanvasView() {
+  const domElement = document.createElement("canvas"),
+    ctx = domElement.getContext("2d");
+  const backdrop = new Image();
+  backdrop.src = "./desk.jpg";
+  let w,
+    h,
+    ratio = 1;
+  function box2(x, z, a, b, c, r = 0.12) {
+    ctx.fillStyle = c;
+    ctx.beginPath();
+    ctx.roundRect(x - a / 2, z - b / 2, a, b, r);
+    ctx.fill();
+  }
+  function dot(x, z, a, c) {
+    ctx.beginPath();
+    ctx.arc(x, z, a, 0, Math.PI * 2);
+    ctx.fillStyle = c;
+    ctx.fill();
+  }
+  function draw() {
+    scene.updateMatrixWorld();
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.fillStyle = "#123a35";
+    ctx.fillRect(0, 0, w, h);
+    if (state === "menu") {
+      if (backdrop.naturalWidth) {
+        let m = Math.max(w / backdrop.width, h / backdrop.height);
+        ctx.drawImage(
+          backdrop,
+          (w - backdrop.width * m) * 0.72,
+          (h - backdrop.height * m) * 0.4,
+          backdrop.width * m,
+          backdrop.height * m,
+        );
+      }
+      return;
+    }
+    const s = Math.min(w, h) / (13 + visualScale * 2.25) / zoom;
+    ctx.save();
+    ctx.translate(w * 0.5, h * 0.54);
+    ctx.scale(s, s);
+    ctx.rotate(yaw);
+    ctx.translate(-pos.x, -pos.z);
+    const grass = ["#92be71", "#edbb64", "#405585", "#e9b478", "#bddecf"][
+      chapter
+    ];
+    const deep = ["#447c4c", "#ad5d38", "#2a3255", "#834e40", "#4a8e8a"][
+      chapter
+    ];
+    box2(0, 0, 64, 64, deep);
+    for (let i = 0; i < 115; i++) {
+      let a = i * 2.4,
+        x = 21 * Math.cos(a),
+        z = 17 * Math.sin(a);
+      dot(x, z, 1.9 + Math.sin(i) * 0.6, i % 2 ? "#14373066" : "#ffffff13");
+    }
+    box2(0, 0, 34.5, 27.1, "#f9e6b5", 0.48);
+    box2(0, 0, 34, 26.6, grass, 0.35);
+    if (chapter >= 3) {
+      for (let i = -12; i <= 12; i += 2) box2(0, i, 34, 0.045, "#41201620");
+      if (chapter === 4)
+        for (let i = -16; i <= 16; i += 2) box2(i, 0, 0.045, 26.5, "#41201620");
+    } else
+      for (let i = 0; i < 320; i++) {
+        let x = Math.sin(i * 11.31) * 16.8,
+          z = Math.cos(i * 5.44) * 13;
+        dot(x, z, 0.065, i % 5 ? "#072e241f" : "#fff6ad99");
+      }
+    box2(5, 0, 4, 27.1, chapter === 3 ? "#3e2b29" : "#439fb4");
+    for (let i = 0; i < 38; i++)
+      box2(
+        5 + Math.sin(i * 3 + time * 0.4) * 1.24,
+        -13 + i * 0.7,
+        0.63,
+        0.054,
+        "#ffffff66",
+      );
+    if (bridge.visible)
+      for (let i = 0; i < 9; i++) {
+        let x = 3 + i * 0.5;
+        if (i / 9 > 1 - bridgeOpening) continue;
+        box2(x, 2, 0.46, 2.3, chapter === 4 ? "#ffcf38" : "#915534");
+        box2(x, 1.94, 0.44, 2.2, chapter === 3 ? "#e79a35" : "#f0bc74");
+        dot(x, 1.13, 0.05, "#78432c");
+        dot(x, 2.8, 0.05, "#78432c");
+      }
+    for (let o of landmarks) {
+      dot(o.x, o.z, o.r + 0.26, deep);
+      dot(o.x - 0.06, o.z - 0.12, o.r + 0.1, "#f57543");
+      dot(o.x + 0.1, o.z - 0.1, 0.095, "#fff4ce");
+    }
+    for (let o of solids) {
+      if (o.hi <= 0 || (o.source && (!o.source.visible || stage >= 4)))
+        continue;
+      const x = o.x,
+        z = o.z,
+        a = o.hx * 2,
+        b = o.hz * 2;
+      ctx.globalAlpha = o.lo > 0 ? 0.38 : 1;
+      box2(x, z + 0.13, a, b, "#312a2c94");
+      box2(
+        x,
+        z,
+        a,
+        b,
+        chapter === 1
+          ? "#53713e"
+          : chapter === 2
+            ? "#81cce5"
+            : chapter === 4
+              ? "#4b8687"
+              : "#94503a",
+      );
+      if (a > 0.34 && b > 0.34) {
+        box2(
+          x,
+          z - 0.04,
+          a - 0.16,
+          b - 0.16,
+          chapter === 1
+            ? "#789943"
+            : chapter === 2
+              ? "#485391"
+              : chapter === 4
+                ? "#81b6b2"
+                : "#cc8150",
+        );
+        box2(x, z - b * 0.5 + 0.15, a - 0.32, 0.055, "#ffffff80");
+      }
+      ctx.globalAlpha = 1;
+    }
+    if (stage < 2) {
+      dot(0, -3, giant ? 1.23 : 1.78, "#495563");
+      dot(-0.1, -3.2, giant ? 1 : 1.5, chapter === 3 ? "#774436" : "#82919a");
+      dot(-0.47, -3.72, 0.21, "#ffffff77");
+    }
+    for (let a of stars)
+      if (!a.taken) {
+        ctx.save();
+        ctx.translate(a.x, a.z);
+        ctx.rotate(0.785);
+        box2(0, 0, 0.43, 0.43, "#a9742c", 0.02);
+        box2(0, 0, 0.34, 0.34, "#ffe056", 0.02);
+        ctx.restore();
+      }
+    if (stage < 6) {
+      const [x, z] = currentTarget();
+      ctx.save();
+      ctx.translate(x, z);
+      ctx.rotate(-yaw);
+      ctx.beginPath();
+      ctx.arc(0, 0, 0.88 + 0.09 * Math.sin(time * 5), 0, Math.PI * 2);
+      ctx.strokeStyle = "#ffe568";
+      ctx.lineWidth = 0.1;
+      ctx.stroke();
+      dot(0, 0, 0.61, "#174238");
+      ctx.fillStyle = "#fff7bd";
+      ctx.font = "bold .65px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(desktop ? actionKeys[stage].toUpperCase() : "!", 0, 0);
+      ctx.restore();
+    }
+    ctx.translate(pos.x, pos.z);
+    ctx.rotate(-yaw);
+    let r = 0.31 + 0.18 * visualScale;
+    dot(0, 0.1, r, "#1e282b57");
+    ctx.translate(0, -pos.y * 0.36);
+    ctx.scale(r, r);
+    dot(0, 0.12, 0.85, "#1b635b");
+    dot(0, 0, 0.86, "#fde7c6");
+    dot(0, -0.16, 0.88, "#a13422");
+    dot(0, -0.28, 0.83, "#ed5334");
+    for (let [x, y] of [
+      [-0.5, -0.3],
+      [0.32, -0.63],
+      [0.21, 0.13],
+    ])
+      dot(x, y, 0.15, "#fff2cc");
+    ctx.restore();
+    ctx.fillStyle = "#15362ffc";
+    ctx.fillRect(0, h - 20, 145, 20);
+    ctx.fillStyle = "#fff1d0";
+    ctx.font = "bold 10px sans-serif";
+    ctx.fillText("CANVAS  /  TOP VIEW", 12, h - 6);
+  }
+  return {
+    domElement,
+    shadowMap: {},
+    setPixelRatio(v) {
+      ratio = v;
+    },
+    setClearColor() {},
+    setSize(x, y) {
+      w = x;
+      h = y;
+      domElement.width = x * ratio;
+      domElement.height = y * ratio;
+      domElement.style.width = x + "px";
+      domElement.style.height = y + "px";
+    },
+    render: draw,
+  };
+}
+
 let renderer;
 try {
-  renderer = new T.WebGLRenderer({ antialias: true });
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("webgl2", {antialias:true}) || canvas.getContext("webgl", {antialias:true});
+  renderer = context ? new T.WebGLRenderer({ canvas, context, antialias: true }) : makeCanvasView();
 } catch (e) {
-  $("error").style.display = "block";
-  throw e;
+  renderer = makeCanvasView();
 }
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.4));
 renderer.setSize(innerWidth, innerHeight);
