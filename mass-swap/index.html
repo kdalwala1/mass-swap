@@ -1448,8 +1448,16 @@ scene.add(sun);
 // One forward pass. Use the active sun and moon colors in view space,
 // so the lighting follows both the orbit camera and the chapter.
 if (renderer.isWebGLRenderer) {
-  const standard = T.ShaderLib.standard;
-  standard.fragmentShader = standard.fragmentShader.replace(
+  // Three r160 dispatches MeshStandardMaterial through the physical program.
+  const standard = T.ShaderLib.physical;
+  const localVarying = "#ifdef MS_KEEPER\nvarying vec3 msLocal;\n#endif\n";
+  standard.vertexShader = localVarying + standard.vertexShader.replace("#include <begin_vertex>",`
+    #include <begin_vertex>
+    #ifdef MS_KEEPER
+      msLocal = position;
+    #endif
+  `);
+  standard.fragmentShader = localVarying + standard.fragmentShader.replace(
     '#include <opaque_fragment>', `
     #if NUM_DIR_LIGHTS > 0
       vec3 msKey = directionalLights[0].color;
@@ -1463,7 +1471,7 @@ if (renderer.isWebGLRenderer) {
       vec3 msBounce = mix(vec3(.88,.79,.72), vec3(.74,.84,1.04), msSky);
       outgoingLight += reflectedLight.indirectDiffuse * (msBounce - 1.0);
       // Broad sky reflection on polished surfaces, fine edge light on yarn.
-      vec3 msCool = msKey.bgr * vec3(.58,.73,.98);
+      vec3 msCool = msKey.bgr * vec3(.48,.58,.76);
       msCool = mix(msCool, msKey, step(msKey.r,msKey.b));
       vec3 msF0 = mix(vec3(.045), diffuseColor.rgb, metalnessFactor);
       outgoingLight += msCool * msWindow * msGloss * (msF0 + .10 * msEdge) * .72;
@@ -1472,6 +1480,72 @@ if (renderer.isWebGLRenderer) {
       float msHeight = cameraPosition.y - dot(vViewPosition, msUp);
       float msBase = (1.0-smoothstep(.0,.46,msHeight)) * (1.0-abs(dot(msUp,normal)));
       outgoingLight *= 1.0 - .21 * msBase;
+      // Wrap the warm window light around the miniature. Work in linear space.
+      vec3 msWorldN = normal * mat3(viewMatrix);
+      vec3 msWorld = cameraPosition - vViewPosition * mat3(viewMatrix);
+      float msDay = smoothstep(.28,1.3,msKey.r);
+      vec3 msRimColor = mix(vec3(.27,.49,1.),vec3(1.,.79,.45),msDay);
+      vec3 msBack = normalize(vec3(.67,.53,-.85));
+      float msWrap = saturate(dot(msWorldN,msBack)*.82+.18);
+      float msFresnel = (1.-msFacing)*(1.-msFacing);
+      #ifdef MS_ROOM
+        // A soft projected window frame on the desk and kitchen counter.
+        vec2 pane = msWorld.xz + msWorld.y*vec2(.46,-.68);
+        pane.x += pane.y*.31;
+        vec2 bars = abs(fract((pane+vec2(2.,.8))/vec2(7.,5.8))-.5);
+        vec2 litPane = smoothstep(vec2(.008),vec2(.084),bars);
+        float lightPool = 1.-smoothstep(.58,1.18,length((pane-vec2(-4.,-3.))*vec2(.052,.077)));
+        float shaft = lightPool*litPane.x*litPane.y;
+        float upward = smoothstep(.0,.9,msWorldN.y);
+        outgoingLight *= mix(vec3(.64,.74,.90),vec3(1.12,1.03,.93),shaft);
+        outgoingLight += (.035+.35*shaft)*diffuseColor.rgb*vec3(1.,.76,.44)*upward;
+        outgoingLight += msWrap*msFresnel*vec3(.24,.19,.11);
+        // Wide reflection of the window on lacquer and porcelain.
+        vec3 ray = msReflection * mat3(viewMatrix);
+        float glaze = smoothstep(.72,.995,dot(ray,normalize(vec3(.06,.48,-1.))));
+        outgoingLight += (.016+.28*msGloss)*glaze*vec3(.8,.97,1.);
+        float contactAO = texture2D(counterAO,msWorld.xz*.025+.5).r;
+        outgoingLight *= mix(contactAO,1.,smoothstep(.02,.52,abs(msHeight)));
+      #endif
+      #ifdef MS_KEEPER
+        float msSilk = msFresnel*(.17+.91*msWrap);
+        outgoingLight += msRimColor*(msSilk*.38 + .07*msWrap*msWrap);
+        outgoingLight += vec3(.06,.10,.145)*max(0.,-msWorldN.x)*(.26+msFresnel);
+        #ifdef MS_FACE
+          // Warm cheek scatter and a soft shadow cast by the cap brim.
+          float skinMask = smoothstep(.5,.88,diffuseColor.r);
+          float brim = smoothstep(-.09,.175,msLocal.y);
+          float chin = 1.-smoothstep(-.305,-.18,msLocal.y);
+          vec2 eyeDelta = vec2(abs(msLocal.x)-.144,msLocal.y+.01);
+          float socket = (1.-smoothstep(.055,.104,length(eyeDelta)))*step(.22,msLocal.z);
+          outgoingLight *= 1.-.34*brim-.18*chin-.24*socket;
+          outgoingLight += skinMask*vec3(.26,.088,.045)*(.36+msWrap+msFresnel)*(1.-brim);
+          float cheek = 1.-smoothstep(.01,.105,length(vec2(abs(msLocal.x)-.225,msLocal.y+.089)));
+          outgoingLight += vec3(.18,.02,.012)*cheek*step(.15,msLocal.z);
+        #endif
+        #ifdef MS_LOCKS
+          float strand = sin(260.*msLocal.x+120.*msLocal.z+sin(19.*msLocal.y)*3.);
+          float band = 1.-smoothstep(.02,.25,abs(msWorldN.y-.13));
+          outgoingLight *= .94+.06*strand;
+          outgoingLight += vec3(.17,.069,.029)*band*(.58+.16*strand)*(.4+.6*msDay);
+        #endif
+        #ifdef MS_CLOTH
+          // Woven fibers catch grazing light, especially along the rolled brim.
+          float nap = (1.-msFacing)*(.31+.69*msSky);
+          outgoingLight += nap*(.10*sqrt(diffuseColor.rgb)+.026)*msRimColor;
+          outgoingLight += .09*msWrap*sqrt(diffuseColor.rgb);
+        #endif
+        #ifdef MS_EYES
+          vec2 eyeUV = msLocal.xy / vec2(.063,.074);
+          float iris = 1.-smoothstep(.70,.93,length(eyeUV));
+          outgoingLight *= 1.-.43*iris;
+          outgoingLight += iris*vec3(.31,.13,.034)*smoothstep(.12,.84,-eyeUV.y);
+          float glass = smoothstep(.43,.89,eyeUV.y);
+          outgoingLight += vec3(.11,.19,.26)*glass*iris;
+          outgoingLight += vec3(1.6,1.45,1.15)*smoothstep(.74,.96,diffuseColor.b);
+        #endif
+      #endif
+
     #endif
     #include <opaque_fragment>`
   );
@@ -1555,6 +1629,7 @@ function painted(style){
 function printSurface(g,kind,x,y,z,w,d,rot,u=1,v=1){
  const map=painted(kind);map.repeat.set(u,v);
  let m=new T.MeshStandardMaterial({map,roughness:kind==='tile'?.36:.86});
+ if(kind==='tile'||kind==='sketch')m.userData.indoor=true;
  if(kind==='moon'){m.emissiveMap=map;m.emissive.setHex(0x6ca4dd)}
  let o=mesh(new T.PlaneGeometry(w,d),m,x,y,z,g);o.rotation.set(-Math.PI/2,0,rot);o.castShadow=false
 }
@@ -3646,6 +3721,11 @@ function initHero(){
  const fabric=new T.MeshStandardMaterial({roughness:.81,vertexColors:true,side:T.DoubleSide});
  const wool=finishSurface(fabric.clone(),'weave'),felt=finishSurface(fabric.clone(),'felt');
  const enamel=new T.MeshStandardMaterial({roughness:.29,vertexColors:true,side:T.DoubleSide});
+ const portrait=fabric.clone(),locks=fabric.clone();
+ for(const m of [fabric,wool,felt,enamel,portrait,locks])m.defines.MS_KEEPER=1;
+ portrait.defines.MS_FACE=1;locks.defines.MS_LOCKS=1;
+ wool.defines.MS_CLOTH=felt.defines.MS_CLOTH=1;
+ enamel.defines.MS_EYES=1;
  // Build each moving part in its joint's local space, with painted vertex colours.
  let bucket=[];
  function add(geo,c,x=0,y=0,z=0){
@@ -3661,7 +3741,7 @@ function initHero(){
    }
    bucket=[];return material.map?unwrap(o,2.65):o
  }
- function bead(c,x,y,z,a,b=a,d=a){let o=add(new T.SphereGeometry(1,12,8),c,x,y,z);o.scale.set(a,b,d);return o}
+ function bead(c,x,y,z,a,b=a,d=a){let o=add(new T.SphereGeometry(1,a>.04?24:12,a>.04?16:8),c,x,y,z);o.scale.set(a,b,d);return o}
  // Closed cross sections lofted along a hand-shaped profile, with variable curvature.
  function loft(c,rows,n=24,warp=null,power=1){
   let xyz=[],rgb=[],ix=[],v=new T.Color(),pow=x=>Math.sign(x)*Math.pow(Math.abs(x),power);
@@ -3683,7 +3763,7 @@ function initHero(){
  h.head=group(model);h.eyes=[];h.shines=[];h.stride=0;h.run=0;h.blink=2;h.prev=true;h.prevG=false;
  loft(skin,[[-.307,.001],[-.301,.117,.14,.04,0,.68],[-.27,.209,.22,.045,0,.82],[-.21,.304,.288,.04],[-.137,.361,.327,.035],[-.07,.38,.344,.03],[.018,.374,.348,.019],[.123,.361,.329,.01,0,.92],[.21,.323,.31,0,0,.74],[.29,.198],[.33,.001]],48,(p,a,j,c)=>{
   let u=Math.abs(p.x),falloff=Math.exp(-(((u-.217)/.085)**2+((p.y+.091)/.058)**2));
-  if(p.z>0)c.lerp(new T.Color(0xf36a55),falloff*.87);
+  if(p.z>0)c.lerp(new T.Color(0xef5650),falloff*.98);
  },.94);
  for(let sign of [-1,1]){
   bead(skin,sign*.368,-.07,.007,.069,.096,.058);bead(0xdf7459,sign*.393,-.076,.05,.027,.053,.017);
@@ -3692,22 +3772,23 @@ function initHero(){
  }
  bead(0xee8150,0,-.076,.377,.042,.031,.038);
  cord(0x64262c,.011,[[-.073,-.125,.357],[-.028,-.155,.359],[.019,-.157,.36],[.075,-.122,.357]],14,true);
+ finish(h.head,portrait);
  // Sculpted tapered curls around the face and nape.
  for(let i=-9;i<=9;i++){
    let a=i*2*pi/19,front=Math.cos(a),u=Math.sin(a),l=front>.6?.061+.022*Math.sin(i*1.5):-.19+.035*Math.cos(4*i);
-   let o=loft(i%2?0x642e25:0x482028,[[l,.002,.002,.366,-.061],[l+.04,.056,.044,.354,-.025],[l+.09,.083,.062,.35],[.16,.108,.074,.327,.014],[.228,.079,.055,.31,.03],[.28,.002,.002,.25]],14);
+   let o=loft(i%2?0x642e25:0x482028,[[l,.003,.004,.366,-.061],[l+.014,.034,.023,.365,-.046],[l+.04,.056,.044,.354,-.025],[l+.083,.079,.062,.35],[Math.max(.157,l+.098),.104,.069,.327,.014],[.228,.079,.055,.31,.03],[.28,.002,.002,.25]],22);
    o.rotation.y=a+(front>.6?.065:0)
  }
- finish(h.head);
+ finish(h.head,locks);
  for(let side of [-1,1]){
   let eye=group(h.head);eye.position.set(.144*side,-.011,.347);eye.rotation.y=side*.32;
   bead(0x441d26,0,.004,0,.067,.077,.024);
   bead(0xfff7d6,0,-.003,.006,.063,.072,.023);
-  bead(0x68311b,-side*.006,-.002,.019,.053,.068,.021);
-  bead(ink,-side*.006,.007,.029,.046,.055,.017);
+  bead(0x854022,-side*.006,-.002,.021,.055,.067,.021);
+  bead(ink,-side*.006,.007,.032,.046,.055,.017);
   bead(0xf4a239,-side*.01,-.048,.035,.022,.008,.005);
-  bead(0xffffff,-.019,.028,.046,.016,.016,.006);
-  bead(0xffffff,.022,-.012,.046,.007);
+  bead(0xffffff,-.019,.028,.049,.014,.014,.005);
+  bead(0xffffff,.022,-.012,.049,.006);
   h.eyes.push(eye);h.shines.push(finish(eye,enamel))
  }
  // Asymmetric chanterelle cap. Radial fluting continues underneath its rolled lip.
@@ -4538,6 +4619,82 @@ const oldBlocks = solids.slice(),
 const rooms = {};
 let room = null,
   extra = [];
+// A painted valley beyond the windows. This is a single opaque draw on both renderers.
+function windowView(parent,x,y,z,w,h){
+ const c=document.createElement('canvas');c.width=1024;c.height=1024;
+ const ctx=c.getContext('2d');
+ let seed=724;
+ const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const sky=ctx.createLinearGradient(0,0,0,980);
+ sky.addColorStop(0,'#4aade2');sky.addColorStop(.44,'#a3def0');sky.addColorStop(.73,'#fff0bd');sky.addColorStop(1,'#ffb991');
+ ctx.fillStyle=sky;ctx.fillRect(0,0,1024,1024);
+ function disc(x,y,r,c){
+   ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill()
+ }
+ function haze(x,y,r,color){
+  let light=ctx.createRadialGradient(x,y,0,x,y,r);
+  light.addColorStop(0,color);light.addColorStop(1,'rgba(255,243,191,0)');disc(x,y,r,light)
+ }
+ ctx.save();ctx.scale(1,1.33);
+ for(const [x,y,r] of [[144,178,85],[614,236,53],[937,120,83],[335,325,31],[795,358,47]]){
+   haze(x,y,2.2*r,'#fff9eaba');
+   for(let k=0;k<12;k++){
+    const dx=(rnd()-.5)*r*2.9,t=r*(.2+rnd()*.43);
+    let puff=ctx.createLinearGradient(0,y-t*1.6,0,y+t*.4);
+    puff.addColorStop(0,'#fffbe9');puff.addColorStop(1,'#e5f6f580');
+    disc(x+dx,y-t*.4,t,puff)
+   }
+ }
+ haze(793,215,343,'#fff9dafa');disc(793,215,39,'#ffffed');ctx.restore();
+ for(let k=0;k<4;k++){
+   const tone=['#a2c8c8','#80b7b5','#669e97','#407e78'][k];
+   for(let x=0;x<1064;x+=6){
+     let y=660+k*78+54*Math.sin(x*.009+k)+24*Math.cos(x*.013-k);
+     ctx.fillStyle=tone;ctx.fillRect(x,y,7,1024-y);
+     disc(x,y,6+rnd()*(12+5*k),tone)
+   }
+ }
+ for(let i=0;i<195;i++){
+   let x=rnd()*1024,y=rnd()*1024;
+   if (Math.min(x,1024-x) < 84+60*Math.sin(y*.014) || y>950){
+    disc(x,y,8+42*rnd(),['#58984795','#abcc55a0','#267e699e','#ffee8952'][i%4])
+   }
+ }
+ haze(741,477,379,'#fff5d86b');
+ const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;
+ const plane=mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map,toneMapped:false,fog:false}),x,y,z,parent);
+ plane.castShadow=plane.receiveShadow=false
+}
+// Bake the footprints of stationary props once. The soft contact shading
+// stays in place even when low frame rates turn dynamic shadows off.
+function shadeCounter(g,blocks,desk){
+ if(!renderer.isWebGLRenderer)return;
+ const c=document.createElement('canvas');c.width=c.height=512;
+ const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,512,512);
+ const footprints=blocks.filter(o=>o.hi>.09&&o.lo<1&&!o.source &&
+    (!desk || !(o.x===0&&o.z===-3 || o.z===8 || o.x===9&&o.z===5)));
+ for(const [blur,opacity] of [[17,.40],[5,.29]]){
+  ctx.filter='blur('+blur+'px)';ctx.fillStyle='rgba(0,0,0,'+opacity+')';
+  ctx.beginPath();
+  for(let o of footprints){
+    ctx.rect(256+(o.x-o.hx)*12.8,256+(o.z-o.hz)*12.8,o.hx*25.6,o.hz*25.6)
+  }
+  ctx.fill()
+ }
+ const baked=new T.CanvasTexture(c);baked.flipY=false;
+ const seen=new Set();
+ g.traverse(o=>{
+   let m=o.material;
+   if(!m?.isMeshStandardMaterial||!m.userData.indoor||seen.has(m))return;
+   seen.add(m);
+   m.defines.MS_ROOM=1;
+   m.onBeforeCompile=shader=>{
+     shader.uniforms.counterAO={value:baked};
+     shader.fragmentShader='uniform sampler2D counterAO;\n'+shader.fragmentShader
+   }
+ })
+}
+
 function mount(i) {
   let inside = i >= 3;
   gardenGroup.visible = !inside;
@@ -4561,6 +4718,7 @@ function mount(i) {
       blocks = [];
     scene.add(g);
     const props = [null, makeOrchard, makeNight, makeDesk, makeKitchen][i](g, blocks);
+    if (inside) shadeCounter(g,blocks,i===3);
     rooms[i] = { g, blocks, props };
   }
   Object.values(rooms).forEach((r) => (r.g.visible = r === rooms[i]));
@@ -4623,7 +4781,7 @@ function levelFrame(t) {
 // Sunlit workroom. All moving pieces and colliders use desk-local coordinates.
 function makeDesk(g, blocks) {
   printSurface(g,'sketch',-12.25,.012,-.95,6,4.3,-.13);
- const maple=finishSurface(mat(0xe8ad73),'maple');
+ const maple=finishSurface(mat(0xe8ad73),'maple');maple.userData.indoor=true;maple.roughness=.49;
   const ink = 0x273044,
     birch = 0xf3b77a,
     oak = 0xa4502e,
@@ -4639,6 +4797,7 @@ function makeDesk(g, blocks) {
   const cube = new T.BoxGeometry(1, 1, 1),
     sphere = new T.SphereGeometry(1, 14, 9),
     paint = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.71 });
+  paint.userData.indoor=true;
   function group(x, y, z, p = g) {
     let root = new T.Group();
     p.add(root);
@@ -4783,9 +4942,7 @@ function makeDesk(g, blocks) {
   for (let s of [-1, 1])
     for (let i = 0; i < 6; i++) ell(i % 2 ? 0xdb6741 : 0xb74631, s * (16 + i * 0.9), 11, -31, 0.89, 16, 1.1);
   cast(g, false);
-  b(0x94dafa, 0, 10, -33.36, 32, 24, 0.11);
-  for (let i = 0; i < 7; i++) ell(0xfff5e6, -13 + 4 * i, 15 + Math.sin(i * 4) * 5, -33.16, 2.7, 0.95, 0.11);
-  cast(g, false, new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
+  windowView(g,0,10,-33.36,32,24);
   // Art supplies at the perimeter. Paperbacks, ruler, colored pencils, swing-arm lamp.
   function pencil(x, y, z, c, length, r) {
     const back=x-length/2,front=x+length/2;
@@ -5053,6 +5210,7 @@ function makeKitchen(g, blocks) {
   let fixed = group();
   const paint = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.54 }),
     palette = new Map();
+  paint.userData.indoor=true;
   const cube = new T.BoxGeometry(),
     sphere = new T.SphereGeometry(1, 12, 8);
   function shape(geo, c, x, y, z, p = fixed) {
@@ -5146,9 +5304,7 @@ function makeKitchen(g, blocks) {
     for (let i = -10; i <= 10; i++)
       B(3.95, 1.94, 0.24, (i + j) % 5 ? sage : 0x589c97, i * 4 + (j % 2) * 2, j * 2 - 3, -18.38);
   B(80, 0.4, 0.45, deep, 0, 5.4, -18);
-  B(20, 15, 0.5, 0x98d9ec, 1, 12, -18);
-  for (let i = 0; i < 9; i++) E(2, 1, 0.3, flour, -6 + i * 1.8, 9 + Math.sin(i) * 0.8, -17.6);
-  E(1.65, 1.65, 0.25, 0xffdf88, 6, 15, -17.55);
+  windowView(g,1,12,-17.78,20,15);
   for (let x of [-9, 1, 11]) B(0.52, 15, 0.8, porcelain, x, 12, -17.2);
   for (let y of [4.55, 12, 19.5]) B(20.5, 0.5, 0.85, porcelain, 1, y, -17.2);
   B(22, 0.55, 3, flour, 1, 4.1, -16.9);
@@ -5872,6 +6028,84 @@ function use() {
   );
 }
 
+// Keep the character and the controls sharp. The portrait pass runs only
+// on the title screen on desktop GPUs with floating-point render targets.
+let portraitLens;
+function drawPortrait(){
+  if(!portraitLens){
+    const target=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,samples:2});
+    target.depthTexture=new T.DepthTexture(1,1,T.UnsignedIntType);
+    const uniforms={
+      picture:{value:target.texture},depthImage:{value:target.depthTexture},
+      resolution:{value:new T.Vector2()},focus:{value:8},clipPlane:{value:new T.Vector2()}
+    };
+    const lens=new T.ShaderMaterial({
+      uniforms,depthTest:false,depthWrite:false,
+      vertexShader:`varying vec2 vUv;
+        void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+      fragmentShader:`
+        varying vec2 vUv;
+        uniform sampler2D picture, depthImage;
+        uniform vec2 resolution, clipPlane;
+        uniform float focus;
+        float rangeAt(vec2 p){
+          float d=texture2D(depthImage,p).r;
+          return clipPlane.x*clipPlane.y/mix(clipPlane.y,clipPlane.x,d);
+        }
+        void main(){
+          float depth=rangeAt(vUv);
+          float blur=smoothstep(1.3,8.,depth-focus);
+          vec3 color=texture2D(picture,vUv).rgb;
+          if(blur>.025){
+            vec2 delta=vec2(.213,0.);
+            mat2 turn=mat2(-.73737,.67549,-.67549,-.73737);
+            float total=1.;
+            for(int i=0;i<14;i++){
+              delta=turn*delta;
+              vec2 p=vUv+delta*sqrt(float(i)+1.)*blur*clamp(resolution.y*.007,3.,8.)/resolution;
+              float weight=smoothstep(1.1,2.,rangeAt(p)-focus);
+              color+=texture2D(picture,p).rgb*weight;
+              total+=weight;
+            }
+            color/=total;
+          }
+          vec2 edge=vUv-.5;
+          color*=1.-.38*dot(edge,edge);
+          gl_FragColor=vec4(color,1.);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`
+    });
+    const quad=new T.Mesh(new T.PlaneGeometry(2,2),lens);
+    quad.frustumCulled=false;
+    portraitLens={target,quad,uniforms};
+  }
+  const {target,quad,uniforms}=portraitLens;
+  const size=renderer.getDrawingBufferSize(uniforms.resolution.value);
+  target.setSize(size.x,size.y);
+  uniforms.focus.value=camera.position.distanceTo(player.position)-.15;
+  uniforms.clipPlane.value.set(camera.near,camera.far);
+  renderer.setRenderTarget(target);
+  renderer.render(scene,camera);
+  renderer.setRenderTarget(null);
+  renderer.render(quad,camera);
+}
+function renderFrame(){
+  if(state==='menu' && desktop && poorFrames<32 && renderer.capabilities?.isWebGL2 &&
+     renderer.domElement.width*renderer.domElement.height<=2500000 &&
+     renderer.extensions.has('EXT_color_buffer_float')){
+    drawPortrait();
+    return;
+  }
+  if(portraitLens){
+    portraitLens.target.dispose();
+    portraitLens.quad.geometry.dispose();
+    portraitLens.quad.material.dispose();
+    portraitLens=null;
+  }
+  renderer.render(scene, camera);
+}
+
 let poorFrames = 0,
   last = performance.now();
 function loop(t) {
@@ -6100,7 +6334,7 @@ function loop(t) {
   detailFrame(t);
   heroFrame(t, dt, moving);
   soundscape(dt);
-  renderer.render(scene, camera);
+  renderFrame();
 }
 camera.position.set(-13, 0.65, 2.1);
 requestAnimationFrame(loop);

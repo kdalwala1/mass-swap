@@ -4,6 +4,10 @@
 
 Nothing grows unless something else shrinks. Become Tiny to slip under obstacles and Giant to push, smash and rescue. The transformation runs on its own clock. Every objective has a separate deadline.
 
+![The garden keeper in the new window light](mass-swap/keeper-1.5.jpg)
+
+*Version 1.5 character close-up captured in the game engine with the menu hidden. The title screen uses depth of field on supported desktop GPUs. Gameplay keeps distant obstacles in focus.*
+
 | Level | Objective | Tiny / Giant |
 | --- | --- | --- |
 | The Giant Desk | Find the paperclip and tip the mug to release a pencil bridge | 15s / 11s |
