@@ -2,6 +2,14 @@
 
 [Play MASS SWAP](https://kdalwala1.github.io/mass-swap/mass-swap/)
 
+## Restart and saves
+
+Choose **Restart** on the main menu to play Chapter 1 again without erasing completed chapters, high scores, Wing badges or valley seeds.
+
+The published game checks the public IP with ipify at launch. The service sees the public IP. Scores and collectibles stay in browser storage. A browser-specific salted digest selects the save, and the game does not store the raw IP. The first successful lookup inherits the existing browser save. A new public IP starts at Chapter 1 with empty progress. Return to a previous IP and reload in the same browser to resume its save.
+
+Switching Wi-Fi, mobile networks or VPNs can change your IP. People sharing a browser and IP share progress. Saves do not sync between devices. If the lookup fails, the game starts a temporary session. Reload when connected to recover saved records. Local development uses the original offline save keys.
+
 ## Free roam in Bloom Valley
 
 Select **Free Roam · Bloom Valley** on the title screen. Four trails link Toadstool Wood, Prism Ridge, Sunwheel Fields and Blossom Ruins in one continuous area. Follow the compass to a nearby seed for your current size or use the map to choose another route. Sizes swap automatically. There is no deadline.
@@ -57,7 +65,7 @@ Each level awards 20 points for objectives and up to nine collectible points. Ea
 
 From the repository root, run `python -m http.server 8000` and open [the local game](http://localhost:8000/mass-swap/). The full 3D game uses WebGL. If the browser disables WebGL, a software renderer draws the same 3D scene with simplified lighting and materials. Three.js r160 is bundled under its MIT license.
 
-Run the scripted campaign tests from the repository root with Python and Playwright installed. Install Chromium with `python -m playwright install chromium`, then run `python tests/campaign.py`, `python tests/touch.py`, `python tests/beetle_vault.py`, `python tests/tricks.py`, `python tests/valley.py` and `python tests/gait.py`. They use accelerated simulation time and skip frame drawing. The touch simulation stubs pointer capture and cannot verify physical sensors.
+Run the scripted campaign tests from the repository root with Python and Playwright installed. Install Chromium with `python -m playwright install chromium`, then run `python tests/campaign.py`, `python tests/touch.py`, `python tests/beetle_vault.py`, `python tests/tricks.py`, `python tests/valley.py`, `python tests/gait.py` and `python tests/profiles.py`. They use accelerated simulation time and skip frame drawing. The touch simulation stubs pointer capture and cannot verify physical sensors.
 
 ## Previous project
 
