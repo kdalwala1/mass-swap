@@ -2201,7 +2201,6 @@ let TINY = 20,
 let effort = 0,
   smashCount = 0,
   actionPulse = 0,
-  stepClock = 0,
   paused = false,
   missionTimes = [],
   missionStart = 0;
@@ -2540,7 +2539,9 @@ function reset() {
   effort = 0;
   smashCount = 0;
   actionPulse = 0;
-  stepClock = 0;
+  const gait=model.userData;
+  gait.run=gait.stride=gait.foot=0;
+  gait.prev=true;gait.prevG=false;gait.track=false;
   paused = false;
   missionTimes = [];
   missionStart = 0;
@@ -3980,11 +3981,13 @@ function initHero(){
  bead(pine,0,.56,-.475,.052,.052,.01);
  for(let s of [-1,1])bead(cream,.013*s,.56,-.486,.011,.032,.004).rotation.z=.53;
  h.coat=finish(model,wool);
- h.shoulders=[];h.limbs=[];h.axis=V(0,1,0);h.dir=V(0,0,0);
+ h.legs=[];h.shoulders=[];h.limbs=[];h.axis=V(0,1,0);h.dir=V(0,0,0);
  for(let i=0;i<2;i++){
   let s=i?1:-1;
   loft(0x293851,[[.11,.07],[.16,.108],[.21,.108],[.232,.131],[.273,.112],[.319,.123]],16).position.x=s*.154;
-  finish(h.coat);
+  const leg=finish(model);
+  leg.geometry.translate(-s*.154,-.11,0);
+  h.legs.push(leg);
   const boot=group(model);feet.push(boot);
   loft(cocoa,[[-.17,.122,.185],[-.151,.14,.206],[-.118,.14,.206],[-.11,.13,.199]],22,null,.72);
   loft(leather,[[-.112,.135,.192],[-.09,.134,.191],[-.045,.131,.188],[0,.129,.152,-.025],[.042,.114,.123,-.064],[.114,.112,.122,-.066]],24,null,.74);
@@ -4027,17 +4030,28 @@ function heroFrame(t, dt, moving) {
     live = state === "play" && !paused;
   if (!h.head) return;
   const sec = t * 0.001;
-  h.run += ((live && moving && grounded ? Math.min(1,velocity.length()/(giant?4.1:4.9)) : 0) - h.run) * Math.min(1, dt * 14);
-  h.stride += dt * (giant ? 7.3 : 13.1) * h.run;
-  const sway = Math.sin(h.stride) * h.run,
-    bob = 0.033 * Math.abs(sway) + 0.009 * Math.sin(sec * 3.4);
-  h.head.position.y = 1.12 + bob;
+  // Measure travel after collision resolution so pushing into walls stops the gait.
+  const travel=live&&grounded&&h.track&&h.prev ?
+    Math.min(Math.hypot(pos.x-h.lastX,pos.z-h.lastZ),dt*5.8):0;
+  h.lastX=pos.x;h.lastZ=pos.z;h.track=live;
+  const pace=dt>0?Math.min(1,travel/dt/(giant?4.1:4.9)):0;
+  h.run+=(Math.sqrt(pace)-h.run)*(1-Math.exp(-dt*19));
+  if(!live)h.run=0;
+  // Giant plants each sole for a full step. Tiny bounds with a shorter stance.
+  const stepLength=giant?.26*GIANT_SCALE:.88;
+  h.stride+=Math.PI*travel/stepLength;
+  const run=h.run, sway=Math.cos(h.stride)*run, shift=Math.sin(h.stride)*run;
+  const bob=(giant?.026:.042)*Math.sin(h.stride)**2*run+
+    .009*Math.sin(sec*3.4)*(1-run)-jumpPulse*.075*(live&&grounded?1:0);
+  const lean=(giant?.055:.115)*run;
+  h.head.position.set(.028*shift,1.12+bob,lean*.78);
   h.head.rotation.y = menu ? 0.16 * Math.sin(sec * 1.4) : -0.085 * sway;
   h.head.rotation.z = menu ? 0.058 * Math.cos(sec * 1.9) : sway * 0.055;
   h.head.rotation.x = (live ? -0.025 * vy : 0) + Math.sin(sec * 3.4) * 0.018;
   h.sprout.rotation.z = 0.18 * Math.sin(sec * 4) + 0.28 * sway;
   
-  h.coat.position.y = bob;
+  h.coat.position.set(.047*shift,bob,-lean*.26);
+  h.coat.rotation.set(lean,-.105*sway,-.043*shift);
   h.blink -= dt;
   if (h.blink < 0) h.blink = 2.1 + Math.random() * 2;
   const openness = Math.max(0.07, Math.min(1, Math.abs(h.blink - 0.09) * 12));
@@ -4056,20 +4070,37 @@ function heroFrame(t, dt, moving) {
         actionPulse * 0.22 +
         lift * (0.44 + 0.07 * Math.sin(sec * 13)) +
         (!grounded && live ? 0.18 : 0),
-      -0.18 * sway * x + actionPulse * 0.35 + 0.1 * lift,
+      -.225*sway*x+actionPulse*.35+.1*lift+lean*.4,
     );
     const arm = h.limbs[i],
       root = h.shoulders[i];
+    root.set(x*.25+.067*shift,.65+bob,lean*.39+x*.026*sway);
     h.dir.subVectors(hand.position, root);
     arm.position.lerpVectors(hand.position, root, 0.5);
     arm.scale.set(0.121, 0.5 * h.dir.length() + 0.025, 0.121);
     arm.quaternion.setFromUnitVectors(h.axis, h.dir.normalize());
     hand.rotation.z = x*.49 + lift*(1.63+.21*Math.sin(sec*13));
+    const phase=(h.stride/Math.PI+(i?0:1))%2;
+    const stance=giant?1:.75;
+    const swing=Math.max(0,(phase-stance)/(2-stance));
+    const arc=Math.sin(Math.PI*swing);
+    const reach=giant?.13:.177;
+    const forward=phase<stance?1-2*phase/stance:-Math.cos(Math.PI*swing);
+    const tuck=live&&!grounded?(gliding?.09:i?.115:.045):0;
+    // Roll off the toe, then show the heel before planting flat.
+    const roll=.33*Math.sin(2*Math.PI*swing)*run+tuck*2;
+    boot.rotation.x=roll;
     boot.position.set(
-      0.155 * x,
-      0.17 + Math.max(0, x * Math.cos(h.stride)) * 0.105 * h.run,
-      0.06 + 0.118 * sway * x,
+      x*.155+.016*shift,
+      Math.max(.17+(.105*arc+.022*arc*arc)*run+tuck,
+        .17*Math.cos(roll)+.206*Math.abs(Math.sin(roll))),
+      .06+forward*reach*run-tuck*.83
     );
+    const leg=h.legs[i];
+    leg.position.set(boot.position.x,boot.position.y+.011,boot.position.z-.065);
+    h.dir.set(x*.154+.055*shift,.355+bob,lean*.12).sub(leg.position);
+    leg.scale.y=h.dir.length()/.209;
+    leg.quaternion.setFromUnitVectors(h.axis,h.dir.normalize());
   }
   if (!live) {
     h.sparks.visible = h.dust.visible = false;
@@ -4106,15 +4137,20 @@ function heroFrame(t, dt, moving) {
     h.pulse = Math.max(0, h.pulse - dt * 1.65);
   }
   let foot = Math.floor(h.stride / Math.PI);
-  if (grounded && (!h.prev || (moving && foot !== h.foot))) {
+  if (grounded && (!h.prev || (travel>0 && foot !== h.foot))) {
+    const sole=feet[foot%2?0:1];
+    if(h.prev)sound(giant?"giantStep":"tinyStep");
+    h.dir.copy(sole.position);h.dir.y=0;
+    h.dir.multiply(model.scale).applyQuaternion(model.quaternion);
+    if(!h.prev)h.dir.set(0,0,0);
     for (let j = 0; j < (h.prev ? 4 : Math.ceil(4+landingForce*12)); j++) {
       let p = h.puffs[h.cursor++ % 24],
         a = Math.random() * 6.28;
       Object.assign(p, {
         age: 0,
-        x: pos.x,
+        x: pos.x+h.dir.x,
         y: pos.y,
-        z: pos.z,
+        z: pos.z+h.dir.z,
         dx: Math.cos(a),
         dz: Math.sin(a),
         size: visualScale * (h.prev ? 0.6 : .55+.75*landingForce) * (0.65 + Math.random() * 0.42),
@@ -6380,7 +6416,7 @@ let petals=0,springLock=null;
 function valleyMode(active){
   roaming=active;
   if(active&&!valley)valley=makeValley();
-  (active?valley.world:scene).add(player,contact,shock);
+  (active?valley.world:scene).add(player,contact,shock,model.userData.dust,model.userData.sparks);
   $('act').style.display=active?'none':'';
   $('clock').previousElementSibling.textContent=active?'BLOOM VALLEY':'TASK TIME LEFT';
   $('restartChapter').textContent=active?'RETURN TO TRAIL':'RESTART CHAPTER';
@@ -6806,13 +6842,6 @@ function loop(t) {
       (stage === 3 ? "STRIKE " + smashCount + "/3" : "HOLD TO " + actions[stage]);
     $("actionFill").style.width = (stage === 3 ? smashCount / 3 : effort / durations[stage]) * 100 + "%";
     }
-    if (moving && grounded) {
-      stepClock += dt;
-      if (stepClock > (giant ? 0.43 : 0.24)) {
-        stepClock = 0;
-        sound(giant ? "giantStep" : "tinyStep");
-      }
-    }
     if (feedback > 0) {
       feedback -= dt;
       if (feedback <= 0) $("hint").style.display = "none";
@@ -6845,18 +6874,9 @@ function loop(t) {
   model.scale.set(visualScale / Math.sqrt(stretch), visualScale * stretch, visualScale / Math.sqrt(stretch));
   player.position.copy(pos);
   model.position.y = 0;
-  feet.forEach((f, i) => {
-    let w = t * 0.017 + i * Math.PI;
-    f.position.z = 0.11 + (moving ? Math.sin(w) * 0.18 : 0);
-    f.position.y = 0.17 + (moving && grounded ? Math.max(0, Math.cos(w)) * 0.09 : 0);
-  });
   contact.position.set(pos.x, platform(pos.x, pos.z, pos.y + 0.02) + 0.017, pos.z);
   contact.scale.setScalar(visualScale * 0.58);
   contact.material.opacity = grounded ? 0.37 : 0.13;
-  arms.forEach((f, i) => {
-    f.position.z = (moving ? Math.sin(t * 0.017 + i * Math.PI) * 0.15 : 0) + actionPulse * 0.35;
-    f.position.y = 0.56 + actionPulse * 0.22;
-  });
   fly.position.set(
     targets[4][0] + Math.sin(time * (1.8+.2*number(chapter))) * 0.94,
     0.48 + Math.sin(time * 6) * 0.16,
