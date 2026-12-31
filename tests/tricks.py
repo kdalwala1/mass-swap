@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 game = Path(__file__).resolve().parents[1] / "mass-swap"
 test="""
 window.run=async()=>{
-let clock=performance.now(),step=()=>loop(clock+=50);
+const step=()=>loop(last+50);
 const key=(k,down)=>window.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{key:k,bubbles:true,cancelable:true}));
 function check(ok,msg){if(!ok)throw Error(msg+' at '+pos.toArray()+' stage '+stage+':'+part+' time '+time+' state '+state)}
 selectChapter(3);
@@ -16,7 +16,38 @@ reset();
 function frames(n){for(let i=0;i<n;i++)step()}
 function press(){key(' ',true);key(' ',false)}
 function tap(){$('jump').dispatchEvent(new PointerEvent('pointerdown',{button:0,pointerType:'touch'}))}
-press();vertical(0);check(!grounded,'zero frame');frames(4);check(canTrick(),'can glide');press();frames(16);
+// Quick second presses must obey the same time and clearance limits as later ones.
+for(const hit of [tap,press]){
+  for(const big of [false,true]){
+    reset();if(big)swap();
+    hit();hit();frames(2);
+    check(!gliding&&!slamming,'no early trick');
+    frames(1);
+    check(big?slamming:gliding,'fast double press');
+    if(big){frames(5);check(grounded&&smashCount===0,'slam lands once')}
+    else{hit();frames(1);check(!gliding,'drop stays closed')}
+  }
+}
+for(const hz of [20,30,60,120]){
+  reset();press();press();
+  while(time<.12){
+    check(!gliding,'premature glide at '+hz);
+    loop(last+1000/hz);
+  }
+  check(gliding,'missing glide at '+hz);
+}
+reset();
+solids.push({x:pos.x,z:pos.z,hx:1,hz:1,lo:bodyHeight()+.3,hi:bodyHeight()+.5});
+press();press();frames(3);
+check(!gliding&&!pendingTrick,'low ceiling cancels trick');
+solids.pop();
+reset();tap();tap();phaseLeft=.01;frames(4);
+check(giant&&!slamming&&!gliding,'no trick across swap');
+reset();press();press();togglePause();togglePause();frames(4);
+check(!gliding,'pause cancels pending trick');
+reset();press();press();reset();press();frames(4);
+check(!gliding,'retry cancels pending trick');
+reset();press();vertical(0);check(!grounded,'zero frame');frames(4);check(canTrick(),'can glide');press();frames(16);
 check(gliding&&canopy.visible&&pos.y>0&&vy>=-2.36,'glide');
 tap();frames(20);check(!gliding&&grounded&&!canopy.visible,'drop');
 reset();tap();frames(4);tap();phaseLeft=.01;step();

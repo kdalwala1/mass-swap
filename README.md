@@ -24,7 +24,7 @@ Jump directly over a moving beetle as Tiny and land safely to earn a shield. It 
 
 Start on the Giant Desk. Find the paperclip under the keyboard and hold F or GRAB. Walk to the mug while the swap clock runs. As Giant, hold G or TIP MUG to lower the pencil bridge. Follow the marker across to the eraser.
 
-Tiny accelerates and brakes quickly. Giant needs more stopping room. Both forms keep momentum through jumps. Each character uses the same gravity with a different launch speed.
+Tiny accelerates and brakes quickly. Giant needs more stopping room. Both forms keep momentum through jumps. Double-tap Jump or Space for a quick trick, or delay the second press to choose your timing. A low ceiling can block the trick. Each character uses the same gravity with a different launch speed.
 
 - Press jump again once airborne as Tiny to open the leaf glider. Steer while descending and press jump again to drop.
 - Press jump again in midair as Giant to slam down. The shockwave disables nearby beetles for ten seconds. Land within striking range during a smash task to score one strike.

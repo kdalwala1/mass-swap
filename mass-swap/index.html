@@ -2621,9 +2621,16 @@ function dist(x, z) {
 }
 // Use simulation time so pausing freezes both input windows.
 let ledgeUntil = -1, bufferedUntil = -1;
+const trickDelay = .12;
+let pendingTrick = false;
 function jump() {
   if (state !== "play" || paused) return;
   if(slamming)return;
+  // A second press may arrive before the next physics frame on slower devices.
+  if (!grounded && Number.isFinite(airborneSince) && time-airborneSince < trickDelay && vy > 0 && !gliding) {
+    pendingTrick = true;
+    return;
+  }
   if(canTrick()){trick();return}
   if(gliding){stow();return}
   if (!grounded && time > ledgeUntil) {
@@ -2764,6 +2771,8 @@ addEventListener("keydown", (e) => {
 });
 addEventListener("keyup", (e) => (keys[e.key.toLowerCase()] = false));
 function clearControls() {
+  pendingTrick = false;
+  bufferedUntil = -1;
   keys = {};
   jx = jy = 0;
   pointer = null;
@@ -5990,11 +5999,12 @@ for(const side of [-1,1]){
   }
 }
 function stow(){
+  pendingTrick = false;
   gliding=slamming=canopy.visible=false;
   airborneSince=Infinity;
 }
 function canTrick(){
-  return !grounded && !slamming && !gliding && time-airborneSince>=.12 &&
+  return !grounded && !slamming && !gliding && time-airborneSince>=trickDelay &&
     pos.y-platform(pos.x,pos.z,pos.y+.02)>.46;
 }
 function resetTricks(){
@@ -6509,12 +6519,19 @@ function loop(t) {
     const dz = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0) + jy;
     const oldX=pos.x,oldY=pos.y,oldZ=pos.z;
     moving=walkPhysics(dt,dx,dz);
+    // Consume once at the first eligible time. A low ceiling cancels the request.
+    if (pendingTrick && (vy <= 0 || time-airborneSince >= trickDelay)) {
+      pendingTrick = false;
+      if (vy > 0 && canTrick()) trick();
+    }
     tickGate(oldX,oldY,oldZ);
     starTick(dt);
     canopy.rotation.z=.07*Math.sin(time*5);
     const trickName=giant?"SLAM":"GLIDE";
-    $("jump").textContent=canTrick()?trickName:gliding?"DROP":"JUMP";
-    $("jump").classList.toggle("special",canTrick()||gliding);
+    const ready=canTrick() || pendingTrick;
+    const label=ready?trickName:gliding?"DROP":"JUMP";
+    if ($("jump").textContent!==label) $("jump").textContent=label;
+    $("jump").classList.toggle("special",ready||gliding);
     moveWave(dt);
     patrolTick(dt);if(taskLeft<=0){fail();return}
     if (grounded && vaultJump) landVault();
