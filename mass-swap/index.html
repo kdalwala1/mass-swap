@@ -2676,7 +2676,7 @@ function swap() {
   warnSecond = -1;
   swapFx = 1;
   if(roaming){
-    tell(giant?'Double jump on an orange flower to slam.':'Run onto mint, then glide through the floating seed.');
+    tell(giant?'Chase orange. Double jump to land inside the gold ring.':'Run onto mint, then glide through the floating seed.');
     sound(giant?'grow':'shrink');return;
   }
   if (giant && pos.y === 1.35) {
@@ -6079,7 +6079,7 @@ function slamAt(y){
   waveAge=0;shock.visible=true;shock.position.set(pos.x,y+.065,pos.z);
   screenShake=.34;actionPulse=1;
   if(roaming){
-    for(const s of valley.sites)if(s.big&&dist(s.x,s.z)<2.25)bloomHit(s);
+    if(giant)strikeFlower(y);
     sound('smash');return;
   }
   // A well-aimed landing can replace one of the three manual strikes.
@@ -6370,7 +6370,16 @@ function makeValley(){
       ring.rotation.x=-Math.PI/2;ring.position.set(x,.13,z);world.add(ring);
       const gem=new T.Mesh(new T.OctahedronGeometry(.78),new T.MeshStandardMaterial({color:k?0xff862a:0xffed55,emissive:k?0x9a3300:0x867411,roughness:.23}));
       gem.position.set(k?x:cx,k?1:5,k?z:cz);world.add(gem);
-      sites.push({x,z,ring,gem,pad,name,big:!!k,bit:1<<sites.length});
+      const site={x,z,ring,gem,pad,name,big:!!k,bit:1<<sites.length};
+      if(k){
+        // Moving along the trail keeps the approach clear of trees and pillars.
+        Object.assign(site,{ox:x,oz:z,ux,uz,range:[1.65,1.5,1.38,1.25][i],
+          half:[.76,.65,.58,.52][i],required:[1,2,2,3][i],hits:0,lastBeat:-1});
+        ring.scale.setScalar(site.range/1.65);
+        const halo=new T.Mesh(ring.geometry,new T.MeshBasicMaterial({color:0xffefad}));
+        halo.rotation.x=-Math.PI/2;world.add(halo);site.halo=halo;
+      }
+      sites.push(site);
     }
   }
   for(let j=0;j<8;j++){
@@ -6425,6 +6434,7 @@ function valleyMode(active){
 function enterValley(){
   valleyMode(true);
   beginPlay();
+  for(const s of valley.sites)if(s.big)s.lastBeat=-1;
   pos.set(0,0,-15);pitch=.24;springLock=null;
   try{petals=Number(localStorage.massSwapBloom1)&255}catch{}
   tell('Pick any trail. Run onto a mint flower, then jump in the air to glide.');
@@ -6437,6 +6447,41 @@ function bloomHit(site){
   sound(petals===255?'success':'collect');
   signal(petals===255?'FULL BLOOM':site.name+'  +1');
   if(petals===255)tell('All eight seeds! The valley’s heart has bloomed. Find it at the crossroads.');
+}
+// One scoring impact per turnaround. Time freezes when paused.
+const beatLength=2.65;
+function moveFlowers(){
+  const beat=Math.floor(time/beatLength+.5);
+  const offset=time-beat*beatLength;
+  const slide=2.65*Math.cos(Math.PI*time/beatLength);
+  for(const s of valley.sites){
+    if(!s.big)continue;
+    const done=!!(petals&s.bit);
+    if(!done){
+      s.x=s.ox+s.ux*slide;s.z=s.oz+s.uz*slide;
+      s.pad.position.set(s.x,.02,s.z);s.ring.position.set(s.x,.13,s.z);
+      s.gem.position.set(s.x,1+.22*Math.cos(offset*4),s.z);
+    }
+    s.beat=beat;
+    s.left=s.half-offset;
+    s.open=!done&&s.lastBeat!==beat&&Math.abs(offset)<=s.half;
+    s.until=(offset < -s.half ? 0 : beatLength)-s.half-offset;
+    s.halo.visible=!done&&giant;
+    s.halo.position.set(s.x,.19,s.z);
+    s.halo.scale.setScalar(s.range/1.65*(s.open?1.08:1.1+.45*s.until));
+    s.gem.material.emissive.setHex(s.open?0xffce26:0x9a3300);
+  }
+}
+function strikeFlower(y){
+  for(const s of valley.sites){
+    if(!s.big||(petals&s.bit)||dist(s.x,s.z)>6)continue;
+    if(y>.1||dist(s.x,s.z)>s.range){signal('MISSED · AIM INSIDE THE RING',true);return}
+    if(!s.open){signal('CLOSED · WAIT FOR GOLD',true);return}
+    s.lastBeat=s.beat;s.open=false;
+    if(++s.hits===s.required){s.halo.visible=false;bloomHit(s)}
+    else{signal('HIT '+s.hits+'/'+s.required+' · FOLLOW IT');sound('hit')}
+    return;
+  }
 }
 function valleyTick(dt){
   const {sites,mills,bloom}=valley;
@@ -6454,7 +6499,7 @@ function valleyTick(dt){
     const done=!!(petals&s.bit);
     if(done)count++;
     s.gem.visible=!done;s.gem.rotation.y+=dt*2;
-    s.ring.material.color.setHex(done?0x58be69:s.big?0xff781b:0x1affed);
+    s.ring.material.color.setHex(done?0x58be69:s.big?(s.open?0xfff145:0xff571b):0x1affed);
     s.pad.scale.y+=((done?1:.22)-s.pad.scale.y)*Math.min(1,dt*6);
     if(!done&&s.big===giant&&d<best){nearest=s;best=d}
   }
@@ -6465,8 +6510,14 @@ function valleyTick(dt){
   compass.style.display=nearest||count===8?'flex':'none';
   compass.firstChild.style.transform='rotate('+(Math.atan2(x-pos.x,pos.z-z)+yaw)+'rad)';
   compass.lastChild.textContent=Math.ceil(dist(x,z))+' m';
-  $('goal').textContent=nearest?(giant?'Slam orange flower':flying?'Glide into seed':'Run onto mint flower'):count===8?'Full bloom!':'Explore freely';
+  $('goal').textContent=nearest?(giant?'Chase orange flower':flying?'Glide into seed':'Run onto mint flower'):count===8?'Full bloom!':'Explore freely';
   $('score').textContent=nearest?nearest.name:count===8?'Visit the crossroads':'Other seeds after swap';
+  if(giant&&nearest&&best<9){
+    const s=nearest,inside=best<=s.range;
+    $('goal').textContent=!inside?'Move inside ring':s.open?(s.left>.32?'Double jump now!':'Land now!'):'Get ready';
+    $('score').textContent=s.hits+'/'+s.required+' hits · '+(s.open?'Gold '+s.left.toFixed(1):'Opens in '+Math.max(0,s.until).toFixed(1))+'s';
+    compass.lastChild.textContent=inside?'Inside':best.toFixed(1)+' m';
+  }
   $('zone').textContent='FREE ROAM  /  '+(groves.find(([a,b])=>dist(a,b)<15)?.[2]||'Crossroads');
   $('clock').textContent=count+' / 8';
   $('progress').textContent='Seeds';
@@ -6804,6 +6855,7 @@ function loop(t) {
     const dx = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0) + jx;
     const dz = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0) + jy;
     const oldX=pos.x,oldY=pos.y,oldZ=pos.z;
+    if(roaming)moveFlowers();
     moving=walkPhysics(dt,dx,dz);
     // Consume once at the first eligible time. A low ceiling cancels the request.
     if (pendingTrick && (vy <= 0 || time-airborneSince >= trickDelay)) {

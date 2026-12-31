@@ -7,7 +7,7 @@
 Select **Free Roam · Bloom Valley** on the title screen. Four trails link Toadstool Wood, Prism Ridge, Sunwheel Fields and Blossom Ruins in one continuous area. Follow the compass to a nearby seed for your current size or use the map to choose another route. Sizes swap automatically. There is no deadline.
 
 - As Tiny, run out from the crossroads onto a mint flower. Keep moving and press Jump in the air to glide through the floating seed.
-- As Giant, stand on an orange flower and press Jump twice to slam.
+- As Giant, chase the moving orange flower. Press Jump twice so you land inside its ring while it shines gold. Each turnaround allows one hit. Follow it to the opposite end for the next opening. Toadstool Wood takes one hit, Prism Ridge and Sunwheel Fields take two each, and Blossom Ruins takes three. Hits survive size swaps. Completed seeds save when you leave.
 - Collect all eight seeds to grow the flower at the crossroads. Seed progress saves separately in this browser. Pause and choose Return to Trail to get back to the starting path.
 
 ## Timed campaign

@@ -13,6 +13,17 @@ function check(ok,msg){if(!ok)throw Error(msg+' at '+pos.toArray()+' stage '+sta
 const prior=localStorage.massSwapCampaign;
 $('explore').click();
 check(roaming&&player.parent===valley.world,'enter');
+// Isolate the damage rules before walking the complete route.
+const trial=valley.sites[7];
+swap();time=beatLength*.5;moveFlowers();
+pos.set(trial.x,0,trial.z);slamAt(0);
+check(!trial.hits,'closed flower');
+time=beatLength;moveFlowers();pos.set(trial.x+trial.range+.01,0,trial.z);slamAt(0);
+check(!trial.hits,'outside ring');
+pos.set(trial.x,0,trial.z);slamAt(0);moveFlowers();slamAt(0);
+check(trial.hits===1&&petals===0,'one hit per opening');
+swap();check(trial.hits===1,'keep progress after swap');
+trial.hits=0;enterValley();
 const go=(k,until)=>{
  key(k,true);
  for(let i=0;i<280&&!until();i++)step();
@@ -28,10 +39,23 @@ for(const [i,out,back] of [[0,'w','s'],[2,'s','w'],[1,'d','a'],[3,'a','d']]){
  check(gliding,'glide');
  go(out,()=>!!(petals&spring.bit));
  jump();wait(true);
- go(out,()=>dist(pad.x,pad.z)<1.1);
  check(!(petals&pad.bit),'no walking credit');
- jump();jump();for(let j=0;j<12;j++)step();
- check((petals&pad.bit)&&grounded,'slam');
+ for(let n=0;n<3&&!(petals&pad.bit);n++){
+   wait(true);
+   // Follow the moving target and brake near the middle of its ring.
+   for(let f=0;f<210;f++){
+     const gap=(pad.x-pos.x)*pad.ux+(pad.z-pos.z)*pad.uz;
+     if(giant&&pad.open&&pad.left>.46&&Math.abs(gap)<.82)break;
+     const dir=gap>0?out:back;
+     if(Math.abs(gap)>.42)key(dir,true);
+     step();key(dir,false);
+   }
+   check(giant&&pad.open,'found opening');
+   const before=pad.hits;
+   jump();jump();for(let j=0;j<10;j++)step();
+   check(grounded&&pad.hits===before+1,'timed impact '+i+' '+n);
+ }
+ check(petals&pad.bit,'slam sequence');
  go(back,()=>dist(0,0)<.5);
 }
 check(petals===255&&state==='play'&&taskLeft===TINY,'all seeds');
