@@ -6,11 +6,13 @@ Nothing grows unless something else shrinks. Become Tiny to slip under obstacles
 
 | Level | Objective | Tiny / Giant |
 | --- | --- | --- |
-| The Giant Desk | Find the paperclip and tip the mug to release a pencil bridge | 18s / 14s |
-| Kitchen Catastrophe | Turn the tap, cross the ducks and open the cookie tin | 17s / 13s |
-| The Lost Garden | Build a bridge and rescue Pip | 20s / 15s |
-| Windmill Orchard | Collect apples, find the low hedge passage and restart the mill | 16s / 13s |
+| The Giant Desk | Find the paperclip and tip the mug to release a pencil bridge | 15s / 11s |
+| Kitchen Catastrophe | Turn the tap, cross the ducks and open the cookie tin | 13s / 10s |
+| The Lost Garden | Build a bridge and rescue Pip | 12s / 9s |
+| Windmill Orchard | Collect apples, find the low hedge passage and restart the mill | 13s / 10s |
 | Firefly Sanctuary | Jump for moonstones, link the lanterns and relight the beacon | 15s / 11s |
+
+Each task must be completed by the end of the next matching form. Move toward your next target while waiting for the automatic swap. Red dots on the minimap mark clockwork beetles. As Tiny, jump or dodge to avoid losing up to two seconds in the first two chapters and three seconds later. As Giant, step on beetles to disable them for five seconds.
 
 ## Controls
 
