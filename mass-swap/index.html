@@ -1391,11 +1391,13 @@ function makeSoftwareView(){
    p[j+1]=(1-(mat[1]*x+mat[5]*y+mat[9]*z+mat[13])*inv)*h*.5;p[j+2]=inv;
    let nx=N[i],ny=N[i+1],nz=N[i+2],a=nx*n[0]+ny*n[3]+nz*n[6],b=nx*n[1]+ny*n[4]+nz*n[7],c=nx*n[2]+ny*n[5]+nz*n[8];
    let dot=(a*lx+b*ly+c*lz)/Math.sqrt(a*a+b*b+c*c+1e-10);
-   let light=lit?460+405*Math.max(0,dot)+90*dot:800;
+   let light=lit?405+440*Math.max(0,dot)+87*dot:800;
+   const direct=lit?Math.max(0,dot):0;
+   const cool=lit?1-direct:0;
    let r=C?C[i]:base.r,g=C?C[i+1]:base.g,blue=C?C[i+2]:base.b;
-   p[j+3]=shade[Math.min(2047,(r*light*(night?.6:1.07))|0)];
+   p[j+3]=shade[Math.min(2047,(r*light*(night?.6:.92+.16*direct))|0)];
    p[j+4]=shade[Math.min(2047,(g*light*(night?.8:1))|0)];
-   p[j+5]=shade[Math.min(2047,(blue*light*(night?1.25:.95))|0)];
+   p[j+5]=shade[Math.min(2047,(blue*light*(night?1.25:.91+.19*cool))|0)];
   }
   const I=geom.index?.array;
   if(I)for(let k=0;k<I.length;k+=3)tri(6*I[k],6*I[k+1],6*I[k+2]);
@@ -1443,6 +1445,40 @@ sun.shadow.mapSize.set(1024, 1024);
 Object.assign(sun.shadow.camera, { left: -25, right: 25, top: 25, bottom: -25, near: 0.5, far: 75 });
 sun.shadow.bias = -0.0006;
 scene.add(sun);
+// One forward pass. Use the active sun and moon colors in view space,
+// so the lighting follows both the orbit camera and the chapter.
+if (renderer.isWebGLRenderer) {
+  const standard = T.ShaderLib.standard;
+  standard.fragmentShader = standard.fragmentShader.replace(
+    '#include <opaque_fragment>', `
+    #if NUM_DIR_LIGHTS > 0
+      vec3 msKey = directionalLights[0].color;
+      vec3 msUp = viewMatrix[1].xyz;
+      float msSky = smoothstep(-.55, .85, dot(normal, msUp));
+      float msFacing = saturate(dot(normal, geometryViewDir));
+      float msEdge = pow(1.0 - msFacing, 3.0);
+      vec3 msReflection = reflect(-geometryViewDir, normal);
+      float msWindow = smoothstep(.12, .84, dot(msReflection, msUp));
+      float msGloss = pow(1.0 - roughnessFactor, 2.0);
+      vec3 msBounce = mix(vec3(.88,.79,.72), vec3(.74,.84,1.04), msSky);
+      outgoingLight += reflectedLight.indirectDiffuse * (msBounce - 1.0);
+      // Broad sky reflection on polished surfaces, fine edge light on yarn.
+      vec3 msCool = msKey.bgr * vec3(.58,.73,.98);
+      msCool = mix(msCool, msKey, step(msKey.r,msKey.b));
+      vec3 msF0 = mix(vec3(.045), diffuseColor.rgb, metalnessFactor);
+      outgoingLight += msCool * msWindow * msGloss * (msF0 + .10 * msEdge) * .72;
+      outgoingLight += msCool * msEdge * msSky * (.018 + .05 * diffuseColor.rgb);
+      // Reduce bounced light at the base of vertical objects.
+      float msHeight = cameraPosition.y - dot(vViewPosition, msUp);
+      float msBase = (1.0-smoothstep(.0,.46,msHeight)) * (1.0-abs(dot(msUp,normal)));
+      outgoingLight *= 1.0 - .21 * msBase;
+    #endif
+    #include <opaque_fragment>`
+  );
+  sun.shadow.normalBias = .018;
+  sun.shadow.bias = -.00022;
+}
+
 // Printed surfaces are baked once on chapter creation.
 function painted(style){
  const canvas=document.createElement('canvas'),g=canvas.getContext('2d');
@@ -1596,7 +1632,7 @@ function cyl(a, b, h, m, x, y, z, p) {
 grass.map.repeat.set(10, 8);
 wood.map.repeat.set(2, 2);
 renderer.toneMapping = T.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.25;
+renderer.toneMappingExposure = 1.13;
 renderer.shadowMap.type = T.PCFSoftShadowMap;
 sun.shadow.mapSize.set(1024, 1024);
 box(36, 0.7, 29, grass, 0, -0.35, 0);
@@ -1686,6 +1722,19 @@ const contact = new T.Mesh(
     polygonOffsetFactor: -2,
   }),
 );
+if (renderer.isWebGLRenderer) {
+  const fade = document.createElement('canvas');
+  fade.width = fade.height = 128;
+  const brush = fade.getContext('2d');
+  const gradient = brush.createRadialGradient(64,64,0,64,64,64);
+  gradient.addColorStop(0,'#ffffff');
+  gradient.addColorStop(.42,'#e5e5e5');
+  gradient.addColorStop(.8,'#3a3a3a');
+  gradient.addColorStop(1,'#000000');
+  brush.fillStyle = gradient;
+  brush.fillRect(0,0,128,128);
+  contact.material.alphaMap = new T.CanvasTexture(fade);
+}
 contact.rotation.x = -Math.PI / 2;
 scene.add(contact);
 let feet=[],arms=[];
@@ -5936,9 +5985,9 @@ function loop(t) {
     f.position.z = 0.11 + (moving ? Math.sin(w) * 0.18 : 0);
     f.position.y = 0.17 + (moving && grounded ? Math.max(0, Math.cos(w)) * 0.09 : 0);
   });
-  contact.position.set(pos.x, platform(pos.x, pos.z, pos.y + 0.02) + 0.012, pos.z);
+  contact.position.set(pos.x, platform(pos.x, pos.z, pos.y + 0.02) + 0.017, pos.z);
   contact.scale.setScalar(visualScale * 0.58);
-  contact.material.opacity = grounded ? 0.23 : 0.1;
+  contact.material.opacity = grounded ? 0.37 : 0.13;
   arms.forEach((f, i) => {
     f.position.z = (moving ? Math.sin(t * 0.017 + i * Math.PI) * 0.15 : 0) + actionPulse * 0.35;
     f.position.y = 0.56 + actionPulse * 0.22;
