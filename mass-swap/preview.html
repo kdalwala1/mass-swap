@@ -1346,6 +1346,12 @@ body:has(#controls.launching) :is(#chaptermap,#zone,#hint,#actionMeter){display:
 #cubeRow b.broken{opacity:.3;transform:scale(.76) rotate(-16deg)}
 #actionMeter[data-beat="hit"] #cubeRow b.next{background:#ffd338;outline:3px solid white;transform:scale(1.14) rotate(8deg)}
 #journal.cinema::backdrop,#workbench::backdrop{background:#071c25}
+
+#scanner{position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);background:#112d33;border:2px solid #dda050;width:185px;border-radius:12px;color:#fff4ce;overflow:hidden}
+#scanner svg{display:block;width:100%;position:relative;z-index:1}
+#scanner::before{content:"";position:absolute;top:0;bottom:0;width:47%;left:var(--beam);transform:translateX(-50%);background:linear-gradient(90deg,transparent,#d67431,transparent)}
+#scanner.lit{border-color:#85ffca}
+#scanner.lit::before{background:#127953}
 </style>
   </head>
   <body>
@@ -1364,7 +1370,7 @@ body:has(#controls.launching) :is(#chaptermap,#zone,#hint,#actionMeter){display:
     </div>
     <div id="hint"></div>
     <div id="actionMeter">
-      <aside id="cubeRow" aria-hidden="true"><b>1</b><b>2</b><b>3</b></aside><span id="actionLabel"></span>
+      <aside id="scanner" hidden aria-hidden="true"><svg viewBox="0 0 180 44" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M22 36L29 17m-7-2 15 5-2-10-7-2Z M148 33l13-21m-5 0 7-1 2 6m-17 16 2-7 5 3Z"/><path d="M98 29L84 15a6 6 0 0 0-9 9l13 13a10 10 0 0 0 14-14L86 7a3 3 0 0 0-4 4l13 13"/></svg></aside><aside id="cubeRow" aria-hidden="true"><b>1</b><b>2</b><b>3</b></aside><span id="actionLabel"></span>
       <div><i id="actionFill"></i></div>
     </div>
     <div id="pauseLayer">
@@ -2748,6 +2754,7 @@ function showMix(active){
   $("actionLabel").textContent=ready?"RELEASE NOW":mix.charge?"Hold for green":time<mix.until?mix.notice:"Release in green";
 }
 function reset() {
+  bellTaps=scanMiss=0;$("scanner").hidden=true;
   mix.round=mix.charge=mix.angle=mix.until=0;
   showMix(false);
   if(clipGame)closeClip();
@@ -2816,10 +2823,10 @@ function reset() {
   grounded = true;
   jumpPulse = 0;
   ledgeUntil = bufferedUntil = -1;
-  yaw = 0;
+  yaw = chapter===3&&!roaming?Math.atan2(-2,-5.8):0;
   pitch = 0.24;
   zoom = 1;
-  face = Math.PI;
+  face = Math.PI+yaw;
   giant = false;
   stage = 0;
   score = 0;
@@ -2857,7 +2864,7 @@ function reset() {
       "Slip under the table. Hold " + (desktop ? "F" : "TAKE KEY") + " near the key.",
       "Gather both apples before you grow.",
       "Jump onto the three moonstones.",
-      "Under the keyboard · Hold "+(desktop?"F":"GRAB")+" at the clip.",
+      trailHint(0),
       "Find sugar beneath the grater.",
     ][chapter],
   );
@@ -2932,7 +2939,7 @@ function swap() {
     grounded = true;
     tell("POP! You grew onto the table.");
   } else tell(giant ? "GIANT · Jump twice to slam." : "TINY · Jump twice to glide.");
-  if(!giant&&baitTask())tell(missionStep());
+  if((!giant&&baitTask())||searching())tell(missionStep());
   if(!giant&&stage===2&&!wingStep)tell(mixing()?missionStep():"Bonus · Jump at the arrows, then glide.");
   if(giant&&stage===3&&wingStep===1)tell("Jump twice by the smash target for your wing.");
   sound(giant ? "grow" : "shrink");
@@ -3017,7 +3024,7 @@ $("act").onpointerdown = (e) => {
   if(baitTask()&&!paused&&(lure.mode==="dash"||lure.mode==="eat"))lure.armed=true;
   touchAction = true;
   $("act").setPointerCapture(e.pointerId);
-  if ((stage === 3||baitTask()) && $("fightGuide").hidden) use();
+  if ((stage === 3||baitTask()||directTap()) && $("fightGuide").hidden) use();
 };
 $("act").onpointerup=()=>{
   lure.armed=false;
@@ -3067,7 +3074,7 @@ addEventListener("keydown", (e) => {
   if (!e.repeat && k === "l" && state === "play") $("lookMode").click();
   if (!e.repeat && state === "play" && (k === "p" || (k === "escape" && !document.pointerLockElement)))
     togglePause();
-  if (!e.repeat && state === "play" && k === actionKeys[stage] && (stage === 3||baitTask())) use();
+  if (!e.repeat && state === "play" && k === actionKeys[stage] && (stage === 3||baitTask()||directTap())) use();
 });
 addEventListener("keyup",e=>{
   const k=e.key.toLowerCase();
@@ -3156,6 +3163,9 @@ function beginPlay() {
     guide.hidden=false;
     $("hint").style.display="none";feedback=0;
     guide.innerHTML='<b>'+goals[5].split(" · ")[0]+' in 6 steps</b><span>Follow the arrow. Size swaps are automatic.</span><span><strong>First</strong> · '+missionStep()+'</span><span><strong>Next</strong> · '+(chapter===3?"Shoot both pins, then tip the mug":goals[1].split(" · ")[0])+' as Giant to open the crossing.</span><strong>'+(desktop?'Move with WASD':'Move the joystick')+' to start the timer</strong>'+(records[chapter]?'<span>♛ Glide through the hoop, slam a barrier and avoid beetle penalties.</span>':'');
+  }
+  if(searching()){
+    $("fightGuide").innerHTML="<b>Two taps for Pip</b><span>Every night we tap twice to say “I’m here.” Pip is missing. His bell fell by the books. If I ring it, will he answer?</span><span><strong>First</strong> · "+trailHint(0)+"</span><span>Follow the arrow. Your size changes automatically.</span><strong>"+(desktop?"Move with WASD":"Move the joystick")+" to start</strong>";
   }
   if(!journey.point&&!seenScenes.has(journey.area)){openLeaf(journey.area);return}
   if (matchMedia("(pointer:fine)").matches && !document.pointerLockElement && navigator.userActivation?.isActive) {
@@ -3521,7 +3531,64 @@ compass.id = "bearing";
 $("controls").append(compass);
 const pinPosition=new T.Vector3();
 const crossings=["Bridge","Bridge","Bridge","Pencil","Ducks"];
+// Pip's signal. These four discoveries share the existing first mission and score.
+const trailNames=["Pip’s bell","Lamp battery","Aim the lamp","Paperclip"];
+let bellTaps=0,scanMiss=0;
+function searching(){return !roaming&&chapter===3&&stage===0}
+function needsGiant(){return searching()?part===2:stage%2===1}
+function directTap(){return searching()&&(part===0||part===2)}
+function beamX(){return .5+.46*Math.sin(time*1.75)}
+function beamReady(){return Math.abs(beamX()-.5)<.235}
+function trailHint(n){
+ const press=desktop?"F":["RING","TAKE","FOCUS","GRAB"][n];
+ return [
+  "Find Pip’s bell by the books. Tap "+press+" twice to tell him you’re here.",
+  "Pip answered! Find the lost clip to unlock the bridge. Hold "+press+" to take the battery by the mug.",
+  "Power the lamp as Giant. Tap "+press+" when the beam covers the clip.",
+  "Follow the paw prints. As Tiny, slip under the space bar and hold "+press+" to take it."
+ ][n];
+}
+function trailHud(near){
+ const on=searching();
+ const active=on&&part===2&&near;
+ $("scanner").hidden=!active;
+ if(!on)return;
+ const label=["RING","TAKE","FOCUS","GRAB"][part],btn=desktop?"F":label;
+ $("act").textContent=label;
+ $("progress").textContent="Clue "+(part+1)+"/4";
+ $("goal").textContent=atKeys()?(dist(-10,-1.6)<1.6?"Wait here":"To space bar"):trailNames[part];
+ $("score").textContent=giant!==needsGiant()?(giant?"Tiny":"Giant")+" in "+Math.ceil(phaseLeft)+"s":
+  !near?["By the books","Beside the mug","Follow arrow","Under space bar"][part]:
+  part===0?"Tap "+btn+" · "+bellTaps+"/2":part===2?(beamReady()?"Tap "+btn+" now":"Light the clip"):"Hold "+btn;
+ if(!near)return;
+ if(part===0){
+   $("actionLabel").textContent=bellTaps?"One more tap · "+btn:"Tap "+btn+" twice";
+   $("actionFill").style.width=bellTaps?"50%":"0%";
+ }else if(active){
+   $("scanner").style.setProperty("--beam",100*beamX()+"%");
+   $("scanner").classList.toggle("lit",beamReady());
+   $("actionLabel").textContent=beamReady()?"Tap "+btn+" now!":time<scanMiss?"Miss · try again":"Focus on the clip";
+   $("actionFill").style.width="0%";
+ }else $("actionLabel").textContent="Hold "+btn+" · "+trailNames[part];
+}
+function discover(){
+ if(part===0){
+   if(!muted&&ac?.state==="running")tone(1200,800,.32,.1);
+   if(++bellTaps<2){tell("Tap once more. Two taps mean “I’m here.”");return}
+   if(!muted&&ac?.state==="running"){
+     tone(380,160,.12,.15,"triangle",fxBus,.44);
+     tone(380,160,.12,.15,"triangle",fxBus,.76);
+   }
+ }
+ if(part===2&&!beamReady()){
+   scanMiss=time+.8;return;
+ }
+ part++;effort=0;retarget();startWindow();saveTask();
+ sound("collect");tell(trailHint(part));
+}
+
 function missionStep(){
+ if(searching())return trailHint(part);
  if(cubes())return "Giant · Smash once, then tap "+(desktop?"R":"SMASH")+" on gold for each remaining cube. The ring repeats.";
  if(baitTask())return "Tiny · Tap "+(desktop?"F":"BAIT")+" at the marker, back away 1.8 m, then run in and hold "+(desktop?"F":"CATCH")+" while it eats.";
  if(mixing())return "As Tiny, hold "+(desktop?"E":"MIX")+" at the mixer and release in green twice. The needle comes back if you miss.";
@@ -3549,6 +3616,8 @@ function placeRoutePin(){
  pin.hidden=true;
  if(state!=="play"||!$("fightGuide").hidden||inRange())return;
  let [x,z]=currentTarget(),label=goals[stage].split(" · ")[0];
+ if(searching())label=trailNames[part];
+ if(atKeys()){x=-10;z=-1.6;label=dist(x,z)<1.6?"Wait for Tiny":"Space bar"}
  if(baitTask()){
    if(lure.mode==="retreat"||lure.mode==="escape")return;
    label=lure.mode==="place"?"Drop crumb":"Catch here";
@@ -3564,9 +3633,14 @@ function placeRoutePin(){
  pin.textContent=(stage+1)+" · "+label;
  pin.style.transform="translate("+Math.round(left)+"px,"+Math.round(top)+"px) translate(-50%,-100%)";
 }
+function atKeys(){return searching()&&part===3&&giant}
 function pointToGoal() {
   let [x, z] = keyboardExit()?exitPoint:currentTarget(),
     d = dist(x, z);
+  if(atKeys()){
+    x=-10;z=-1.6;d=dist(x,z);
+    if(d<1.6){compass.style.display="none";return}
+  }
   if (pos.x < 3 && x > 7 && bridgeReady) {
     x = 3;
     z = 2;
@@ -3579,7 +3653,7 @@ function pointToGoal() {
   compass.style.display = inRange() ? "none" : "flex";
   compass.firstChild.style.transform = "rotate(" + angle + "rad)";
   compass.lastChild.textContent =
-    keyboardExit() ? "Exit" : d < 3.65 && giant !== !!(stage % 2)
+    keyboardExit() ? "Exit" : d < 3.65 && giant !== needsGiant()
       ? "Auto swap in " + Math.ceil(phaseLeft)+"s"
       : d < 1.6 && heightAt(x, z) > pos.y + 0.12
         ? "Jump"
@@ -3653,6 +3727,7 @@ function drawMap() {
   mc.setLineDash([4, 4]);
   mc.beginPath();
   mc.moveTo(X(pos.x), Z(pos.z));
+  if(atKeys())target=[-10,-1.6];
   if(keyboardExit())mc.lineTo(X(exitPoint[0]),Z(exitPoint[1]));
   if (pos.x > 7 && target[0] < 3 && bridge.visible) {
     mc.lineTo(X(7.5), Z(2));
@@ -4134,7 +4209,7 @@ function loadJourney(){
     const s=JSON.parse(readSave(storyKey));
     if(s&&Number.isInteger(s.area)&&s.area>=0&&s.area<=7&&Number.isInteger(s.seeds)&&s.seeds>=0&&s.seeds<=255){
       const c=s.point;
-      if(c&&!(s.area<5&&Number.isInteger(c.step)&&c.step>=1&&c.step<=5&&
+      if(c&&!(s.area<5&&Number.isInteger(c.step)&&(c.step>=1||(s.area===0&&c.step===0&&[1,2,3].includes(c.clue)))&&c.step<=5&&
         Array.isArray(c.pos)&&c.pos.length===3&&c.pos.every(Number.isFinite)&&
         [c.yaw,c.phase,c.time,c.score,c.wing,c.loss].every(Number.isFinite)&&
         c.phase>0&&Array.isArray(c.times)&&Array.isArray(c.stars)))s.point=null;
@@ -4178,8 +4253,8 @@ function prologue(repeat,cat,dial,sun){
   <rect y="75" width="600" height="73" rx="12" fill="#09252f"/>
   <rect y="65" width="600" height="66" rx="10" fill="#156059"/>
   ${repeat(7,i=>'<g transform="translate('+(i*90-12)+' 10)"><rect y="19" width="82" height="65" rx="9" fill="#b87941"/><rect width="82" height="66" rx="9" fill="#ffdf9f"/><text x="41" y="46" text-anchor="middle" font-size="32" font-weight="bold" fill="#74352d">'+('ASDFGHJ'[i])+'</text></g>')}
-  <g id="foundClip"><path d="M-68 0H55a23 23 0 0 0 0 -46H-55a16 16 0 0 0 0 32H43q17 0 7 -16H-42" stroke="#864224" stroke-width="13" transform="translate(0 6)" fill="none"/><path d="M-68 0H55a23 23 0 0 0 0 -46H-55a16 16 0 0 0 0 32H43q17 0 7 -16H-42" stroke="#ffdb66" stroke-width="10" stroke-linecap="round" fill="none"/>
-  <path d="M74 -71l5 17 16 5 -16 4 -5 17 -5 -17 -16 -4 16 -5Z" fill="#fffada"/></g></g></svg>`;
+  <g id="deskBell"><path d="M-34 -15Q-153 -88 -172 -6T-31 13" fill="none" stroke="#174e47" stroke-width="19"/><circle cy="-52" r="15" fill="none" stroke="#ffc64b" stroke-width="8"/><circle r="50" fill="#e38921"/><circle cy="-6" r="47" fill="#ffca42"/><ellipse cx="-17" cy="-33" rx="16" ry="7" fill="#fff4b0" transform="rotate(-21)"/><path d="M-48 0H48M0 23V48" stroke="#9a4925" stroke-width="7"/><circle cy="19" r="9" fill="#63362c"/><path id="bellEcho" d="M65 -23q25 24 0 48M80 -36q39 36 0 72" stroke="#fffacf" stroke-width="6" fill="none" stroke-linecap="round"/></g></g></svg>`;
+
 }
 let filmFrame=0;
 function endFilm(){
@@ -4193,11 +4268,11 @@ function startFilm(){
     [0,"Tomorrow we move. Our new flat has no garden."],
     [3.5,"I wanted one last afternoon with Pip. So I jammed the garden clock."],
     [8,"Tick. I shrink. Tock. I grow. The same minute of rain keeps falling."],
-    [12.9,"Pip is trapped outside. The clip flew under my keyboard. I need it back."]
+    [12.9,"Pip chased the clip. His bell rolled back to me. Pip didn’t."]
   ];
   const set=(id,value)=>$(id).setAttribute("transform",value);
   const begin=performance.now();
-  let caption=-1;
+  let caption=-1,bellSound=0;
   function draw(now){
     const t=Math.min(18,(now-begin)*.001);
     const ramp=(a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
@@ -4218,8 +4293,13 @@ function startFilm(){
     $("rainCurtain").style.opacity=ease(8,9);
     set("rainCurtain","translate("+(-35*(t%.35)/.35)+" "+(94*(t%.35)/.35)+")");
     $("underKeys").style.opacity=ease(12.5,13);
-    set("foundClip","translate("+(740-440*ease(13,14.25))+" "+(212+6*Math.sin(t*4))+") rotate("+(-9+360*(1-ease(13,14.25)))+")");
+    const beat=Math.max(0,1-Math.abs(t-14.2)*3,1-Math.abs(t-15.2)*3);
+    set("deskBell","translate(334 207) rotate("+(-12+28*beat)+")");
+    $("bellEcho").style.opacity=beat;
     const i=t>=12.9?3:t>=8?2:t>=3.5?1:0;
+    if(bellSound<2&&t>=14.2+bellSound){
+      bellSound++;if(!muted&&ac?.state==="running")tone(1200,800,.32,.1);
+    }
     if(caption!==i){
       caption=i;$("filmText").textContent=lines[i][1];
       if(i>0)sound(["","switch","grow","collect"][i]);
@@ -4285,14 +4365,14 @@ function paperScene(n,film=false){
 const leaves=[
  ["One more afternoon",
   "Tomorrow we move. Our new flat has no garden. I wanted one more afternoon here with Pip, so I jammed the garden clock with a paperclip.",
-  "The clip shot under my keyboard. Now each tick steals my size and each tock gives it back tenfold. Outside, the same minute of rain keeps falling.",
-  "Pip is out there. I need that clip."],
+  "The clip flew loose. Each tick steals my size, each tock gives it back tenfold. Outside, the same minute of rain keeps falling.",
+  "Pip ran after the clip. All I found was his bell and a trail of wet paw prints."],
  ["The biscuit thief",
-  "The ant I caught knew a shortcut through a packing box. He forgot to mention the drop. I landed in a bowl of flour.",
+  "The ant followed Pip’s scent into a packing box. I followed the ant. Neither of us expected the drop into a bowl of flour.",
   "Pip’s paw prints cross the kitchen counter. They stop at the biscuit tin. He’s always used it as a shortcut to the garden.",
   "First, a sugar cube. Pip knows the sound of the mixer."],
  ["Two taps",
-  "I lift the lid. No Pip. I tap the lid twice. It’s a game we play at bedtime. Two taps on the bedframe mean “I’m here.”",
+  "I lift the lid. No Pip. I tap out our bedtime signal on the tin. Twice, just like I did with his bell. This time I hear the answer through the rain.",
   "Tap. Tap. Across the flooded garden, a wet ginger paw drums on the cottage roof. The little bridge is gone.",
   "Hang on, Pip. I can grow big enough to reach you."],
  ["The thing in his teeth",
@@ -4333,7 +4413,7 @@ function showLeaf(n){
   $("leafPicture").innerHTML=paperScene(n);
   $("pageBack").hidden=!reading||n===0;
   $("pageClose").textContent=reading?"Close":"Skip";
-  $("pageNext").textContent=n===7?"Tap twice":reading?(n<furthest?"Next page":"Close book"):["Find the clip","Follow the prints","Reach the roof","Start the mill","Light the beacon","Find the seeds","Build weapons"][n];
+  $("pageNext").textContent=n===7?"Tap twice":reading?(n<furthest?"Next page":"Close book"):["Answer Pip","Follow the prints","Reach the roof","Start the mill","Light the beacon","Find the seeds","Build weapons"][n];
   journal.scrollTop=0;
 }
 function openLeaf(n,archive=false){
@@ -4387,6 +4467,7 @@ function chapterForMenu(){
 function checkpointName(){
   if(journey.area===7)return "Story complete";
   const c=journey.point,title=areas[journey.area];
+  if(c?.step===0)return title+" · "+trailNames[c.clue];
   if(c?.mugFree)return title+" · Mug unlocked";
   if(c)return title+" · Step "+(c.step+1)+"/6";
   if(journey.area===5)return title+" · "+journey.seeds.toString(2).replaceAll("0","").length+"/8 seeds";
@@ -4399,8 +4480,8 @@ function storyMenu(){
   brief.id="brief";
   brief.replaceChildren();
   const line=document.createElement("strong");line.textContent=checkpointName();
-  brief.append(line,document.createTextNode(ended?"Pip and Rattleback are safe. Play again and keep your records.":journey.point?"Next up · "+(journey.point.mugFree?"Tip the mug as Giant":goals[journey.point.step].replace(" · "," as ")):[
-    "One last afternoon before moving house. One broken clock. Find the paperclip and get back to Pip.",
+  brief.append(line,document.createTextNode(ended?"Pip and Rattleback are safe. Play again and keep your records.":journey.point?.step===0?trailHint(journey.point.clue):journey.point?"Next up · "+(journey.point.mugFree?"Tip the mug as Giant":goals[journey.point.step].replace(" · "," as ")):[
+    "Tomorrow we move. I stopped the clock to keep Pip here a little longer. Now all I can hear is his bell.",
     "Follow Pip’s prints to the biscuit tin.","Cross the flooded garden to rescue Pip.","Start the orchard mill to trace the broken wing.",
     "Light the beacon to find the clock.","Collect eight seeds and return to the crossroads.","Dodge the charges and break five plates to free Rattleback."
   ][n]+(n<5?" Each step saves automatically.":"")));
@@ -4419,7 +4500,7 @@ function storyMenu(){
     (saveStore&&!temporarySave.has(storyKey)?(networkProfiles?" · Saved by IP (ipify)":" · Saved on this device"):" · Checkpoints last this session only");
 }
 function saveTask(mugFree=false){
-  journey.point={step:stage,mugFree,missionStart,pos:pos.toArray(),yaw,phase:phaseLeft,giant,time,score,
+  journey.point={step:stage,clue:searching()?part:undefined,mugFree,missionStart,pos:pos.toArray(),yaw,phase:phaseLeft,giant,time,score,
     times:missionTimes.slice(),stars:stars.map(s=>s.taken),wing:wingStep,loss,
     shield:shieldReady,saved:secondsSaved,chain:bestChain,slams:slamHits,
     patrols:patrols.map(q=>[q.sleep,q.claimed])};
@@ -4434,7 +4515,7 @@ function checkpointFlash(){
   checkpointFlash.timer=setTimeout(()=>item.hidden=true,1550);
 }
 function restoreTask(c){
-  stage=c.step;part=0;time=c.time;missionStart=c.missionStart??time;missionTimes=c.times.slice();
+  stage=c.step;part=searching()?c.clue:0;time=c.time;missionStart=c.missionStart??time;missionTimes=c.times.slice();
   giant=c.giant;visualScale=giant?GIANT_SCALE:.2;phaseLeft=c.phase;
   pos.fromArray(c.pos);yaw=c.yaw;score=c.score;wingStep=c.wing;
   loss=c.loss;secondsSaved=c.saved||0;bestChain=c.chain||0;slamHits=c.slams||0;
@@ -5919,6 +6000,47 @@ function makeDesk(g, blocks) {
     }
   for (let x of [-11.75, -8.25]) b(amber, x, 0.98, -3.735, 0.16, 0.27, 0.04);
   cast();
+    // Dropped collar bell, loose dry cell and a jointed reading lamp.
+  const chime=group(-11,.02,5.8);
+  hoop(teal,0,.05,0,.57,.064).rotation.x=Math.PI/2;
+  hoop(amber,0,.55,0,.116,.035);
+  turn(amber,0,0,0,[[0,.09],[.35,.09],[.36,.14],[.3,.18],[.25,.38],[.2,.48],[.08,.52],[0,.52]],24);
+  hoop(oak,0,.19,0,.3,.013).rotation.x=Math.PI/2;
+  for(const sign of [-1,1]){
+    ell(ink,0,.3,.265*sign,.045,.045,.018);
+    b(ink,0,.22,.296*sign,.023,.14,.019).rotation.x=-sign*.24;
+  }
+  cast(chime);
+  const cell=group(-3.5,.19,-5.5);
+  drum(ink,0,0,0,.176,.81);
+  drum(amber,0,.29,0,.18,.23);
+  drum(pearl,0,.434,0,.083,.063);
+  for(const sign of [-1,1]){
+    b(cream,0,.29,sign*.18,.12,.023,.012);
+    b(cream,0,.29,sign*.18,.023,.12,.012);
+  }
+  cast(cell);cell.rotation.z=Math.PI/2;
+  const lightBase=group(-5,0,6);
+  drum(teal,0,.085,0,.81,.17);
+  drum(amber,0,.183,0,.67,.042);
+  drum(red,0,.22,0,.42,.12);
+  for(const side of [-.13,.13]){
+    stroke(ink,.06,[[side,.13,.49],[side,1.69,1.03],[side,2.9,-.14]]);
+    ell(amber,side,1.69,1.03,.108);
+  }
+  cast(lightBase);
+  const shade=group(-5,2.9,5.86);
+  turn(teal,0,0,0,[[0,.2],[.17,.2],[.2,0],[.31,-.14],[.55,-.45],[.56,-.5],[.51,-.5],[.13,0],[0,0]],24);
+  hoop(amber,0,-.5,0,.54,.032).rotation.x=Math.PI/2;
+  cast(shade);
+  const bulb=mesh(new T.SphereGeometry(.235,12,8),new T.MeshBasicMaterial({color:0xffeea0}),0,-.405,0,shade);
+  const prints=group(-5,.017,6);
+  for(let i=1;i<=9;i++){
+    const x=-5*i/10+(i%2?.13:-.13),z=-12*i/10;
+    ell(amber,x,0,z,.103,.012,.087);
+    for(let j=-1;j<=1;j++)ell(cream,x+.083*j-.05,0,z-.137-.028*(1-Math.abs(j)),.037,.012,.046);
+  }
+  cast(prints,false);
   const token = group(-10, 0.26, -6);
   stroke(amber, 0.055, [
     [-0.34, 0, 0],
@@ -6046,7 +6168,15 @@ function makeDesk(g, blocks) {
     lastTick = t;
     const p = Math.max(0, Math.min(1, progress ?? Number(giant))),
       k = 1 - 0.19 * p;
-    token.visible = stage === 0;
+    token.visible = stage===0&&part===3;
+    chime.visible=stage===0&&part===0;
+    chime.rotation.z=.14*Math.sin(t*.011)*Math.max(0,1-(t%1800)/800);
+    cell.visible=stage===0&&part<=1;
+    shade.rotation.order="YXZ";
+    shade.rotation.x=1.32;
+    shade.rotation.y=.4+(stage===0&&part===2?(beamX()-.5)*1.45:0);
+    bulb.visible=stage>0||part>=2;
+    prints.visible=token.visible;
     token.rotation.y = 0.55 * Math.sin(t * 0.002);
     token.position.y = 0.28 + 0.075 * Math.sin(t * 0.003);
     drop = stage >= 2 ? Math.min(1, drop + dt * 2.25) : 0;
@@ -6549,7 +6679,7 @@ const routes = [
     [[-9, -9]],
   ],
 ];
-routes.push([[[-10, -6]], [[9, 5]], [[11, -1]], [[13, -5]]], [[[-9, 6]], [[9, -3.81]], [[11, 1]], [[13, 7]]]);
+routes.push([[[-11,5.8],[-3.5,-5.5],[-5,6],[-10,-6]], [[9, 5]], [[11, -1]], [[13, -5]]], [[[-9, 6]], [[9, -3.81]], [[11, 1]], [[13, 7]]]);
 function route() {
   return routes[chapter][[0, -1, 1, -1, 2, 3][stage]];
 }
@@ -6621,9 +6751,13 @@ $("retry").onclick=playCheckpoint;
 // Each size-specific task has one playable window. Movement during the
 // preceding form is useful for lining up an approach.
 function startWindow(){
- const required=stage%2===1;
+ const required=needsGiant();
  const wait=giant===required?0:phaseLeft;
  taskLeft=TASKS[stage]=wait+(required?GIANT:TINY);
+ // If the second tap came late, allow a full Tiny window after the next swap.
+ if(searching()&&part===1&&!giant){
+   taskLeft=TASKS[0]=phaseLeft+(phaseLeft<6?GIANT+TINY:0);
+ }
 }
 // Optional two-form challenge. Chapter medals live outside the score save.
 const wingKey="massSwapWings1";
@@ -7601,9 +7735,9 @@ function currentTarget() {
 function inRange() {
   return (
     pos.y + 0.12 >= heightAt(...currentTarget()) &&
-    giant === !!(stage % 2) &&
-    dist(...currentTarget()) < [chapter ? 1.2 : 1.9, 3.5, 1.5, 3, baitTask()&&lure.mode==="eat"?1.62:1.35, 3.6][stage] &&
-    (stage !== 0 || (chapter > 0 && chapter < 3) || pos.y < 0.65)
+    giant === needsGiant() &&
+    dist(...currentTarget()) < [searching()&&part===2 ? 3.1 : chapter ? 1.2 : 1.9, 3.5, 1.5, 3, baitTask()&&lure.mode==="eat"?1.62:1.35, 3.6][stage] &&
+    (stage !== 0 || (searching()&&part===2) || (chapter > 0 && chapter < 3) || pos.y < 0.65)
   );
 }
 function finish() {
@@ -7847,7 +7981,7 @@ function clipTick(dt){
   $("progress").textContent=q.hits.filter(Boolean).length+"/2 pins";
   $("fireClip").textContent=desktop?"SPACE · FIRE":lined?"FIRE NOW":"FIRE";
   $("fireClip").classList.toggle("aimed",lined&&!q.flight);
-  $("clipTip").textContent=q.done?"Next · Tip the mug as Giant":(desktop?"Press Space":"Tap FIRE")+" when the arc turns green";
+  $("clipTip").textContent=q.done?"Next · Tip the mug as Giant":q.age<2.5&&!q.shots?"Use the clip to free the mug and lower the bridge":(desktop?"Press Space":"Tap FIRE")+" when the arc turns green";
   $("form").textContent=giant?"GIANT":"TINY";
   $("phasecard").classList.toggle("giant",giant);$("phasecard").classList.toggle("tiny",!giant);
   $("phaseTime").textContent=(giant?"Tiny":"Giant")+" in "+Math.ceil(phaseLeft)+"s";
@@ -7863,6 +7997,7 @@ function clipTick(dt){
 
 function use() {
   if (clipGame || !$("fightGuide").hidden || state !== "play" || paused || !inRange()) return;
+  if(searching()&&part<3){discover();return}
   if(baitTask()){
     if(lure.mode==="place"){
       lureMode("retreat");sound("switch");tell("Crumb down! Move away until the ant runs in.");return;
@@ -8177,7 +8312,7 @@ function loop(t) {
         mix.charge+=dt;
         mix.angle+=dt*(2+speedLevel()*13);
       }else mix.charge=0;
-    }else if (near && held && stage !== 3 && !baitTask() && dt>0) {
+    }else if (near && held && stage !== 3 && !baitTask() && !directTap() && dt>0) {
       effort += dt;
       if (effort >= durations[stage]) {
         effort = 0;
@@ -8231,6 +8366,7 @@ function loop(t) {
       $("score").textContent=hit?"Tap "+button+" now!":"Wait for gold";
     }
     if(baitTask())lureHud(near,button);
+    trailHud(near);
     let sec = Math.ceil(taskLeft);
     $("clock").textContent = Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
     $("taskfill").style.width = (taskLeft / TASKS[stage]) * 100 + "%";
