@@ -7794,7 +7794,7 @@ function showFieldGuide(boss){
   const title=boss?'Break Rattleback’s 5 plates':petals===255?'Your garden is in full bloom':'Grow the giant flower';
   const goal=boss?'Dodge his charges and break the five plates trapping his wings.':
     petals===255?'Follow the arrow to the flower at the crossroads.':'Find eight seeds. Follow the white circle on the map, then return to the pink flower.';
-  const tiny=boss?'Dodge sideways. On gold, '+(desktop?'press E':'tap FIRE')+' to fire your wing. Jump over a charge to reload.':
+  const tiny=boss?'Dodge sideways. On gold, '+(desktop?'press E':'tap FIRE')+' to fire your wing. Or stay in the lane and jump on NOW to reload and double your next slam.':
     'Run onto a mint flower. In the air, press '+key+' to glide into the seed.';
   const giant=boss?'Inside the gold ring, press '+key+' twice to swing your hammer.':
     'Follow the orange ring. When it turns gold, press '+key+' twice to slam inside. Repeat for each hit.';
@@ -7873,6 +7873,38 @@ function lockLane(){
   arena.lane.scale.z=Math.max(.12,b.remaining);
   sound('warning');
 }
+function rushSpeed(b){return b.hp<=2?15:12}
+function chargeCue(b,p){
+  // Project onto the remaining charge segment, including the rounded end at the rim.
+  const x=pos.x-p.x,z=pos.z-p.z;
+  const along=x*b.dx+z*b.dz;
+  const closest=Math.min(b.remaining,Math.max(0,along));
+  const gap=Math.hypot(x-closest*b.dx,z-closest*b.dz);
+  if(b.hit||b.cleared||gap>=1.35){
+    $('goal').textContent=b.hit?'Recover':b.cleared?'Vault cleared!':'Lane clear';
+    $('score').textContent=giant?'Slam on gold':b.ammo?'Fire on gold':'Wait for Giant';
+    return;
+  }
+  if(giant)return;
+  if(!grounded){
+    $('goal').textContent='Over the charge';
+    $('score').textContent='Vault to reload';
+    return;
+  }
+  const side=x*b.dz-z*b.dx;
+  const entry=along-Math.sqrt(Math.max(0,1.35**2-side**2));
+  const contact=(b.mode==='lock'?b.timer:0)+Math.max(0,entry)/rushSpeed(b);
+  // Tiny clears 1.04 m from 0.17 to 0.78 s. Leave room for input and frame delay.
+  if(contact<.32||phaseLeft<=contact+.1)return;
+  if(contact>.59){
+    $('goal').textContent='Dodge or vault';
+    $('score').textContent='Jump in '+(Math.ceil((contact-.59)*10)/10).toFixed(1)+'s';
+    return;
+  }
+  $('goal').textContent=desktop?'Space NOW!':'Jump NOW!';
+  $('score').textContent=b.ammo?'Double next slam':'Reload + 2× slam';
+  $('jump').classList.add('special');
+}
 function duelTick(dt){
   const b=duel,a=arena,p=a.root.position;
   alertTime-=dt;if(alertTime<=0)danger.hidden=true;
@@ -7893,7 +7925,7 @@ function duelTick(dt){
   }else if(b.mode==='lock'&&b.timer<=0){
     b.mode='rush';sound('rock');
   }else if(b.mode==='rush'){
-    const step=Math.min(b.remaining,dt*(b.hp<=2?15:12));
+    const step=Math.min(b.remaining,dt*rushSpeed(b));
     p.x+=b.dx*step;p.z+=b.dz*step;b.remaining-=step;
     const d=dist(p.x,p.z);
     if(!b.hit&&!b.cleared&&d<1.35){
@@ -7930,6 +7962,7 @@ function duelTick(dt){
     open&&giant?(slamming?'Slamming!':d>hammerReach?'Enter gold ring':!grounded?(desktop?'Space again!':'Tap SLAM!'):desktop?'Space twice!':'Tap Jump twice!'):
     giant?'Dodge, then slam':'Dodge until Giant';
   $('score').textContent=b.mode==='ready'?'Read the guide':locked?'Charge in '+b.timer.toFixed(1)+'s':open&&giant?'Slam · '+b.timer.toFixed(1)+'s':b.boost?'Next slam ×2':'Break 5 plates';
+  if(locked||rush)chargeCue(b,p);
   const shoot=!giant&&open&&b.ammo;
   $('act').style.display=shoot&&!desktop?'':'none';
   if(shoot){
