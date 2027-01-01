@@ -2964,7 +2964,7 @@ function swap() {
     vy = 0;
     grounded = true;
     tell("POP! You grew onto the table.");
-  } else tell(giant ? "GIANT · Jump twice to slam." : "TINY · Jump twice to glide.");
+  } else tell(giant ? (desktop?"GIANT · Space twice to smash tiles!":"GIANT · Tap Jump twice to smash tiles!") : "TINY · Jump twice to glide.");
   if((!giant&&baitTask())||searching())tell(missionStep());
   if(!giant&&stage===2&&!wingStep)tell(mixing()?missionStep():"Bonus · Jump at the arrows, then glide.");
   if(giant&&stage===3&&wingStep===1)tell("Jump twice by the smash target for your wing.");
@@ -3007,9 +3007,9 @@ function renderStats(won) {
     line.textContent = "Beetles  −" + loss + "s  ·  Shield saved " + secondsSaved + "s";
     host.append(line);
   }
-  if (bestChain>1 || slamHits) {
+  if (bestChain>1 || slamHits || smashedTiles) {
     const line=document.createElement("div");
-    line.textContent=[bestChain>1?"Best streak  ×"+bestChain:"",slamHits?"Beetles slammed  "+slamHits:""].filter(Boolean).join("  ·  ");
+    line.textContent=[smashedTiles?"Tiles smashed  "+smashedTiles+"/6":"",bestChain>1?"Best streak  ×"+bestChain:"",slamHits?"Beetles slammed  "+slamHits:""].filter(Boolean).join("  ·  ");
     host.append(line);
   }
   if (wingStep || won) {
@@ -3183,7 +3183,7 @@ $("resume").onclick = togglePause;
 $("restartChapter").onclick=playCheckpoint;
 $("pauseMobile").onclick = togglePause;
 function beginPlay() {
-  reset();
+  reset();resetPottery();
   if(!roaming){
     const guide=$("fightGuide");
     guide.hidden=false;
@@ -3441,7 +3441,7 @@ function debrisStep(q,dt) {
     p.x+=v.x*h;p.z+=v.z*h;
     p.y+=(v.y-.5*GRAVITY*h)*h;
     v.y-=GRAVITY*h;
-    const gap=p.x>3&&p.x<7;
+    const gap=!roaming&&p.x>3&&p.x<7;
     let floor=gap?(bridgeReady&&Math.abs(p.z-2)<1.12?.24:-2):0;
     for(const o of (duel?arena.walls:roaming?valley.walls:solids)){
       if(o.hi<=oldY-r+.001&&o.hi>floor&&overlaps(o,p.x,p.z,r))floor=o.hi;
@@ -7166,10 +7166,67 @@ function slamAt(y){
   }
   sound('smash');
 }
+// Low glazed rosettes split into their original curved sections on impact.
+const pottery=new T.Group(), rosettes=[];
+const glaze=new T.MeshStandardMaterial({vertexColors:true,roughness:.27,side:T.DoubleSide});
+const profile=[[.01,.045],[.21,.09],[.26,.09],[.28,.065],[.58,.065],[.68,.14],[.74,.14],[.76,.035],[.01,.035]];
+const petalGeo=new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r,h)),5,-.385,.77);
+const paint=[];
+for(let i=0;i<petalGeo.attributes.position.count;i++){
+  const n=i%profile.length;
+  paint.push(...new T.Color([0xffbf36,0xffe192,0xfff7d9,0x28bcb1,0x08757e,0xffefc1,0xffa52e,0xa84424,0x793021][n]).toArray());
+}
+petalGeo.setAttribute('color',new T.Float32BufferAttribute(paint,3));
+petalGeo.translate(0,0,-.43);
+for(let i=0;i<6;i++){
+  const pieces=[];
+  for(let k=0;k<8;k++){
+    const a=k*Math.PI/4;
+    const o=mesh(petalGeo,glaze,0,0,0,pottery);
+    o.castShadow=false;
+    pieces.push({o,v:new T.Vector3(),a,s:Math.sin(a),c:Math.cos(a),life:0});
+  }
+  rosettes.push({pieces});
+}
+let smashedTiles=0;
+function resetPottery(){
+  smashedTiles=0;
+  pottery.visible=!duel;
+  if(duel)return;
+  (roaming?valley.world:scene).add(pottery);
+  const sites=roaming?[[3,-16],[-4,-29],[17,4],[-21,-3],[3,21],[-3,32]]:
+    [[-10,2],[-6,4],[-2,-3],[1,5],[10,-1],[14,6]];
+  rosettes.forEach((tile,i)=>{
+    [tile.x,tile.z]=sites[i];tile.broken=false;
+    for(const q of tile.pieces){
+      q.life=0;q.o.visible=true;q.o.scale.setScalar(1);
+      q.o.position.set(tile.x+q.s*.43,0,tile.z+q.c*.43);
+      q.o.rotation.set(0,q.a,0);
+    }
+  });
+}
+function potteryTick(dt,radius){
+  if(duel||!pottery.visible)return;
+  for(const tile of rosettes){
+    if(!tile.broken){
+      if(!radius)continue;
+      const dx=tile.x-shock.position.x,dz=tile.z-shock.position.z;
+      const d=Math.hypot(dx,dz,shock.position.y);
+      if(d>radius)continue;
+      tile.broken=true;smashedTiles++;
+      for(const q of tile.pieces){
+        q.life=1.25+.22*q.c;q.spin=7*q.c+4*q.s;
+        q.v.set(dx*3/d+q.s*2.6,3.8+q.s+q.c,dz*3/d+q.c*2.6);
+      }
+    }
+    for(const q of tile.pieces)if(q.life>0)debrisStep(q,dt);
+  }
+}
 function moveWave(dt){
-  if(waveAge>=.48)return;
+  if(waveAge>=.48){if(smashedTiles)potteryTick(dt,0);return}
   waveAge+=dt;
   const u=Math.min(1,waveAge/.48),radius=.6+5.4*(1-(1-u)**2);
+  potteryTick(dt,radius);
   shock.children.forEach((ring,i)=>{
     ring.scale.setScalar(radius*(i?.82:1));
     ring.material.opacity=1-u*u;
