@@ -3702,7 +3702,7 @@ function discover(){
 function missionStep(){
  if(searching())return trailHint(part);
  if(cubes())return "Giant · Smash once, then tap "+(desktop?"R":"SMASH")+" on gold for each remaining cube. The ring repeats.";
- if(baitTask())return "Tiny · Tap "+(desktop?"F":"BAIT")+" at the marker, back away 1.8 m, then run in and hold "+(desktop?"F":"CATCH")+" while it eats.";
+ if(baitTask())return "Tiny · Tap "+(desktop?"F":"BAIT")+" at the marker, leave the white ring, then run in and hold "+(desktop?"F":"CATCH")+" while it eats.";
  if(mixing())return "As Tiny, hold "+(desktop?"E":"MIX")+" at the mixer and release in green twice. The needle comes back if you miss.";
  if(clipGame)return "Hit both pins in two shots for a shield. "+(desktop?"Press Space":"Tap FIRE")+" when the arc turns green. Then tip the mug as Giant.";
  const button=desktop?actionKeys[stage].toUpperCase():actions[stage];
@@ -3736,13 +3736,13 @@ function crossingRoute(x){
 function placeRoutePin(){
  const pin=$("routePin");
  pin.hidden=true;
- if(state!=="play"||!$("fightGuide").hidden||inRange())return;
- let [x,z]=currentTarget(),label=goals[stage].split(" · ")[0];
+ if(state!=="play"||!$("fightGuide").hidden||(inRange()&&!backingAway()))return;
+ let [x,z]=guideTarget(),label=goals[stage].split(" · ")[0];
  if(searching())label=trailNames[part];
  if(atKeys()){x=-10;z=-1.6;label=dist(x,z)<1.6?"Wait for Tiny":"Space bar"}
  if(baitTask()){
-   if(lure.mode==="retreat"||lure.mode==="escape")return;
-   label=lure.mode==="place"?"Drop crumb":"Catch here";
+   if(backingAway()&&dist(...targets[4])>=1.8)return;
+   label=backingAway()?"Exit ring":lure.mode==="place"?"Drop crumb":"Catch here";
  }
  if(keyboardExit()){[x,z]=exitPoint;label="Exit keyboard"}
  else{
@@ -3841,7 +3841,12 @@ function drawMap() {
     mc.beginPath();mc.arc(X(5),Z(2),5,0,2*Math.PI);
     mc.lineWidth=2;mc.strokeStyle="#ffc229";mc.stroke();
   }
-  let target = currentTarget();
+  let target = guideTarget();
+  if(backingAway()){
+    const [x,z]=targets[4];
+    mc.strokeStyle="#fff4cc";mc.lineWidth=2;
+    mc.beginPath();mc.arc(X(x),Z(z),X(1.8)-X(0),0,2*Math.PI);mc.stroke();
+  }
   mc.strokeStyle = "#fff1ac";
   mc.lineWidth = 2.8;
   mc.setLineDash([4, 4]);
@@ -7290,7 +7295,7 @@ function resetPottery(){
   if(duel)return;
   (roaming?valley.world:scene).add(pottery);
   const sites=roaming?[[3,-16],[-4,-29],[17,4],[-21,-3],[3,21],[-3,32]]:
-    [[-10,2],[-6,4],[-2,-3],[1,5],[10,-1],[14,6]];
+    [[-10,2],[-6,4],[-2,-3],[1,5],chapter===3?[15,3]:[10,-1],[14,6]];
   rosettes.forEach((tile,i)=>{
     [tile.x,tile.z]=sites[i];tile.broken=false;
     for(const q of tile.pieces){
@@ -8226,19 +8231,33 @@ function baitTask(){return !roaming&&chapter===3&&stage===4}
 let cleanBreak=true,blockedUntil=0;
 function beatDelay(){return smashCount===1?.94:.58}
 function beatAge(){return (time-strikeTime)%(beatDelay()+.64)}
+// Guide Tiny sideways between the two beetle patrols. Any exit still works.
+// Keep the logical catch target on the crumb throughout the chase.
+const antExit=[0,0];
+function backingAway(){
+  return baitTask()&&(lure.mode==="retreat"||lure.mode==="escape");
+}
+function guideTarget(){
+  return backingAway()?antExit:currentTarget();
+}
 function lureMode(mode){
+  if(mode==="escape"||mode==="retreat"){
+    const [x,z]=targets[4];
+    antExit[0]=x+(pos.x>x?2.2:-2.2);antExit[1]=z;
+  }
   lure.mode=mode;lure.start=time;
+  if(mode==="place")$("act").style.visibility="";
   if(mode==="place"||mode==="escape")lure.armed=false;
 }
 function lureTick(){
   if(!baitTask())return;
   const age=time-lure.start;
   if(lure.mode==="retreat"&&dist(...targets[4])>=1.8){
-    lureMode("dash");sound("switch");
+    lureMode("dash");sound("switch");tell("Return to the crumb. Hold "+(desktop?"F":"CATCH")+" as you run.");
   }else if(lure.mode==="dash"&&age>=.86){
-    lureMode("eat");sound("collect");tell("Run to the crumb and hold "+(desktop?"F":"CATCH"));
+    lureMode("eat");sound("collect");tell("Run to the crumb. Tap "+(desktop?"F":"CATCH")+" beside the ant.");
   }else if(lure.mode==="eat"&&age>=3.6){
-    lure.retries++;lureMode("escape");tell("It got away! Back up for another try.");
+    lure.retries++;lureMode("escape");tell("It got away! Stay outside the ring until it returns.");
   }else if(lure.mode==="escape"&&age>=.65)lureMode("retreat");
 }
 function lureHud(near,button){
@@ -8247,17 +8266,22 @@ function lureHud(near,button){
   const label=place?(desktop?"F":"BAIT"):button;
   const countdown=Math.max(0,3.6-(time-lure.start));
   const ready=near&&(eating||place);
-  $("act").textContent=place?"BAIT":back?"BACK UP":"CATCH";
+  $("act").textContent=place?"BAIT":"CATCH";
+  $("act").style.visibility=back?"hidden":"";
   $("act").classList.toggle("ready",ready);
   $("act").toggleAttribute("data-hit",near&&eating);
-  $("goal").textContent=place?"Drop a crumb":back?"Move away":eating?"Catch the ant":"Ant incoming";
+  $("goal").textContent=place?"Drop a crumb":back?(distance<1.8?"Leave the ring":"Wait outside"):eating?"Catch the ant":"Ant incoming";
   $("score").textContent=giant?"Tiny in "+Math.ceil(phaseLeft)+"s":back?
-    (distance<1.8?"Back up "+(1.8-distance).toFixed(1)+" m":"Stay back"):
-    m==="dash"?"Run in · Hold "+button:(near?"Tap "+label:eating?"Hold "+button:"Follow arrow")+(eating?" · "+countdown.toFixed(1)+"s":"");
+    (distance<1.8?"Move "+(Math.ceil((1.8-distance)*10)/10).toFixed(1)+" m out":"Stay back"):
+    m==="dash"?"Run in · Hold "+button:(eating?(near?"Tap ":"Hold ")+button:near?"Tap "+label:"Follow arrow")+(eating?" · "+countdown.toFixed(1)+"s":"");
   $("actionMeter").style.display=ready?"block":"none";
   $("actionLabel").textContent=place?"Tap "+label+" to bait":"Tap "+label+" now!";
   $("actionFill").style.width=(place?100:countdown/3.6*100)+"%";
-  if(back)compass.style.display="none";
+  if(back){
+    compass.style.display=distance<1.8?"flex":"none";
+    compass.firstChild.style.transform="rotate("+(Math.atan2(antExit[0]-pos.x,pos.z-antExit[1])+yaw)+"rad)";
+    compass.lastChild.textContent="Exit ring";
+  }
 }
 
 let strikeTime=-Infinity;
@@ -8457,7 +8481,7 @@ function use() {
   if(searching()&&part<3){discover();return}
   if(baitTask()){
     if(lure.mode==="place"){
-      lureMode("retreat");sound("switch");tell("Crumb down! Move away until the ant runs in.");return;
+      lureMode("retreat");sound("switch");tell("Follow the arrow out of the white ring.");return;
     }
     if(lure.mode!=="eat")return;
     lure.armed=false;
@@ -8846,7 +8870,7 @@ function loop(t) {
   );
   wa.rotation.z = Math.sin(t * 0.045) * 0.6;
   wb.rotation.z = -wa.rotation.z;
-  let target = currentTarget();
+  let target = guideTarget();
   marker.position.set(target[0], 0, target[1]);
   arrow.position.y = 2.5 + Math.sin(t * 0.005) * 0.3 + (stage === 5 ? 2 : 0);
   marker.rotation.y = t * 0.001;
@@ -8894,7 +8918,7 @@ function loop(t) {
   pipFrame(t);
   showSwap(t);
   token.rotation.y = t * 0.002;
-  marker.visible = state === "play";
+  marker.visible = state === "play"&&!(backingAway()&&dist(...targets[4])>=1.8);
   if (chapter >= 3) marker.position.y = 0;
   if (state === "menu") {
     player.position.set(-5, 0, 4);
