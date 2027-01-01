@@ -2833,7 +2833,7 @@ function fail() {
   $("endtag").textContent = "TIME UP";
   $("endtitle").innerHTML = "TOO<br><em>SLOW!</em>";
   $("result").textContent =
-    clipFailed?"Hit both pins on green. Save time to reach the mug.":"Step "+(stage+1)+" · "+missionStep();
+    clipFailed?"Fire when the arc turns green to release both pins.":"Step "+(stage+1)+" · "+missionStep();
   $("end").style.display = "grid";
   sound("fail");
 }
@@ -3389,12 +3389,20 @@ function pauseInstructions(){
  roaming?"Tiny · Bounce on mint flowers and glide into seeds. Giant · Jump twice inside a ring as it turns gold.":
  "Step "+(stage+1)+"/6 · "+missionStep()+" "+(loss?"Crown missed this run.":wingStep===2?"Finish without a beetle penalty for the crown.":"Crown challenge · Glide through the hoop, slam a barrier and lose no time to beetles.");
 }
+// The keyboard has solid risers on both sides. Route Tiny out through the
+// space bar before turning towards the mug. Giant can walk over the keys.
+function keyboardExit(){
+  return chapter===3&&stage===1&&!giant&&pos.y<.78&&
+    pos.x>-13.2&&pos.x<-6.8&&pos.z>=-8.25&&pos.z< -3.55;
+}
+const exitPoint=[-10,-3];
 function placeRoutePin(){
  const pin=$("routePin");
  pin.hidden=true;
  if(state!=="play"||!$("fightGuide").hidden||inRange())return;
  let [x,z]=currentTarget(),label=goals[stage].split(" · ")[0];
- if(bridgeReady&&pos.x<3&&x>7){x=3;z=2;label=crossings[chapter]}
+ if(keyboardExit()){[x,z]=exitPoint;label="Exit keyboard"}
+ else if(bridgeReady&&pos.x<3&&x>7){x=3;z=2;label=crossings[chapter]}
  camera.updateMatrixWorld();
  const p=pinPosition.set(x,heightAt(x,z)+.85,z).project(camera);
  const left=(1+p.x)*innerWidth/2,top=(1-p.y)*innerHeight/2;
@@ -3405,7 +3413,7 @@ function placeRoutePin(){
  pin.style.transform="translate("+Math.round(left)+"px,"+Math.round(top)+"px) translate(-50%,-100%)";
 }
 function pointToGoal() {
-  let [x, z] = currentTarget(),
+  let [x, z] = keyboardExit()?exitPoint:currentTarget(),
     d = dist(x, z);
   if (pos.x < 3 && x > 7 && bridgeReady) {
     x = 3;
@@ -3419,7 +3427,7 @@ function pointToGoal() {
   compass.style.display = inRange() ? "none" : "flex";
   compass.firstChild.style.transform = "rotate(" + angle + "rad)";
   compass.lastChild.textContent =
-    d < 3.65 && giant !== !!(stage % 2)
+    keyboardExit() ? "Exit" : d < 3.65 && giant !== !!(stage % 2)
       ? "Auto swap in " + Math.ceil(phaseLeft)+"s"
       : d < 1.6 && heightAt(x, z) > pos.y + 0.12
         ? "Jump"
@@ -3493,6 +3501,7 @@ function drawMap() {
   mc.setLineDash([4, 4]);
   mc.beginPath();
   mc.moveTo(X(pos.x), Z(pos.z));
+  if(keyboardExit())mc.lineTo(X(exitPoint[0]),Z(exitPoint[1]));
   if (pos.x > 7 && target[0] < 3 && bridge.visible) {
     mc.lineTo(X(7.5), Z(2));
     mc.lineTo(X(2.5), Z(2));
@@ -4010,6 +4019,7 @@ function chapterForMenu(){
 function checkpointName(){
   if(journey.area===7)return "Story complete";
   const c=journey.point,title=areas[journey.area];
+  if(c?.mugFree)return title+" · Mug unlocked";
   if(c)return title+" · Step "+(c.step+1)+"/6";
   if(journey.area===5)return title+" · "+journey.seeds.toString(2).replaceAll("0","").length+"/8 seeds";
   return title;
@@ -4036,8 +4046,8 @@ function storyMenu(){
   statusLine.textContent=(desktop?"WASD move · Space jump · P pause":"Joystick to move · Swipe to look · Tap Jump twice to glide or slam")+
     (saveStore&&!temporarySave.has(storyKey)?(networkProfiles?" · Saved by IP (ipify)":" · Saved on this device"):" · Checkpoints last this session only");
 }
-function saveTask(){
-  journey.point={step:stage,pos:pos.toArray(),yaw,phase:phaseLeft,giant,time,score,
+function saveTask(mugFree=false){
+  journey.point={step:stage,mugFree,missionStart,pos:pos.toArray(),yaw,phase:phaseLeft,giant,time,score,
     times:missionTimes.slice(),stars:stars.map(s=>s.taken),wing:wingStep,loss,
     shield:shieldReady,saved:secondsSaved,chain:bestChain,slams:slamHits,
     patrols:patrols.map(q=>[q.sleep,q.claimed])};
@@ -4052,7 +4062,7 @@ function checkpointFlash(){
   checkpointFlash.timer=setTimeout(()=>item.hidden=true,1550);
 }
 function restoreTask(c){
-  stage=c.step;part=0;time=missionStart=c.time;missionTimes=c.times.slice();
+  stage=c.step;part=0;time=c.time;missionStart=c.missionStart??time;missionTimes=c.times.slice();
   giant=c.giant;visualScale=giant?GIANT_SCALE:.2;phaseLeft=c.phase;
   pos.fromArray(c.pos);yaw=c.yaw;score=c.score;wingStep=c.wing;
   loss=c.loss;secondsSaved=c.saved||0;bestChain=c.chain||0;slamHits=c.slams||0;
@@ -4070,13 +4080,14 @@ function restoreTask(c){
     for(const o of [...crates,...barricade])o.visible=false;
   }
   fly.visible=stage===4;
-  retarget();startWindow();
+  retarget();
+  if(c.mugFree)startMugWindow();else startWindow();
   const guide=$("fightGuide");
   guide.replaceChildren();
   const heading=document.createElement("b"),move=document.createElement("strong");
   heading.textContent=checkpointName();
   move.textContent=desktop?"Move with WASD to resume":"Move the joystick to resume";
-  guide.append(heading,document.createTextNode(chapter===3&&stage===1?"Fire on green to release both pins, then tip the mug as Giant.":missionStep()),move);
+  guide.append(heading,document.createTextNode(c.mugFree?mugPrompt():chapter===3&&stage===1?"Fire on green to release both pins, then tip the mug as Giant.":missionStep()),move);
   guide.hidden=false;
 }
 function playCheckpoint(){
@@ -7221,6 +7232,18 @@ function buildClipSet(){
   const aim=hoop(.44,.067,gold,0,1.17,-1.96);
   return {world,cam,arm,shot,shadow,path,aim,pins,brass,gold,mint};
 }
+function mugPrompt(){
+  const action=desktop?"G":"TIP MUG";
+  if(keyboardExit())return "Follow the arrow out from under the keyboard. Hold "+action+" at the mug as Giant.";
+  return "Head to the mug. Hold "+action+" as Giant to lower the pencil bridge.";
+}
+function startMugWindow(){
+  // Allow for the remaining impact animation, travel from the keys, the
+  // 1.4s hold and a reaction margin. Never reset the actual swap clock.
+  const minimum=.48+dist(...currentTarget())/4.1+durations[1]+2;
+  const nextGiant=!giant||phaseLeft<minimum;
+  taskLeft=TASKS[1]=phaseLeft+(nextGiant?GIANT+(giant?TINY:0):0);
+}
 function beginClip(){
   if(!clipSet)clipSet=buildClipSet();
   clearControls();
@@ -7256,7 +7279,12 @@ function clipTick(dt){
     const hit=q.hits.findIndex((down,i)=>!down&&Math.abs(pinX(i,f.at+flightTime)-f.x)<=.79);
     if(hit>=0){
       q.hits[hit]=true;sound("collect");
-      if(q.hits.every(Boolean))q.done=q.age+.48;
+      if(q.hits.every(Boolean)){
+        q.done=q.age+.48;
+        if(q.shots===2)setShield(true);
+        startMugWindow();
+        saveTask(true);
+      }
       q.notice=q.done?"Mug released!":"One left!";
     }else{
       sound("hit");q.notice="Miss · Try again";
@@ -7264,8 +7292,9 @@ function clipTick(dt){
     q.until=q.age+.62;q.flight=null;
   }
   if(q.done&&q.age>=q.done){
-    if(q.shots===2){setShield(true);shieldNotice("TWO SHOTS · SHIELD READY")}
-    closeClip();tell(giant?"Hold "+(desktop?"G":"TIP MUG")+" at the mug.":"Leave the keyboard. Head to the mug before you grow.");
+    closeClip();
+    if(q.shots===2)shieldNotice("TWO SHOTS · SHIELD READY");
+    tell(mugPrompt());
     return;
   }
   const x=3.22*Math.sin(q.angle);
@@ -7539,7 +7568,7 @@ function loop(t) {
     if(!$('fightGuide').hidden){
       if(keys.a||keys.d||keys.w||keys.s||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright||Math.hypot(jx,jy)>.08||!grounded){
         if(duel){duel.mode='hunt';duel.timer=.88}
-        else if(!roaming&&chapter===3&&stage===1)beginClip();
+        else if(!roaming&&chapter===3&&stage===1&&!journey.point?.mugFree)beginClip();
         $('fightGuide').hidden=true;
       }else dt=0;
     }
@@ -7627,7 +7656,7 @@ function loop(t) {
     const count=route()?.length>1?" "+(part+1)+"/"+route().length:"";
     $("goal").textContent=near?(stage===3?"Tap "+button+" · "+smashCount+"/3":"Hold "+button):targetName+count;
     $("score").textContent=near?(stage===3?targetName:effort>0?"Keep holding…":targetName):
-      nearby&&giant!==!!(stage%2)?required+" in "+Math.ceil(phaseLeft)+"s":
+      keyboardExit()?"Exit keyboard":nearby&&giant!==!!(stage%2)?required+" in "+Math.ceil(phaseLeft)+"s":
       stage===0?firstHint:stage===2&&pos.x<7?"Cross · "+crossings[chapter]:required+" · Follow arrow";
     $("zone").textContent = "0" + number(chapter) + " / " + names[chapter].toUpperCase();
     drawMap();
