@@ -1264,6 +1264,10 @@
 #pauseLayer #missionHelp{margin:6px auto 10px;max-width:370px;font:600 14px/1.35 system-ui}
 #pauseLayer #testSound{color:#ffe09b;background:#163c35}
 @media(max-height:500px){#pauseLayer .panel{padding:9px 14px}#pauseLayer #missionHelp{font-size:12px;margin:4px auto}#pauseLayer h1{display:none}#pauseLayer button{margin:2px;padding:8px}}
+#actionMeter.mixing>div{position:relative;height:12px;border-radius:6px;background:#071e1c}
+#actionMeter.mixing>div::before{content:"";position:absolute;inset:0 auto 0 var(--low);width:var(--span);background:#59e8b5;border-inline:2px solid #baffdf;box-sizing:border-box}
+#actionMeter.mixing #actionFill{position:absolute;top:-4px;left:var(--needle);width:5px!important;height:20px;border-radius:3px;background:#ffe081;box-shadow:0 0 0 2px #102822;transform:translateX(-50%)}
+#actionMeter.mixing.ready,#controls #act.mixNow{color:#10372f;background:#92ffce}
 #actionMeter[data-beat="wait"],#actionMeter[data-beat="hit"]{padding-left:48px;min-height:50px}
 #actionMeter[data-beat]::before{content:"";position:absolute;left:10px;top:50%;width:24px;height:24px;transform:translateY(-50%) scale(var(--pulse));border:3px solid #9affd8;border-radius:50%}
 #actionMeter[data-beat="hit"],#controls #act[data-hit]{background:#ffda67;color:#392111;box-shadow:0 0 16px #ffa938aa}
@@ -2632,7 +2636,48 @@ function tell(t) {
   $("hint").style.display = "block";
   feedback = 3.5;
 }
+// Hold to move the speed needle. Releasing reads the last displayed frame,
+// so a slow phone cannot advance the needle past the band between events.
+const mix={round:0,charge:0,angle:0,notice:"",until:0};
+const mixBands=[[.29,.65],[.58,.88]];
+function mixing(){return !roaming&&chapter===4&&stage===2}
+function speedLevel(){return 1-Math.abs(1-(mix.charge/1.65)%2)}
+function onBand(){
+  const [low,high]=mixBands[mix.round];
+  return speedLevel()>=low&&speedLevel()<=high;
+}
+function releaseMix(){
+  if(!mixing()||!mix.charge||paused||state!=="play"||!inRange())return;
+  const good=onBand();
+  mix.charge=0;
+  if(good&&mix.round===1){
+    mix.round=0;
+    use();
+    return;
+  }
+  if(good){
+    mix.round=1;
+    sound("collect");
+    burst(9,.54,-3.8);
+  }
+  mix.notice=good?"Fold done · Now whip":"Miss · Try this speed again";
+  mix.until=time+.85;
+}
+function showMix(active){
+  const meter=$("actionMeter"),ready=active&&onBand();
+  meter.classList.toggle("mixing",active);
+  meter.classList.toggle("ready",ready);
+  $("act").classList.toggle("mixNow",ready);
+  if(!active)return;
+  const [low,high]=mixBands[mix.round];
+  meter.style.setProperty("--low",low*100+"%");
+  meter.style.setProperty("--span",(high-low)*100+"%");
+  meter.style.setProperty("--needle",speedLevel()*100+"%");
+  $("actionLabel").textContent=ready?"RELEASE NOW":mix.charge?"Hold for green":time<mix.until?mix.notice:"Release in green";
+}
 function reset() {
+  mix.round=mix.charge=mix.angle=mix.until=0;
+  showMix(false);
   if(clipGame)closeClip();
   $("routePin").hidden=true;
   $("fightGuide").hidden=true;
@@ -2812,7 +2857,7 @@ function swap() {
     grounded = true;
     tell("POP! You grew onto the table.");
   } else tell(giant ? "GIANT · Jump twice to slam." : "TINY · Jump twice to glide.");
-  if(!giant&&stage===2&&!wingStep)tell("Bonus · Jump at the arrows, then glide.");
+  if(!giant&&stage===2&&!wingStep)tell(mixing()?missionStep():"Bonus · Jump at the arrows, then glide.");
   if(giant&&stage===3&&wingStep===1)tell("Jump twice by the smash target for your wing.");
   sound(giant ? "grow" : "shrink");
 }
@@ -2894,7 +2939,14 @@ $("act").onpointerdown = (e) => {
   $("act").setPointerCapture(e.pointerId);
   if (stage === 3 && $("fightGuide").hidden) use();
 };
-$("act").onpointerup = $("act").onpointercancel = $("act").onlostpointercapture = () => (touchAction = false);
+$("act").onpointerup=()=>{
+  if(touchAction)releaseMix();
+  touchAction=false;
+};
+$("act").onpointercancel=$("act").onlostpointercapture=()=>{
+  if(touchAction)mix.charge=0;
+  touchAction=false;
+};
 function testSound(){
   muted=false;
   wakeSound();
@@ -2932,7 +2984,11 @@ addEventListener("keydown", (e) => {
     togglePause();
   if (!e.repeat && state === "play" && k === actionKeys[stage] && stage === 3) use();
 });
-addEventListener("keyup", (e) => (keys[e.key.toLowerCase()] = false));
+addEventListener("keyup",e=>{
+  const k=e.key.toLowerCase();
+  if(k==="e"&&keys[k])releaseMix();
+  keys[k]=false;
+});
 function clearControls() {
   pendingTrick = false;
   bufferedUntil = -1;
@@ -2940,6 +2996,7 @@ function clearControls() {
   jx = jy = 0;
   pointer = null;
   touchAction = false;
+  mix.charge=0;
   drag = null;
   gyroBase = null;
   effort = 0;
@@ -3377,6 +3434,7 @@ $("controls").append(compass);
 const pinPosition=new T.Vector3();
 const crossings=["Bridge","Bridge","Bridge","Pencil","Ducks"];
 function missionStep(){
+ if(mixing())return "As Tiny, hold "+(desktop?"E":"MIX")+" at the mixer and release in green twice. The needle comes back if you miss.";
  if(clipGame)return "Hit both pins in two shots for a shield. "+(desktop?"Press Space":"Tap FIRE")+" when the arc turns green. Then tip the mug as Giant.";
  const button=desktop?actionKeys[stage].toUpperCase():actions[stage];
  const name=goals[stage].split(" · ")[0];
@@ -6076,8 +6134,9 @@ function makeKitchen(g, blocks) {
       o.position.y = 0.05 * Math.sin(f * 3 + i);
       o.rotation.x = Math.sin(f * 2 + i) * 0.043;
     });
-    button.material = palette.get(stage >= 3 ? sage : ochre);
-    whisk.rotation.y = stage >= 3 ? f * 11 : 0;
+    button.material = palette.get(stage>=3||stage===2&&onBand()?sage:ochre);
+    button.position.z=mix.charge?-3.89:-3.81;
+    whisk.rotation.y = stage>=3 ? f*11 : mix.angle;
     biscuits.forEach((o, i) => {
       o.visible = stage < 3 || (stage === 3 && i >= smashCount);
       o.scale.setScalar(1.19 - progress * 0.29);
@@ -6155,7 +6214,7 @@ const routes = [
     [[-9, -9]],
   ],
 ];
-routes.push([[[-10, -6]], [[9, 5]], [[11, -1]], [[13, -5]]], [[[-9, 6]], [[9, -5]], [[11, 1]], [[13, 7]]]);
+routes.push([[[-10, -6]], [[9, 5]], [[11, -1]], [[13, -5]]], [[[-9, 6]], [[9, -3.81]], [[11, 1]], [[13, 7]]]);
 function route() {
   return routes[chapter][[0, -1, 1, -1, 2, 3][stage]];
 }
@@ -6193,7 +6252,7 @@ function selectChapter(i) {
     ...(i === 3
       ? ["GRAB", "TIP MUG", "PRESS", "SMASH", "CATCH", "OPEN"]
       : i === 4
-        ? ["TAKE", "TURN", "START", "SMASH", "CATCH", "OPEN"]
+        ? ["TAKE", "TURN", "MIX", "SMASH", "CATCH", "OPEN"]
         : [["TAKE KEY", "PICK", "GATHER"][i], "PUSH", "FIX", "SMASH", "CATCH", i ? "LIGHT" : "RESCUE"]),
   );
   document.querySelector("#pauseLayer small").textContent=names[i].toUpperCase();
@@ -7393,7 +7452,7 @@ function use() {
   if(chapter===3&&stage===1){beginClip();return}
   if(stage===2){
     const crossing=["the bridge to the switch","the bridge to the mill","the bridge to the lanterns","the pencil to the eraser","the ducks to the mixer"][chapter];
-    tell("Cross "+crossing+". Bonus · Glide through the hoop as Tiny.");
+    tell(chapter===4?"Cross the ducks. At the mixer, release in green twice.":"Cross "+crossing+". Bonus · Glide through the hoop as Tiny.");
     return;
   }
   if(stage===3){
@@ -7619,7 +7678,12 @@ function loop(t) {
     let near = inRange();
     let held = !!keys[actionKeys[stage]] || touchAction;
     if (near && held && stage !== 3) actionPulse = Math.max(actionPulse, 0.35);
-    if (near && held && stage !== 3 && dt>0) {
+    if(mixing()){
+      if(near&&held&&dt>0){
+        mix.charge+=dt;
+        mix.angle+=dt*(2+speedLevel()*13);
+      }else mix.charge=0;
+    }else if (near && held && stage !== 3 && dt>0) {
       effort += dt;
       if (effort >= durations[stage]) {
         effort = 0;
@@ -7634,6 +7698,7 @@ function loop(t) {
       (desktop ? "[" + actionKeys[stage].toUpperCase() + "] " : "") +
       (stage === 3 ? "STRIKE " + smashCount + "/3" : "HOLD TO " + actions[stage]);
     showStrikeBeat(near);
+    showMix(near&&mixing());
     $("actionFill").style.width = (stage === 3 ? smashCount / 3 : effort / durations[stage]) * 100 + "%";
     }
     if (feedback > 0) {
@@ -7658,6 +7723,11 @@ function loop(t) {
     $("score").textContent=near?(stage===3?targetName:effort>0?"Keep holding…":targetName):
       keyboardExit()?"Exit keyboard":nearby&&giant!==!!(stage%2)?required+" in "+Math.ceil(phaseLeft)+"s":
       stage===0?firstHint:stage===2&&pos.x<7?"Cross · "+crossings[chapter]:required+" · Follow arrow";
+    if(near&&mixing()){
+      $("goal").textContent=mix.round?"2/2 · Whip":"1/2 · Fold";
+      $("score").textContent=onBand()?"Release now!":mix.charge?"Keep holding":"Hold "+button;
+      if(onBand())$("act").textContent="LET GO";
+    }
     $("zone").textContent = "0" + number(chapter) + " / " + names[chapter].toUpperCase();
     drawMap();
     pointToGoal();
