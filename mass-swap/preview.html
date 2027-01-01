@@ -2953,7 +2953,10 @@ function swap() {
   warnSecond = -1;
   swapFx = 1;
   if(roaming){
-    tell(giant?'Chase orange. Double jump to land inside the gold ring.':'Run onto mint, then glide through the floating seed.');
+    if(petals===255)tell("Return to the pink flower at the crossroads.");
+    else if((petals&(giant?170:85))!==(giant?170:85))
+      tell(giant?'Chase orange. Double jump to land inside the gold ring.':'Run onto mint, then glide through the floating seed.');
+    else tell("All "+(giant?"Giant":"Tiny")+" seeds found. Follow the arrow to the next flower.");
     sound(giant?'grow':'shrink');return;
   }
   if (giant && pos.y === 1.35) {
@@ -7493,6 +7496,7 @@ function makeValley(){
 }
 let petals=0,springLock=null;
 function valleyMode(active){
+  compass.firstChild.style.display='';
   roaming=active;
   if(active&&!valley)valley=makeValley();
   (active?valley.world:scene).add(player,contact,shock,model.userData.dust,model.userData.sparks);
@@ -7557,7 +7561,7 @@ function strikeFlower(y){
 }
 function valleyTick(dt){
   const {sites,mills,bloom}=valley;
-  let nearest=null,best=Infinity,count=0;
+  let nearest=null,best=Infinity,next=null,nextDist=Infinity,count=0;
   if(petals===255&&dist(0,0)<3&&grounded){
     journey.area=6;storeJourney();playCheckpoint();return;
   }
@@ -7566,27 +7570,44 @@ function valleyTick(dt){
   alertTime-=dt;if(alertTime<=0)danger.hidden=true;
   for(const s of sites){
     const d=dist(s.x,s.z),p=s.gem.position;
-    if(!s.big&&!giant&&grounded&&d<1.5&&springLock!==s){
+    if(!(petals&s.bit)&&!s.big&&!giant&&grounded&&d<1.5&&springLock!==s){
       springLock=s;jump();vy=13.5;
       tell('Keep moving toward the seed. Press jump to glide!');
     }
-    if(!s.big&&gliding&&!giant&&dist(p.x,p.z)<1.55&&Math.abs(pos.y+.2-p.y)<1.7)bloomHit(s);
+    if(!(petals&s.bit)&&!s.big&&gliding&&!giant&&dist(p.x,p.z)<1.55&&Math.abs(pos.y+.2-p.y)<1.7)bloomHit(s);
     const done=!!(petals&s.bit);
     if(done)count++;
     s.gem.visible=!done;s.gem.rotation.y+=dt*2;
     s.ring.material.color.setHex(done?0x58be69:s.big?(s.open?0xfff145:0xff571b):0x1affed);
     s.pad.scale.y+=((done?1:.22)-s.pad.scale.y)*Math.min(1,dt*6);
     if(!done&&s.big===giant&&d<best){nearest=s;best=d}
+    if(!done&&s.big!==giant&&d<nextDist){next=s;nextDist=d}
   }
   bloom.scale.setScalar(.13+.87*count/8);
-  const flying=nearest&&!giant&&!grounded&&best<10;
-  const x=nearest?(flying?nearest.gem.position.x:nearest.x):0;
-  const z=nearest?(flying?nearest.gem.position.z:nearest.z):0;
-  compass.style.display=nearest||count===8?'flex':'none';
+  // Leave the player free to explore. Point ahead only when there is
+  // no matching seed or even a straight sprint cannot reach the next one.
+  // Allow for a sliding pad moving toward us and for the active hit radius.
+  const beyondReach=best>(giant?4.1:5.8)*phaseLeft+(giant?7:1.5);
+  const previewSwap=!!next&&(!nearest||(best>12&&beyondReach&&nextDist+5<best));
+  const target=previewSwap?next:nearest;
+  const flying=!previewSwap&&nearest&&!giant&&!grounded&&best<10;
+  const aim=flying?nearest.gem.position:target;
+  const x=aim?.x??0,z=aim?.z??0;
+  const ready=previewSwap&&nextDist<=(next.big?next.range:1.5);
+  compass.style.display='flex';
+  compass.firstChild.style.display=ready?'none':'';
   compass.firstChild.style.transform='rotate('+(Math.atan2(x-pos.x,pos.z-z)+yaw)+'rad)';
-  compass.lastChild.textContent=Math.ceil(dist(x,z))+' m';
-  $('goal').textContent=nearest?(giant?'Chase orange flower':flying?(gliding?'Glide into seed':desktop?'Space to glide':'Tap GLIDE'):'Run onto mint flower'):count===8?'Full bloom!':'Explore freely';
-  $('score').textContent=nearest?nearest.name:count===8?'Go to the pink flower':'Other seeds after swap';
+  compass.lastChild.textContent=ready?'In position':Math.ceil(dist(x,z))+' m';
+  if(previewSwap){
+    $('goal').textContent=ready?(next.big?'Follow the ring':'Stay on mint'):(next.big?'Go to orange':'Go to mint');
+    $('score').textContent=(next.big?'Giant':'Tiny')+' in '+Math.ceil(phaseLeft)+'s · '+next.name;
+  }else if(!nearest){
+    $('goal').textContent='Full bloom!';
+    $('score').textContent='Return to pink flower';
+  }else{
+    $('goal').textContent=giant?'Chase orange flower':flying?(gliding?'Glide into seed':desktop?'Space to glide':'Tap GLIDE'):'Run onto mint flower';
+    $('score').textContent=nearest.name;
+  }
   if(giant&&nearest&&best<9){
     const s=nearest,inside=best<=s.range;
     $('goal').textContent=!inside?'Move inside ring':s.open?(s.left>.32?(desktop?'Space twice!':'Tap Jump twice!'):'Land now!'):'Get ready';
@@ -7603,7 +7624,13 @@ function valleyTick(dt){
   dot(0,0,48,'#548668');dot(0,0,33,'#a79e69');dot(0,0,31,'#508264');
   mc.fillStyle='#a79e69';mc.fillRect(-1.5,-41,3,82);mc.fillRect(-41,-1.5,82,3);
   dot(0,0,3,'#ff91aa');
+  // Match the compass, including the airborne gem and the return trip.
+  mc.strokeStyle='#fff2bd';mc.lineWidth=1.25;
+  mc.setLineDash([2,2]);mc.beginPath();mc.moveTo(pos.x,pos.z);mc.lineTo(x,z);mc.stroke();
+  mc.setLineDash([]);
   for(const s of sites)dot(s.x,s.z,3,petals&s.bit?'#295939':s.big?'#ff9723':'#42fff0');
+  if(flying)dot(x,z,2.8,'#ffe28a');
+  mc.beginPath();mc.arc(x,z,5.1,0,Math.PI*2);mc.stroke();
   mc.translate(pos.x,pos.z);mc.rotate(-yaw);
   mc.fillStyle='white';mc.beginPath();mc.moveTo(0,-5);mc.lineTo(-3,3);mc.lineTo(3,3);mc.fill();mc.restore();
 }
@@ -7766,7 +7793,7 @@ function showFieldGuide(boss){
   guide.hidden=false;
   const title=boss?'Break Rattleback’s 5 plates':petals===255?'Your garden is in full bloom':'Grow the giant flower';
   const goal=boss?'Dodge his charges and break the five plates trapping his wings.':
-    petals===255?'Follow the arrow to the flower at the crossroads.':'Collect eight seeds, then return to the pink flower to face Rattleback.';
+    petals===255?'Follow the arrow to the flower at the crossroads.':'Find eight seeds. Follow the white circle on the map, then return to the pink flower.';
   const tiny=boss?'Dodge sideways. On gold, '+(desktop?'press E':'tap FIRE')+' to fire your wing. Jump over a charge to reload.':
     'Run onto a mint flower. In the air, press '+key+' to glide into the seed.';
   const giant=boss?'Inside the gold ring, press '+key+' twice to swing your hammer.':
