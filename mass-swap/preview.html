@@ -1280,6 +1280,21 @@
 #routePin:after{content:"";position:absolute;top:100%;left:calc(50% - 6px);border:6px solid transparent;border-top-color:#ffde82}
 #controls:has(#fightGuide:not([hidden])) #bearing{visibility:hidden}
 #controls #savedPoint{pointer-events:none}
+#hud #phasecard #phasefill{background:#8de8fc}
+#hud #phaseTime{color:#dcfaff;font-variant-numeric:tabular-nums}
+#hud #stepClock #taskfill{background:#ffcf69}
+#hud #stepClock.urgent #taskfill{background:#ff8670}
+#hud #stepClock.urgent #clock{color:#ffb693}
+#hud #stepClock.urgent{animation:none;border-color:#ff8670;box-shadow:0 0 0 1px #ff8670}
+#hud #clock{font-variant-numeric:tabular-nums}
+#controls #fightGuide:not([hidden]){pointer-events:auto;max-height:60dvh;overflow:auto;touch-action:pan-y;z-index:3}
+#fightGuide .clockKey{display:grid;gap:3px;border-top:1px solid #ffefc738;padding-top:7px;font-size:13px}
+#fightGuide .clockKey span:first-child{color:#a2eeff}
+#fightGuide .clockKey span:last-child{color:#ffda80}
+#controls #goNow{position:static;width:100%;min-height:42px;margin:3px 0 0;padding:8px;border:0;border-radius:11px;background:#ffda80;color:#123d31;font:900 14px system-ui}
+#fightGuide .still{font-size:12px;text-align:center;color:#bcf8d7}
+@media(max-height:540px){#controls #fightGuide:not([hidden]){width:min(54vw,460px);top:54%;max-height:74dvh;font-size:12px;gap:4px}
+#fightGuide .clockKey{font-size:11px;padding-top:3px;gap:1px}#controls #goNow{min-height:36px;margin:0;padding:5px}}
 #controls:not(.launching) :is(#fireClip,#clipTip),
 #controls.launching > :not(#fireClip,#clipTip,#mute,#pauseMobile),
 body:has(#controls.launching) :is(#chaptermap,#zone,#hint,#actionMeter){display:none!important}
@@ -1383,14 +1398,14 @@ body:has(#controls.launching) :is(#chaptermap,#zone,#hint,#actionMeter){display:
   <body>
     <div id="hud">
       <div class="pill" id="phasecard">
-        <small id="formLabel">FORM · AUTO SWAP</small><strong id="form">TINY</strong><span id="phaseTime">Giant in 20s</span>
+        <small id="formLabel">AUTO SWAP</small><strong id="form">TINY</strong><span id="phaseTime">Giant in 20s</span>
         <div id="phasebar"><div id="phasefill"></div></div>
       </div>
       <div class="pill">
         <small>MISSION</small><strong id="goal">Find the key</strong><span id="score">0 stars</span><span hidden id="bonus"></span>
       </div>
-      <div class="pill">
-        <small>TASK TIME LEFT</small><strong id="clock">0:40</strong><span id="progress">0 / 6 tasks</span>
+      <div class="pill" id="stepClock">
+        <small>STEP LIMIT</small><strong id="clock">0:40</strong><span id="progress">0 / 6 tasks</span>
         <div id="taskbar"><div id="taskfill"></div></div>
       </div>
     </div>
@@ -3005,7 +3020,6 @@ function swap() {
         grounded = true;
       }
   }
-  warnSecond = -1;
   swapFx = 1;
   if(roaming){
     if(petals===255)tell("Return to the pink flower at the crossroads.");
@@ -3039,8 +3053,8 @@ function fail() {
   $("hud").style.display = "none";
   $("controls").style.display = "none";
   $("hint").style.display = "none";
-  $("endtag").textContent = "TIME UP";
-  $("endtitle").innerHTML = "TOO<br><em>SLOW!</em>";
+  $("endtag").textContent = "STEP TIME RAN OUT";
+  $("endtitle").innerHTML = "TRY<br><em>AGAIN</em>";
   $("result").textContent =
     clipFailed?"Fire when the arc turns green to release both pins.":"Step "+(stage+1)+" · "+missionStep();
   $("end").style.display = "grid";
@@ -3142,6 +3156,7 @@ addEventListener("keydown", (e) => {
   if($("journal").open||$("workbench").open)return;
   let k = e.key.toLowerCase();
   if (state !== "play" || (paused && k !== "p")) return;
+  if(k==="enter"&&!e.repeat&&!$("fightGuide").hidden){e.preventDefault();leaveGuide();return}
   if(baitTask()&&k==="f"&&!e.repeat&&(lure.mode==="dash"||lure.mode==="eat"))lure.armed=true;
   if(duel&&k==="e"&&!e.repeat)fireWing();
   keys[k] = true;
@@ -3237,16 +3252,28 @@ function togglePause() {
 $("resume").onclick = togglePause;
 $("restartChapter").onclick=playCheckpoint;
 $("pauseMobile").onclick = togglePause;
+function readyGuide(timed){
+  const guide=$("fightGuide");
+  const key=timed?'<div class="clockKey"><span>Auto swap · Your size changes at zero.</span><span>Step limit · Finish before zero or retry.</span></div>':'';
+  guide.insertAdjacentHTML("beforeend",key+'<button type="button" id="goNow">'+(desktop?'START · ENTER':'START')+'</button><span class="still">'+(timed?'Timers paused':'Ready when you are')+' · '+(desktop?'WASD':'Moving')+' also starts play</span>');
+  $("goNow").onclick=leaveGuide;
+}
+function leaveGuide(){
+  if(state!=="play"||paused||journal.open||bench.open||$("fightGuide").hidden)return;
+  $("fightGuide").hidden=true;
+  if(duel){duel.mode='hunt';duel.timer=.88}
+  else if(!roaming&&chapter===3&&stage===1&&!journey.point?.mugFree)beginClip();
+}
 function beginPlay() {
   reset();resetPottery();
   if(!roaming){
     const guide=$("fightGuide");
     guide.hidden=false;
     $("hint").style.display="none";feedback=0;
-    guide.innerHTML='<b>'+goals[5].split(" · ")[0]+' in 6 steps</b><span>Follow the arrow. Size swaps are automatic.</span><span><strong>First</strong> · '+missionStep()+'</span><span><strong>Next</strong> · '+(chapter===3?"Shoot both pins, then tip the mug":goals[1].split(" · ")[0])+' as Giant to open the crossing.</span><strong>'+(desktop?'Move with WASD':'Move the joystick')+' to start the timer</strong>'+(records[chapter]?'<span>♛ Glide through the hoop, slam a barrier and avoid beetle penalties.</span>':'');
-  }
-  if(searching()){
-    $("fightGuide").innerHTML="<b>Two taps for Pip</b><span>Pip and I have a signal. Two taps mean “I’m here.” If I ring his bell twice, will he answer?</span><span><strong>First</strong> · "+trailHint(0)+"</span><span>Follow the arrow. Your size changes automatically.</span><strong>"+(desktop?"Move with WASD":"Move the joystick")+" to start</strong>";
+    guide.innerHTML=searching()?
+      '<b>Two taps for Pip</b><span>'+trailHint(0)+'</span>':
+      '<b>'+goals[5].split(" · ")[0]+'</b><span><strong>First</strong> · '+missionStep()+'</span>';
+    readyGuide(true);
   }
   if(!journey.point&&!seenScenes.has(journey.area)){openLeaf(journey.area);return}
   if (matchMedia("(pointer:fine)").matches && !document.pointerLockElement && navigator.userActivation?.isActive) {
@@ -3687,7 +3714,7 @@ function missionStep(){
 function pauseInstructions(){
  $("missionHelp").textContent=duel?"Tiny · Fire on gold with E or FIRE. Vault a charge to reload. Giant · Jump twice in the gold ring for a hammer strike.":
  roaming?"Tiny · Bounce on mint flowers and glide into seeds. Giant · Jump twice inside a ring as it turns gold.":
- "Step "+(stage+1)+"/6 · "+missionStep()+" "+(loss?"Crown missed this run.":wingStep===2?"Finish without a beetle penalty for the crown.":"Crown challenge · Glide through the hoop, slam a barrier and lose no time to beetles.");
+ "Step "+(stage+1)+"/6 · "+missionStep()+" Auto swap changes size. Beat the step limit to continue. "+(loss?"Crown missed this run.":wingStep===2?"Finish without a beetle penalty for the crown.":"Crown challenge · Glide through the hoop, slam a barrier and lose no time to beetles.");
 }
 // The keyboard has solid risers on both sides. Route Tiny out through the
 // space bar before turning towards the mug. Giant can walk over the keys.
@@ -4846,10 +4873,10 @@ function restoreTask(c){
   if(c.mugFree)startMugWindow();else startWindow();
   const guide=$("fightGuide");
   guide.replaceChildren();
-  const heading=document.createElement("b"),move=document.createElement("strong");
+  const heading=document.createElement("b");
   heading.textContent=checkpointName();
-  move.textContent=desktop?"Move with WASD to resume":"Move the joystick to resume";
-  guide.append(heading,document.createTextNode(c.mugFree?mugPrompt():chapter===3&&stage===1?"Fire on green to release both pins, then tip the mug as Giant.":missionStep()),move);
+  guide.append(heading,document.createTextNode(c.mugFree?mugPrompt():chapter===3&&stage===1?"Fire on green to release both pins, then tip the mug as Giant.":missionStep()));
+  readyGuide(true);
   guide.hidden=false;
 }
 function playCheckpoint(){
@@ -7064,6 +7091,7 @@ $("retry").onclick=playCheckpoint;
 // Each size-specific task has one playable window. Movement during the
 // preceding form is useful for lining up an approach.
 function startWindow(){
+ warnSecond=-1;
  const required=needsGiant();
  const wait=giant===required?0:phaseLeft;
  taskLeft=TASKS[stage]=wait+(required?GIANT:TINY);
@@ -7339,7 +7367,7 @@ let vaultJump = false, vaulted = null, shieldReady = false, secondsSaved = 0;
 function setShield(ready) {
   shieldReady = ready;
   const label = $("formLabel");
-  label.textContent = ready ? "◆ SHIELD ×1" : "FORM · AUTO SWAP";
+  label.textContent = ready ? "◆ SHIELD ×1" : "AUTO SWAP";
   label.style.color = ready ? "#85ffe2" : "";
 }
 function shieldNotice(message) {
@@ -7625,7 +7653,7 @@ function valleyMode(active){
   if(active&&!valley)valley=makeValley();
   (active?valley.world:scene).add(player,contact,shock,model.userData.dust,model.userData.sparks);
   $('act').style.display=active?'none':'';
-  $('clock').previousElementSibling.textContent=active?'BLOOM VALLEY':'TASK TIME LEFT';
+  $('clock').previousElementSibling.textContent=active?'BLOOM VALLEY':'STEP LIMIT';
   $('restartChapter').textContent=active?'RETURN TO TRAIL':'RESTART CHAPTER';
   if(active)document.querySelector('#pauseLayer small').textContent='BLOOM VALLEY';
 }
@@ -7922,7 +7950,8 @@ function showFieldGuide(boss){
     'Run onto a mint flower. In the air, press '+key+' to glide into the seed.';
   const giant=boss?'Inside the gold ring, press '+key+' twice to swing your hammer.':
     'Follow the orange ring. When it turns gold, press '+key+' twice to slam inside. Repeat for each hit.';
-  guide.innerHTML='<b>'+title+'</b><span>'+goal+'</span><span><strong>Tiny</strong> · '+tiny+'</span><span><strong>Giant</strong> · '+giant+'</span><strong>Sizes swap automatically · '+(desktop?'WASD to start':'Move joystick to start')+'</strong>';
+  guide.innerHTML='<b>'+title+'</b><span>'+goal+'</span><span><strong>Tiny</strong> · '+tiny+'</span><span><strong>Giant</strong> · '+giant+'</span><strong>Sizes swap automatically</strong>';
+  readyGuide(false);
 }
 function startDuel(){
   if(!arena)arena=buildWatch();
@@ -8333,6 +8362,7 @@ function startMugWindow(){
   // 1.4s hold and a reaction margin. Never reset the actual swap clock.
   const minimum=.48+dist(...currentTarget())/4.1+durations[1]+2;
   const nextGiant=!giant||phaseLeft<minimum;
+  warnSecond=-1;
   taskLeft=TASKS[1]=phaseLeft+(nextGiant?GIANT+(giant?TINY:0):0);
 }
 function beginClip(){
@@ -8680,9 +8710,7 @@ function loop(t) {
   if (state === "play" && !paused) {
     if(!$('fightGuide').hidden){
       if(keys.a||keys.d||keys.w||keys.s||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright||Math.hypot(jx,jy)>.08||!grounded){
-        if(duel){duel.mode='hunt';duel.timer=.88}
-        else if(!roaming&&chapter===3&&stage===1&&!journey.point?.mugFree)beginClip();
-        $('fightGuide').hidden=true;
+        leaveGuide();
       }else dt=0;
     }
     time += dt;
@@ -8695,10 +8723,11 @@ function loop(t) {
       return;
     }
     if (phaseLeft <= 0) swap();
-    else if (phaseLeft <= 5 && Math.ceil(phaseLeft) !== warnSecond) {
-      warnSecond = Math.ceil(phaseLeft);
+    if (!roaming && dt>0 && taskLeft <= 5 && Math.ceil(taskLeft) !== warnSecond) {
+      warnSecond = Math.ceil(taskLeft);
       sound("warning");
     }
+    $("stepClock").classList.toggle("urgent",!roaming&&$("fightGuide").hidden&&taskLeft<=5);
     if(clipGame){
       clipTick(dt);
       if(clipGame)return;
@@ -8800,8 +8829,7 @@ function loop(t) {
     }
     $("phaseTime").textContent = (giant ? "Tiny" : "Giant") + " in " + Math.ceil(phaseLeft) + "s";
     $("phasefill").style.width = (phaseLeft / (giant ? GIANT : TINY)) * 100 + "%";
-    $("phasecard").classList.toggle("urgent", phaseLeft <= 5);
-    $("clock").style.color = taskLeft <= 5 ? "#ffb292" : "";
+
   }
   visualScale += ((duel?(giant?4.1:.62):giant ? GIANT_SCALE : 0.2) - visualScale) * Math.min(1, dt * 9);
   let stretch = (grounded ? 1 - jumpPulse * 0.65 : 1.06) + Math.sin(swapFx * Math.PI) * 0.28;
