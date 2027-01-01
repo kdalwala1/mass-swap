@@ -1356,6 +1356,8 @@ body:has(#controls.launching) :is(#chaptermap,#zone,#hint,#actionMeter){display:
 #workbench button:disabled{opacity:.35}
 @media(orientation:landscape) and (max-height:540px){#workbench[open]{display:grid;grid-template-columns:42% 55%;gap:3%;width:min(95vw,780px);align-items:center}}
 
+#actionMeter.cubeBeat>div{position:relative;height:10px;border-radius:6px;background:linear-gradient(90deg,#244740 var(--goldStart),#ffc636 var(--goldStart));box-shadow:0 0 0 2px #12342d}
+#actionMeter.cubeBeat #actionFill{position:absolute;left:var(--beatPos);top:-3px;width:4px!important;height:16px;background:#fff;border-radius:3px;transform:translateX(-50%);box-shadow:0 0 0 2px #102822}
 #cubeRow{display:none;position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);gap:8px}
 #cubeRow.show{display:flex}
 #cubeRow b{font:900 16px/32px system-ui;width:33px;color:#173637;background:#ffe3b3;border:3px solid #fd7750;border-radius:7px;box-shadow:0 4px #a44d32;transition:opacity .15s, transform .15s}
@@ -2875,9 +2877,10 @@ function reset() {
   effort = 0;
   smashCount = 0;
   strikeTime=-Infinity;
-  cleanBreak=true;blockedUntil=0;
+  cleanBreak=true;earlyNoticeUntil=0;
   lureMode("place");lure.retries=0;
   $("cubeRow").classList.remove("show");
+  $("actionMeter").classList.remove("cubeBeat");
   delete $("actionMeter").dataset.beat;
   delete $("act").dataset.hit;
   impactRing.visible=false;
@@ -3701,7 +3704,7 @@ function discover(){
 
 function missionStep(){
  if(searching())return trailHint(part);
- if(cubes())return "Giant · Smash once, then tap "+(desktop?"R":"SMASH")+" on gold for each remaining cube. The ring repeats.";
+ if(cubes())return "Giant · Smash once. Tap "+(desktop?"R":"SMASH")+" when the white line enters gold. Two clean hits earn a shield.";
  if(baitTask())return "Tiny · Tap "+(desktop?"F":"BAIT")+" at the marker, leave the white ring, then run in and hold "+(desktop?"F":"CATCH")+" while it eats.";
  if(mixing())return "As Tiny, hold "+(desktop?"E":"MIX")+" at the mixer and release in green twice. The needle comes back if you miss.";
  if(clipGame)return "Hit both pins in two shots for a shield. "+(desktop?"Press Space":"Tap FIRE")+" when the arc turns green. Then tip the mug as Giant.";
@@ -8228,9 +8231,10 @@ function finish() {
 function cubes(){return !roaming&&chapter===3&&stage===3}
 function baitTask(){return !roaming&&chapter===3&&stage===4}
 
-let cleanBreak=true,blockedUntil=0;
+let cleanBreak=true,earlyNoticeUntil=0;
 function beatDelay(){return smashCount===1?.94:.58}
-function beatAge(){return (time-strikeTime)%(beatDelay()+.64)}
+const goldDuration=.64;
+function beatAge(){return (time-strikeTime)%(beatDelay()+goldDuration)}
 // Guide Tiny sideways between the two beetle patrols. Any exit still works.
 // Keep the logical catch target on the crumb throughout the chase.
 const antExit=[0,0];
@@ -8305,6 +8309,12 @@ function showStrikeBeat(near){
       row.children[i].classList.toggle("next",i===smashCount);
     }
   }
+  meter.classList.toggle("cubeBeat",show&&!!beat);
+  if(show&&beat){
+    const cycle=beatDelay()+goldDuration;
+    meter.style.setProperty("--goldStart",100*beatDelay()/cycle+"%");
+    meter.style.setProperty("--beatPos",100*beatAge()/cycle+"%");
+  }
   impactRing.visible=!!beat;
   if(!near||!beat){
     if(meter.dataset.beat){delete meter.dataset.beat;delete $("act").dataset.hit}
@@ -8318,7 +8328,8 @@ function showStrikeBeat(near){
   meter.dataset.beat=beat;
   meter.style.setProperty("--pulse",.65+u*.6);
   $("act").toggleAttribute("data-hit",open);
-  $("actionLabel").textContent=open?(desktop?"R NOW!":"SMASH NOW!"):"Hit on gold";
+  $("actionLabel").textContent=open?(desktop?"R NOW!":"SMASH NOW!"):
+    cubes()&&time<earlyNoticeUntil?"Too early":"Hit on gold";
 }
 // The captured clip becomes a spring. A shot takes 0.42s to reach the mug.
 // Use the same trajectory for preview and collision, even after a long frame.
@@ -8488,18 +8499,19 @@ function use() {
     delete $("act").dataset.hit;
     if(!lure.retries){setShield(true);shieldNotice("FIRST CATCH · SHIELD READY")}
   }
-  if(cubes()&&smashCount){
-    if(time<blockedUntil)return;
-    if(strikeBeat()!=="hit"){
-      blockedUntil=time+.22;cleanBreak=false;
-      tell("Too early! Wait for gold.");return;
-    }
+  // An early strike costs the clean bonus, never the next playable gold frame.
+  if(cubes()&&smashCount&&strikeBeat()!=="hit"){
+    if(cleanBreak)tell("Shield missed. Keep going on gold!");
+    cleanBreak=false;
+    earlyNoticeUntil=time+.36;
+    return;
   }
   actionPulse = 1;
   if (stage === 3) {
     screenShake = 0.3;
     burst(targets[3][0]+(smashCount-1)*(cubes()?1.45:1), 0.7, targets[3][1]);
     sound("hit");
+    earlyNoticeUntil=0;
     const perfect=strikeBeat()==="hit";
     crates[smashCount++].visible = false;
     if(smashCount===1||cubes())strikeTime=time;
@@ -8513,7 +8525,7 @@ function use() {
     }
     if(smashCount>=2)showStrikeBeat(false);
     if (smashCount < 3) {
-      tell(cubes()?(smashCount===1?"Hit on gold twice for a shield!":"Faster now! Hit on gold."):smashCount===1?"Hit on gold to break both and earn a shield!":"One more hit!");
+      tell(cubes()?(smashCount===1?"Tap as the white line enters gold twice for a shield!":"Faster now! Hit on gold."):smashCount===1?"Hit on gold to break both and earn a shield!":"One more hit!");
       return;
     }
     barricade.forEach((o) => (o.visible = false));
@@ -8843,7 +8855,7 @@ function loop(t) {
     if(cubes()&&near&&smashCount){
       const hit=strikeBeat()==="hit";
       $("goal").textContent="Cube "+(smashCount+1)+"/3";
-      $("score").textContent=hit?"Tap "+button+" now!":"Wait for gold";
+      $("score").textContent=hit?"Tap "+button+" now!":cleanBreak?"Gold for shield":"Wait for gold";
     }
     if(baitTask())lureHud(near,button);
     trailHud(near);
