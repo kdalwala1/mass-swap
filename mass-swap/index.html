@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-    <title>MASS SWAP · A Change of Scale</title>
+    <title>MASS SWAP · Two Taps for Home</title>
     <style>
       * {
         box-sizing: border-box;
@@ -1241,8 +1241,6 @@
       #brief strong{color:#a5f2da}
       #menu #chapters{margin-top:13px}
       @media(max-height:540px){#menu #brief{gap:4px;margin-top:0}}
-    #menu #explore{background:#99f4d0;color:#103b30;width:100%;padding:12px 6px;border:0;border-radius:14px;font:bold 14px system-ui;cursor:pointer;margin:5px 0}
-@media(orientation:landscape) and (max-height:540px){#menu #explore{grid-column:2;padding:8px}}
 #menu .launchRow{display:flex;align-items:stretch;gap:10px}
 #menu .launchRow #start{flex:1;min-width:0}
 #menu #restartGame{display:flex;align-items:center;justify-content:center;gap:5px;background:#123f36;color:#fff3d7;border:1px solid #fff3d78c;border-radius:15px;padding:8px 12px;font:800 12px system-ui;margin:6px 0;box-shadow:0 4px #08251e}
@@ -1250,6 +1248,133 @@
 @media(orientation:landscape) and (max-height:540px){#menu .launchRow{grid-column:2}}
 @media(max-width:480px),(max-height:540px){#menu .launchRow #start{font-size:13px;padding:12px 10px}#menu #restartGame{font-size:11px;padding:8px}}
 @media(max-width:380px){#menu .launchRow #start:after{display:none}}
+#menu #restartGame[hidden],#storyBeat[hidden],#savedPoint[hidden]{display:none}
+#menu #chapters{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+#chapters span{border-radius:8px;background:#0a2a26;padding:6px 7px;font:700 11px system-ui;color:#b5cfcb}
+#chapters .done{color:#95efbf}
+#chapters .now{background:#ffda74;color:#17382d}
+#storyBeat,#savedPoint{position:absolute;pointer-events:none;left:50%;transform:translate(-50%,-50%);color:#fff4db;z-index:4;background:#103932f5;box-shadow:0 8px 24px #081d2433;border:1px solid #dfb865;text-align:center}
+#storyBeat{top:50%;border-radius:18px;padding:20px;width:min(88vw,390px);font:600 15px/1.4 system-ui}
+#storyBeat b{display:block;color:#ffda76;font-size:22px;margin-bottom:6px}
+#savedPoint{bottom:6%;font-size:12px;padding:7px 11px;border-radius:18px;white-space:nowrap}
+#fightGuide:not([hidden]){position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);background:#103932f5;color:#fff6de;border:1px solid #f4e2a588;border-radius:18px;padding:17px 21px;width:min(86vw,390px);display:grid;gap:8px;text-align:left;pointer-events:none;box-shadow:0 8px 28px #102c2944;font:600 14px/1.34 system-ui}
+#fightGuide{box-sizing:border-box}#fightGuide b{font-size:20px;color:#ffe08c}#fightGuide strong{color:#9affcf}
+@media(orientation:landscape) and (max-height:540px){#fightGuide:not([hidden]){font-size:12px;gap:4px;padding:9px 14px;top:52%;width:51vw}#fightGuide b{font-size:15px}}
+#pauseLayer .panel{max-height:94dvh;overflow:auto;touch-action:pan-y}
+#pauseLayer #missionHelp{margin:6px auto 10px;max-width:370px;font:600 14px/1.35 system-ui}
+#pauseLayer #testSound{color:#ffe09b;background:#163c35}
+@media(max-height:500px){#pauseLayer .panel{padding:9px 14px}#pauseLayer #missionHelp{font-size:12px;margin:4px auto}#pauseLayer h1{display:none}#pauseLayer button{margin:2px;padding:8px}}
+#actionMeter.mixing>div{position:relative;height:12px;border-radius:6px;background:#071e1c}
+#actionMeter.mixing>div::before{content:"";position:absolute;inset:0 auto 0 var(--low);width:var(--span);background:#59e8b5;border-inline:2px solid #baffdf;box-sizing:border-box}
+#actionMeter.mixing #actionFill{position:absolute;top:-4px;left:var(--needle);width:5px!important;height:20px;border-radius:3px;background:#ffe081;box-shadow:0 0 0 2px #102822;transform:translateX(-50%)}
+#actionMeter.mixing.ready,#controls #act.mixNow{color:#10372f;background:#92ffce}
+#actionMeter[data-beat="wait"],#actionMeter[data-beat="hit"]{padding-left:48px;min-height:50px}
+#actionMeter[data-beat]::before{content:"";position:absolute;left:10px;top:50%;width:24px;height:24px;transform:translateY(-50%) scale(var(--pulse));border:3px solid #9affd8;border-radius:50%}
+#actionMeter[data-beat="hit"],#controls #act[data-hit]{background:#ffda67;color:#392111;box-shadow:0 0 16px #ffa938aa}
+#actionMeter[data-beat="hit"]::before{border-color:#603100;background:#fff3be}
+@media(max-width:380px){#fightGuide:not([hidden]){padding:11px 14px;gap:5px;font-size:13px}}
+#routePin{position:absolute;top:0;left:0;width:max-content;padding:5px 9px;border:1px solid #ffde82;background:#153830ee;color:#fff2cc;border-radius:10px;font:800 12px system-ui;pointer-events:none}
+#routePin:after{content:"";position:absolute;top:100%;left:calc(50% - 6px);border:6px solid transparent;border-top-color:#ffde82}
+#controls:has(#fightGuide:not([hidden])) #bearing{visibility:hidden}
+#controls #savedPoint{pointer-events:none}
+#controls:not(.launching) :is(#fireClip,#clipTip),
+#controls.launching > :not(#fireClip,#clipTip,#mute,#pauseMobile),
+body:has(#controls.launching) :is(#chaptermap,#zone,#hint,#actionMeter){display:none!important}
+#controls.launching #fireClip,#controls.launching #clipTip{position:absolute;display:block;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));background:#103932f2;color:#fff5d4;border:2px solid #ffda75;border-radius:24px;padding:12px 28px;min-height:48px;font:900 15px system-ui;white-space:nowrap}
+#controls.launching #clipTip{bottom:76px;border:0;padding:6px 12px;font-size:13px;min-height:0;pointer-events:none}
+#controls.launching #fireClip.aimed{background:#80ffcb;color:#123f37;box-shadow:0 0 18px #70ffce}
+@media(max-height:540px){#controls.launching #fireClip{left:auto;right:15px;transform:none}#controls.launching #clipTip{bottom:12px;left:12px;transform:none;font-size:11px}}
+#controls #slamAim{position:absolute;left:0;top:0;width:34px;height:34px;pointer-events:none;margin:-17px;filter:drop-shadow(0 2px 2px #291607);color:#ffcf49}
+#controls #slamAim[data-ready="yes"]{color:#60ffca}
+#slamAim:not([data-ready="yes"]) .hitDot{visibility:hidden}
+
+#menu #openBook{background:none;color:#ffdf92;padding:6px 0;font:700 14px system-ui;text-decoration:underline;text-underline-offset:4px;box-shadow:none;border:none;min-height:40px}
+#journal{margin:auto;border:2px solid #ffdb85;border-radius:20px;background:#fff3d8;color:#143b39;width:min(93vw,490px);max-height:94dvh;padding:0;text-align:left;overflow:auto;touch-action:pan-y;box-shadow:0 18px 60px #051c26aa;text-shadow:none}
+#journal::backdrop{background:#041a25c9}
+#leafPicture svg{display:block}
+#leafPicture.knock svg{transform:translateY(3px)}
+#journal section{padding:18px 22px}
+#journal small{font:800 11px system-ui;text-transform:uppercase;letter-spacing:1.5px;color:#924324}
+#journal h2{font:bold 29px/1.05 Georgia,serif;margin:5px 0;letter-spacing:-.6px;color:#133d38}
+#journal p{font:500 15px/1.4 system-ui;margin:10px 0;color:#173c38}
+#journal #leafC{font-weight:750;color:#934022}
+#journal nav{display:flex;gap:4px;align-items:center}
+#journal button{min-height:44px;background:none;color:#234841;font:750 14px system-ui;border:0;padding:5px 8px;border-radius:12px;box-shadow:none;margin:0}
+#journal #pageNext{margin-left:auto;background:#135545;color:white;padding:6px 14px}
+#journal button:focus-visible{outline:3px solid #d68b34;outline-offset:2px}
+#journal button[hidden]{display:none}
+@media(max-width:360px),(max-height:650px){
+#journal section{padding:10px 12px}
+#journal h2{font-size:23px}
+#journal p{font-size:13px;margin:7px 0}
+#journal button{font-size:13px}
+}
+@media(orientation:landscape) and (max-height:540px){
+#menu #openBook{grid-column:2;min-height:32px}
+#journal[open]{display:grid;grid-template-columns:36% 64%;width:min(95vw,840px)}
+#leafPicture{background:#103941;display:grid;align-items:center}
+}
+
+#filmText,#filmTrack{display:none}
+#journal.cinema[open]{display:block;width:min(96vw,900px,118dvh);background:#0c2631;border:1px solid #f7c98b55}
+#journal.cinema :is(#leafA,#leafB,#leafC,#folio){display:none}
+#journal.cinema h2{color:#ffda86;font:800 12px system-ui;letter-spacing:2px;text-transform:uppercase}
+#journal.cinema #filmText{display:block;font:600 clamp(16px,2vw,21px)/1.35 Georgia,serif;color:#fff7e3;min-height:2.8em}
+#journal.cinema #filmTrack{display:block;background:#ffd884;height:2px;transform-origin:left;margin:10px 0}
+#journal.cinema button{color:white}
+#journal.cinema #pageNext{color:#132e30;background:#ffd884}
+@media(orientation:landscape) and (max-height:540px){
+#journal.cinema[open]{display:grid;grid-template-columns:57% 43%;width:94vw}
+#journal.cinema #filmText{min-height:5.5em;font-size:15px}
+}
+
+#workbench{margin:auto;padding:18px;border-radius:20px;width:min(94vw,480px);max-height:94dvh;overflow:auto;touch-action:pan-y;background:#0d3735;color:#fff4d8;border:2px solid #ffd274;text-align:center}
+#workbench::backdrop{background:#061b25e6}
+#workbench h2{font:700 24px Georgia;color:#ffdc88;margin:8px 0}
+#workbench p{margin:10px 0;font:600 15px/1.35 system-ui}
+#workbench #buildNote{color:#a4ffde}
+#parts:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#workbench button{margin:0;background:#ffda8a;color:#0d3735;font:800 15px system-ui;min-height:44px;padding:8px 12px;border-radius:10px;box-shadow:none}
+#workbench button:disabled{opacity:.35}
+@media(orientation:landscape) and (max-height:540px){#workbench[open]{display:grid;grid-template-columns:42% 55%;gap:3%;width:min(95vw,780px);align-items:center}}
+
+#cubeRow{display:none;position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);gap:8px}
+#cubeRow.show{display:flex}
+#cubeRow b{font:900 16px/32px system-ui;width:33px;color:#173637;background:#ffe3b3;border:3px solid #fd7750;border-radius:7px;box-shadow:0 4px #a44d32;transition:opacity .15s, transform .15s}
+#cubeRow b:nth-child(2){border-color:#eeaa32;box-shadow:0 4px #975426}
+#cubeRow b:nth-child(3){border-color:#38a99d;box-shadow:0 4px #106460}
+#cubeRow b.broken{opacity:.3;transform:scale(.76) rotate(-16deg)}
+#actionMeter[data-beat="hit"] #cubeRow b.next{background:#ffd338;outline:3px solid white;transform:scale(1.14) rotate(8deg)}
+#journal.cinema::backdrop,#workbench::backdrop{background:#071c25}
+
+#scanner{position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);background:#112d33;border:2px solid #dda050;width:185px;border-radius:12px;color:#fff4ce;overflow:hidden}
+#scanner svg{display:block;width:100%;position:relative;z-index:1}
+#scanner::before{content:"";position:absolute;top:0;bottom:0;width:47%;left:var(--beam);transform:translateX(-50%);background:linear-gradient(90deg,transparent,#d67431,transparent)}
+#scanner.lit{border-color:#85ffca}
+#scanner.lit::before{background:#127953}
+
+@media (orientation:portrait) and (max-width:650px){
+ #menu h1{width:min(70%,31dvh);margin:0 0 1dvh}
+ #menu{padding-bottom:max(2dvh,env(safe-area-inset-bottom));background:linear-gradient(0deg,#082e27 8%,#082e27e8 46%,#082e2766 62%,transparent 76%)}
+ #menu #brief{font-size:clamp(12px,1.8dvh,14px);gap:3px}
+ #menu #chapters{margin-top:8px}
+ @media(max-height:700px){#menu .panel p:last-child{display:none}#menu h1{width:27dvh}}
+}
+
+#journal.cinema #filmText{min-height:3em}
+@media(max-width:500px){#journal.cinema #filmText{min-height:4.2em}}
+
+@media(prefers-reduced-motion:no-preference){
+ #leafPicture .bedroom{animation:nightfall .8s 3.3s both}
+ #leafPicture.homecoming .bedroom{animation:none}
+ #leafPicture .pillow{transform:translateY(170px)}
+ #leafPicture .pocket{transform:translateY(70px)}
+ #leafPicture.homecoming .pillow{animation:curlUp .9s ease-out both}
+ #leafPicture.homecoming .pocket{animation:peekOut .55s .55s ease-out both}
+}
+@keyframes nightfall{from{opacity:0}to{opacity:1}}
+@keyframes curlUp{0%{transform:translate(36px,170px) rotate(20deg)}62%{transform:translate(0,-20px) rotate(-9deg)}86%{transform:translateY(7px)}100%{transform:translateY(0)}}
+@keyframes peekOut{0%{transform:translateY(70px)}70%{transform:translateY(-8px)}100%{transform:translateY(0)}}
 </style>
   </head>
   <body>
@@ -1268,13 +1393,15 @@
     </div>
     <div id="hint"></div>
     <div id="actionMeter">
-      <span id="actionLabel"></span>
+      <aside id="scanner" hidden aria-hidden="true"><svg viewBox="0 0 180 44" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M22 36L29 17m-7-2 15 5-2-10-7-2Z M148 33l13-21m-5 0 7-1 2 6m-17 16 2-7 5 3Z"/><path d="M98 29L84 15a6 6 0 0 0-9 9l13 13a10 10 0 0 0 14-14L86 7a3 3 0 0 0-4 4l13 13"/></svg></aside><aside id="cubeRow" aria-hidden="true"><b>1</b><b>2</b><b>3</b></aside><span id="actionLabel"></span>
       <div><i id="actionFill"></i></div>
     </div>
     <div id="pauseLayer">
       <section class="panel">
         <small>THE LOST GARDEN</small>
         <h1>PAUSED</h1>
+        <div id="missionHelp"></div>
+        <button id="testSound">TEST SOUND</button>
         <button id="resume">RESUME</button><button id="restartChapter">RESTART CHAPTER</button
         ><button id="leave">MAIN MENU</button>
       </section>
@@ -1282,7 +1409,11 @@
     <div id="zone"></div>
     <canvas id="chaptermap" width="220" height="184"></canvas>
     <div id="controls">
-      <div id="keyboardHelp">
+      <span id="savedPoint" hidden role="status"></span><span id="clipTip"></span><button id="fireClip">FIRE</button>
+      <div id="routePin" hidden></div><div id="slamAim" hidden aria-hidden="true"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3">
+        <circle cx="18" cy="18" r="12" fill="#16272499"/><path d="M18 0v10m0 16v10M0 18h10m16 0h10"/>
+        <circle class="hitDot" cx="18" cy="18" r="3" fill="currentColor"/>
+      </svg></div><div id="fightGuide" hidden></div><div id="keyboardHelp">
         WASD · Move &nbsp; SPACE · Jump &nbsp; Mouse · Look &nbsp; M · Sound &nbsp; N · Music &nbsp; L · Mouse
         lock &nbsp; P · Pause
       </div>
@@ -1290,23 +1421,36 @@
       <button id="act">USE</button><button id="jump">JUMP</button><button id="mute">♪</button
       ><button id="pauseMobile">Ⅱ</button><button id="lookMode">CAMERA</button>
     </div>
+    <dialog id="workbench" aria-labelledby="plan">
+<section><small>CLOCK GARDEN · WORKBENCH</small><h2 id="plan"></h2>
+<svg viewBox="0 0 320 100" width="100%" aria-hidden="true">
+<g transform="translate(60 73) rotate(33)">
+<g id="piece0"><rect x="-6" y="-56" width="12" height="82" fill="#ffbc50" rx="3"/><path d="M-6 15H6V26H-6Z" fill="#d86844"/></g>
+<g id="piece1"><path d="M-12 -19l24 -7 -24 -1 24 -7 -24 -1 24 -7" stroke="#ffdd85" stroke-width="4" fill="none"/><rect x="-32" y="-63" width="64" height="22" rx="4" fill="#3db39b"/><path d="M-30 -67v30m60 0v-30" stroke="#ffcf6e" stroke-width="10"/></g></g>
+<g transform="translate(231 52)"><g id="piece2" fill="#ffc953" stroke="#d38239" stroke-width="2"><path d="M0 0Q-60 -61 -72 -8Q-25 15 0 0Q60 -61 72 -8Q25 15 0 0"/><circle r="18"/></g><g id="piece3" fill="#93ffe1"><path d="M0 -38L8 -7L34 0L7 8L0 37L-7 7L-34 0L-8 -7Z"/></g></g></svg></section>
+<section><p id="partHelp"></p><div id="parts"><button data-part="2">Brass wing</button><button data-part="0">Pencil</button><button data-part="3">Spark</button><button data-part="1">Paperclip</button></div>
+<p id="buildNote" role="status"></p><button id="equip">Equip both</button></section></dialog>
+<dialog id="journal" aria-labelledby="leafTitle">
+<div id="leafPicture"></div><section><small id="folio"></small><h2 id="leafTitle"></h2>
+<p id="leafA"></p><p id="leafB"></p><p id="leafC" aria-live="polite"></p>
+<p id="filmText" aria-live="polite"></p><div id="filmTrack"></div><nav><button id="reel" hidden>Watch intro</button><button id="pageBack">Back</button><button id="pageClose">Skip</button><button id="pageNext">Next</button></nav></section></dialog>
+<div id="storyBeat" hidden role="status"><b></b><span></span></div>
     <div id="menu">
       <section class="panel">
         <small>CHAPTER 01 / THE LOST GARDEN</small>
         <h1>MASS<br /><em>SWAP.</em></h1>
         <p>
-          Small body. Giant problems.<br />A broken garden experiment has left you caught between two sizes.
+          Small body. Giant problems.<br />A jammed garden clock keeps changing your size.
           Pip is stranded across the stream. Find a way through before time runs out.
         </p>
         <div id="chapters"></div>
-        <button id="explore">FREE ROAM · BLOOM VALLEY</button>
         <div class="launchRow">
           <button id="start">BEGIN ADVENTURE</button>
           <button id="restartGame" title="Start Chapter 1 again and keep your records" aria-label="Restart from Chapter 1">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></svg>RESTART
           </button>
         </div>
-        <p style="font-size: 12px">
+        <button id="openBook">Read journal</button><p style="font-size: 12px">
           Joystick / WASD to move · Move mouse / swipe to orbit · Scroll to zoom · Space to jump · F
           grab/catch · G push · R smash · E switch/rescue · Auto swap: 20s Tiny / 15s Giant
         </p>
@@ -1484,7 +1628,7 @@ function makeSoftwareView(){
     for(let k=0;k<Math.min(o.count,60);k++){o.getMatrixAt(k,inst);draw(o,world.multiplyMatrices(o.matrixWorld,inst))}
    }else draw(o,o.matrixWorld)
   });
-  shadowPass=true;draw(contact,contact.matrixWorld);shadowPass=false;ctx.putImageData(imageData,0,0);
+  if(scene===contact.parent){shadowPass=true;draw(contact,contact.matrixWorld);shadowPass=false;}ctx.putImageData(imageData,0,0);
  }
  return {domElement,shadowMap:{},render,setSize,setPixelRatio(){},setClearColor(){}}
 }
@@ -2325,7 +2469,9 @@ let master,
   birdNext = 0,
   musicEnabled = true;
 function audioInit() {
-  if (ac) return;
+  if (ac && ac.state!=="closed") return;
+  // Request media playback on supporting phones before constructing the graph.
+  try { if(!desktop && navigator.audioSession) navigator.audioSession.type="playback"; } catch {}
   try {
     ac = new (window.AudioContext || window.webkitAudioContext)();
     master = ac.createGain();
@@ -2357,6 +2503,7 @@ function audioInit() {
     lp.connect(riverGain);
     riverGain.connect(ambientBus);
     n.start();
+    ac.addEventListener("statechange",soundStatus);
     musicNext = ac.currentTime + 0.08;
     birdNext = ac.currentTime + 3;
   } catch {
@@ -2397,10 +2544,27 @@ function noise(d, vol, freq, type = "lowpass", at = 0) {
   n.start(t, Math.random());
   n.stop(t + d + 0.01);
 }
-function sound(k) {
+function soundStatus(){
+  const button=$("mute"),locked=!ac||ac.state!=="running";
+  button.textContent=muted?"×":locked?"▶":"♪";
+  button.setAttribute("aria-label",muted||locked?"Enable sound":"Mute sound");
+  $("testSound").textContent=locked||muted?"ENABLE & TEST SOUND":"TEST SOUND";
+}
+function wakeSound(){
+  if(muted||document.hidden)return;
   audioInit();
-  if (!ac || muted) return;
-  ac.resume().catch(() => {});
+  if(ac&&ac.state!=="running")ac.resume().then(soundStatus,soundStatus);
+  soundStatus();
+}
+// Unlock on a real gesture, before scene construction or a permission dialog.
+function gestureAudio(e){
+  if(e.target.closest?.("#mute,#testSound")||muted||ac?.state==="running")return;
+  if(state==="play"||e.target.closest?.("#start,#restartGame,#retry"))wakeSound();
+}
+for(const event of ["touchend","click","keydown"])document.addEventListener(event,gestureAudio,{capture:true,passive:true});
+function sound(k) {
+  if (muted) return;
+  if (!ac || ac.state!=="running") return;
   switch (k) {
     case "tinyStep":
       if (chapter === 3) {
@@ -2511,7 +2675,7 @@ const chords = [
   [50, 54, 57],
 ];
 function audioTick() {
-  if (!ac) return;
+  if (!ac || ac.state!=="running") return;
   let live = state === "play" && !paused && !document.hidden;
   let t = ac.currentTime;
   master.gain.setTargetAtTime(muted ? 0 : 0.65, t, 0.07);
@@ -2573,7 +2737,52 @@ function tell(t) {
   $("hint").style.display = "block";
   feedback = 3.5;
 }
+// Hold to move the speed needle. Releasing reads the last displayed frame,
+// so a slow phone cannot advance the needle past the band between events.
+const mix={round:0,charge:0,angle:0,notice:"",until:0};
+const mixBands=[[.29,.65],[.58,.88]];
+function mixing(){return !roaming&&chapter===4&&stage===2}
+function speedLevel(){return 1-Math.abs(1-(mix.charge/1.65)%2)}
+function onBand(){
+  const [low,high]=mixBands[mix.round];
+  return speedLevel()>=low&&speedLevel()<=high;
+}
+function releaseMix(){
+  if(!mixing()||!mix.charge||paused||state!=="play"||!inRange())return;
+  const good=onBand();
+  mix.charge=0;
+  if(good&&mix.round===1){
+    mix.round=0;
+    use();
+    return;
+  }
+  if(good){
+    mix.round=1;
+    sound("collect");
+    burst(9,.54,-3.8);
+  }
+  mix.notice=good?"Fold done · Now whip":"Miss · Try this speed again";
+  mix.until=time+.85;
+}
+function showMix(active){
+  const meter=$("actionMeter"),ready=active&&onBand();
+  meter.classList.toggle("mixing",active);
+  meter.classList.toggle("ready",ready);
+  $("act").classList.toggle("mixNow",ready);
+  if(!active)return;
+  const [low,high]=mixBands[mix.round];
+  meter.style.setProperty("--low",low*100+"%");
+  meter.style.setProperty("--span",(high-low)*100+"%");
+  meter.style.setProperty("--needle",speedLevel()*100+"%");
+  $("actionLabel").textContent=ready?"RELEASE NOW":mix.charge?"Hold for green":time<mix.until?mix.notice:"Release in green";
+}
 function reset() {
+  bellTaps=scanMiss=0;$("scanner").hidden=true;
+  mix.round=mix.charge=mix.angle=mix.until=0;
+  showMix(false);
+  if(clipGame)closeClip();
+  $("routePin").hidden=true;
+  $("fightGuide").hidden=true;
   resetTricks();
   velocity.set(0,0);
   landingForce=0;
@@ -2581,7 +2790,7 @@ function reset() {
   part = 0;
   last = performance.now();
   gyroBase = null;
-  $("retry").textContent = "TRY AGAIN";
+  $("retry").textContent = "RETRY CHECKPOINT";
   clearControls();
   boomLength = 0;
   state = "play";
@@ -2595,6 +2804,13 @@ function reset() {
   bridge.scale.set(1, 1, 1);
   effort = 0;
   smashCount = 0;
+  strikeTime=-Infinity;
+  cleanBreak=true;blockedUntil=0;
+  lureMode("place");lure.retries=0;
+  $("cubeRow").classList.remove("show");
+  delete $("actionMeter").dataset.beat;
+  delete $("act").dataset.hit;
+  impactRing.visible=false;
   actionPulse = 0;
   const gait=model.userData;
   gait.run=gait.stride=gait.foot=0;
@@ -2630,10 +2846,10 @@ function reset() {
   grounded = true;
   jumpPulse = 0;
   ledgeUntil = bufferedUntil = -1;
-  yaw = 0;
+  yaw = chapter===3&&!roaming?Math.atan2(-2,-5.8):0;
   pitch = 0.24;
   zoom = 1;
-  face = Math.PI;
+  face = Math.PI+yaw;
   giant = false;
   stage = 0;
   score = 0;
@@ -2671,7 +2887,7 @@ function reset() {
       "Slip under the table. Hold " + (desktop ? "F" : "TAKE KEY") + " near the key.",
       "Gather both apples before you grow.",
       "Jump onto the three moonstones.",
-      "Under the keyboard · Hold "+(desktop?"F":"GRAB")+" at the clip.",
+      trailHint(0),
       "Find sugar beneath the grater.",
     ][chapter],
   );
@@ -2715,6 +2931,10 @@ function swap() {
   stow();
   giant = !giant;
   phaseLeft = giant ? GIANT : TINY;
+  if(duel){
+    if(giant&&duel.mode==='stunned')duel.timer=Math.max(duel.timer,2.4);
+    sound(giant?'grow':'shrink');return;
+  }
   if(giant&&roaming){
     for(const w of valley.walls)if(overlaps(w,pos.x,pos.z)&&pos.y<w.hi){
       pos.y=w.hi;vy=0;grounded=true;
@@ -2733,7 +2953,10 @@ function swap() {
   warnSecond = -1;
   swapFx = 1;
   if(roaming){
-    tell(giant?'Chase orange. Double jump to land inside the gold ring.':'Run onto mint, then glide through the floating seed.');
+    if(petals===255)tell("Return to the pink flower at the crossroads.");
+    else if((petals&(giant?170:85))!==(giant?170:85))
+      tell(giant?'Chase orange. Double jump to land inside the gold ring.':'Run onto mint, then glide through the floating seed.');
+    else tell("All "+(giant?"Giant":"Tiny")+" seeds found. Follow the arrow to the next flower.");
     sound(giant?'grow':'shrink');return;
   }
   if (giant && pos.y === 1.35) {
@@ -2742,13 +2965,16 @@ function swap() {
     grounded = true;
     tell("POP! You grew onto the table.");
   } else tell(giant ? "GIANT · Jump twice to slam." : "TINY · Jump twice to glide.");
-  if(!giant&&stage===2&&!wingStep)tell("Bonus · Jump at the arrows, then glide.");
+  if((!giant&&baitTask())||searching())tell(missionStep());
+  if(!giant&&stage===2&&!wingStep)tell(mixing()?missionStep():"Bonus · Jump at the arrows, then glide.");
   if(giant&&stage===3&&wingStep===1)tell("Jump twice by the smash target for your wing.");
   sound(giant ? "grow" : "shrink");
 }
 function fail() {
+  const clipFailed=!!clipGame;
+  if(clipGame)closeClip();
   state = "end";
-  gateVisible(false);
+  gateVisible(false);impactRing.visible=false;
   renderStats(false);
   $("result").dataset.outcome = "failed";
   $("actionMeter").style.display = "none";
@@ -2761,7 +2987,7 @@ function fail() {
   $("endtag").textContent = "TIME UP";
   $("endtitle").innerHTML = "TOO<br><em>SLOW!</em>";
   $("result").textContent =
-    "You completed " + stage + " of 6 tasks. Time your transformations and try again.";
+    clipFailed?"Fire when the arc turns green to release both pins.":"Step "+(stage+1)+" · "+missionStep();
   $("end").style.display = "grid";
   sound("fail");
 }
@@ -2788,7 +3014,8 @@ function renderStats(won) {
   }
   if (wingStep || won) {
     const line=document.createElement("div");
-    line.textContent = wingStep===2 && won ? "★ Wing badge earned  ·  "+wingCount()+"/5" :
+    line.textContent = wingStep===2 && won && !loss ? "♛ Clean wing · "+order.filter(i=>crownMask&(1<<i)).length+"/5 crowns" :
+      wingStep===2 && won ? "★ Wing badge earned  ·  "+wingCount()+"/5" :
       wingStep===2 ? "Finish the chapter to keep the badge" :
       wingStep===1 ? "Wing 1/2  ·  Slam the smash target next time" :
       "Bonus  ·  Glide through the hoop, then slam";
@@ -2801,38 +3028,70 @@ function renderStats(won) {
     host.append(line);
   }
 }
-$("start").onclick = beginPlay;
-$("restartGame").onclick = () => {
-  selectChapter(order[0]);
-  beginPlay();
+$("start").onclick=playCheckpoint;
+$("restartGame").onclick=()=>{
+  const button=$("restartGame");
+  if(button.dataset.armed==="yes"){newJourney();return}
+  button.dataset.armed="yes";
+  button.lastChild.textContent="CONFIRM";
+  statusLine.textContent="Restart from the desk? This replaces your checkpoint and keeps your best scores and medals.";
+  setTimeout(()=>{if(state==="menu"&&button.dataset.armed==="yes")storyMenu()},4500);
 };
 $("jump").addEventListener("pointerdown", e => {
   if (e.button === 0) jump();
 });
 $("jump").onclick = e => { if (e.detail === 0) jump() };
+const lure={mode:"place",start:0,retries:0,armed:false};
 let touchAction = false;
 $("act").onpointerdown = (e) => {
   e.preventDefault();
+  if(duel){fireWing();return}
+  if(baitTask()&&!paused&&!$("fightGuide").hidden)return;
+  if(baitTask()&&!paused&&(lure.mode==="dash"||lure.mode==="eat"))lure.armed=true;
   touchAction = true;
   $("act").setPointerCapture(e.pointerId);
-  if (stage === 3) use();
+  if ((stage === 3||baitTask()||directTap()) && $("fightGuide").hidden) use();
 };
-$("act").onpointerup = $("act").onpointercancel = $("act").onlostpointercapture = () => (touchAction = false);
-$("mute").onclick = () => {
-  muted = !muted;
-  if (!muted) {
-    audioInit();
-    ac?.resume().catch(() => {});
-  }
-  if (master) master.gain.setTargetAtTime(muted ? 0 : 0.65, ac.currentTime, 0.03);
-  $("mute").textContent = muted ? "×" : "♪";
+$("act").onpointerup=()=>{
+  lure.armed=false;
+  if(touchAction)releaseMix();
+  touchAction=false;
 };
+$("act").onpointercancel=$("act").onlostpointercapture=()=>{
+  lure.armed=false;
+  if(touchAction)mix.charge=0;
+  touchAction=false;
+};
+function testSound(){
+  muted=false;
+  wakeSound();
+  if(!ac){$("testSound").textContent="AUDIO UNAVAILABLE";return}
+  const ctx=ac;
+  const check=()=>{
+    if(ac!==ctx||muted||ctx.state!=="running")return;
+    master.gain.setTargetAtTime(.65,ctx.currentTime,.015);
+    tone(780,520,.32,.26,"sine");
+  };
+  if(ctx.state==="running")check();
+  else ctx.addEventListener("statechange",check,{once:true});
+}
+$("testSound").onclick=testSound;
+$("mute").onclick=()=>{
+  if(muted||ac?.state!=="running"){testSound();return}
+  muted=true;
+  master.gain.setTargetAtTime(0,ac.currentTime,.02);
+  soundStatus();
+};
+soundStatus();
 addEventListener("keydown", (e) => {
+  if($("journal").open||$("workbench").open)return;
   let k = e.key.toLowerCase();
   if (state !== "play" || (paused && k !== "p")) return;
+  if(baitTask()&&k==="f"&&!e.repeat&&(lure.mode==="dash"||lure.mode==="eat"))lure.armed=true;
+  if(duel&&k==="e"&&!e.repeat)fireWing();
   keys[k] = true;
   if ([" ", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)) e.preventDefault();
-  if (!e.repeat && k === " ") jump();
+  if (!e.repeat && k === " ") {if(clipGame)shootClip();else jump()}
   if (!e.repeat && k === "m") $("mute").click();
   if (!e.repeat && k === "n") {
     musicEnabled = !musicEnabled;
@@ -2841,16 +3100,23 @@ addEventListener("keydown", (e) => {
   if (!e.repeat && k === "l" && state === "play") $("lookMode").click();
   if (!e.repeat && state === "play" && (k === "p" || (k === "escape" && !document.pointerLockElement)))
     togglePause();
-  if (!e.repeat && state === "play" && k === actionKeys[stage] && stage === 3) use();
+  if (!e.repeat && state === "play" && k === actionKeys[stage] && (stage === 3||baitTask()||directTap())) use();
 });
-addEventListener("keyup", (e) => (keys[e.key.toLowerCase()] = false));
+addEventListener("keyup",e=>{
+  const k=e.key.toLowerCase();
+  if(k==="f")lure.armed=false;
+  if(k==="e"&&keys[k])releaseMix();
+  keys[k]=false;
+});
 function clearControls() {
+  lure.armed=false;
   pendingTrick = false;
   bufferedUntil = -1;
   keys = {};
   jx = jy = 0;
   pointer = null;
   touchAction = false;
+  mix.charge=0;
   drag = null;
   gyroBase = null;
   effort = 0;
@@ -2859,9 +3125,14 @@ function clearControls() {
 }
 function loseFocus() {
   clearControls();
-  if (state === "play" && !paused) togglePause();
+  if (state === "play" && !paused && !$("journal").open && !$("workbench").open) togglePause();
 }
-addEventListener("blur", loseFocus);
+// Mobile browser controls and permission sheets can blur a still-visible game.
+// Release held inputs there. A hidden page always pauses, regardless of event order.
+addEventListener("blur", () => {
+  if (desktop || document.hidden) loseFocus();
+  else clearControls();
+});
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) loseFocus();
 });
@@ -2896,7 +3167,8 @@ joy.onpointerup =
     };
 function togglePause() {
   if (state !== "play") return;
-  if (paused) ac?.resume().catch(() => {});
+  if (paused) wakeSound();
+  else pauseInstructions();
   paused = !paused;
   clearControls();
   $("pauseLayer").style.display = paused ? "grid" : "none";
@@ -2908,11 +3180,21 @@ function togglePause() {
   }
 }
 $("resume").onclick = togglePause;
-$("restartChapter").onclick = ()=>roaming?enterValley():beginPlay();
+$("restartChapter").onclick=playCheckpoint;
 $("pauseMobile").onclick = togglePause;
 function beginPlay() {
   reset();
-  if (matchMedia("(pointer:fine)").matches) {
+  if(!roaming){
+    const guide=$("fightGuide");
+    guide.hidden=false;
+    $("hint").style.display="none";feedback=0;
+    guide.innerHTML='<b>'+goals[5].split(" · ")[0]+' in 6 steps</b><span>Follow the arrow. Size swaps are automatic.</span><span><strong>First</strong> · '+missionStep()+'</span><span><strong>Next</strong> · '+(chapter===3?"Shoot both pins, then tip the mug":goals[1].split(" · ")[0])+' as Giant to open the crossing.</span><strong>'+(desktop?'Move with WASD':'Move the joystick')+' to start the timer</strong>'+(records[chapter]?'<span>♛ Glide through the hoop, slam a barrier and avoid beetle penalties.</span>':'');
+  }
+  if(searching()){
+    $("fightGuide").innerHTML="<b>Two taps for Pip</b><span>Pip and I have a signal. Two taps mean “I’m here.” If I ring his bell twice, will he answer?</span><span><strong>First</strong> · "+trailHint(0)+"</span><span>Follow the arrow. Your size changes automatically.</span><strong>"+(desktop?"Move with WASD":"Move the joystick")+" to start</strong>";
+  }
+  if(!journey.point&&!seenScenes.has(journey.area)){openLeaf(journey.area);return}
+  if (matchMedia("(pointer:fine)").matches && !document.pointerLockElement && navigator.userActivation?.isActive) {
     mouseLook = true;
     try {
       const q = cv.requestPointerLock();
@@ -2965,7 +3247,7 @@ lookBtn.onclick = async () => {
   }
 };
 addEventListener("deviceorientation", (e) => {
-  if (!gyroOn || paused || state !== "play" || e.alpha == null || e.beta == null) return;
+  if (clipGame || !gyroOn || paused || state !== "play" || e.alpha == null || e.beta == null) return;
   if (!gyroBase) {
     gyroBase = { a: e.alpha, b: e.beta, y: yaw, p: pitch };
     return;
@@ -2982,7 +3264,7 @@ document.addEventListener("pointerlockchange", () => {
 document.addEventListener("mousemove", (e) => {
   if (
     state === "play" &&
-    !paused &&
+    !paused && !clipGame &&
     mouseLook &&
     (document.pointerLockElement === cv || (matchMedia("(pointer:fine)").matches && e.target === cv))
   ) {
@@ -2995,7 +3277,7 @@ document.addEventListener("mousemove", (e) => {
 cv.style.cursor = "grab";
 cv.addEventListener("pointerdown", (e) => {
   if (
-    paused ||
+    paused || clipGame ||
     document.pointerLockElement === cv ||
     state !== "play" ||
     (e.pointerType === "mouse" && mouseLook) ||
@@ -3075,17 +3357,17 @@ function overlaps(o, x, z, r = bodyRadius()) {
 }
 function platform(x, z, limit = pos.y + 0.06) {
   let y = 0;
-  for (let o of (roaming?valley.walls:solids)) if (o.hi <= limit && overlaps(o, x, z, bodyRadius() * 0.8)) y = Math.max(y, o.hi);
+  for (let o of (duel?arena.walls:roaming?valley.walls:solids)) if (o.hi <= limit && overlaps(o, x, z, bodyRadius() * 0.8)) y = Math.max(y, o.hi);
   if (bridgeReady && x > 3 && x < 7 && Math.abs(z - 2) < 1.28 && (limit >= 0.24 || grounded))
     y = Math.max(y, 0.24);
   return y;
 }
 function allowed(x, z) {
   let r = bodyRadius(), stepHeight=pos.y;
-  if(roaming){if(Math.hypot(x,z)>47)return false}
+  if(roaming){if(Math.hypot(x,z)>(duel?10.45:47))return false}
   else if (Math.abs(x) > 17 - r || Math.abs(z) > 13.3 - r) return false;
   if (!roaming && x > 3 && x < 7 && (!bridgeReady || Math.abs(z - 2) > 1.12)) return false;
-  for (let o of (roaming?valley.walls:solids)) {
+  for (let o of (duel?arena.walls:roaming?valley.walls:solids)) {
     if (!overlaps(o, x, z, r) || pos.y >= o.hi - 0.015 || pos.y + bodyHeight() <= o.lo + 0.015) continue;
     if (grounded && o.hi - pos.y <= (giant ? 0.62 : 0.16) && o.lo <= pos.y + 0.02) {
       stepHeight=Math.max(stepHeight,o.hi);
@@ -3161,7 +3443,7 @@ function debrisStep(q,dt) {
     v.y-=GRAVITY*h;
     const gap=p.x>3&&p.x<7;
     let floor=gap?(bridgeReady&&Math.abs(p.z-2)<1.12?.24:-2):0;
-    for(const o of (roaming?valley.walls:solids)){
+    for(const o of (duel?arena.walls:roaming?valley.walls:solids)){
       if(o.hi<=oldY-r+.001&&o.hi>floor&&overlaps(o,p.x,p.z,r))floor=o.hi;
     }
     if(v.y<0&&p.y<=floor+r){
@@ -3188,7 +3470,7 @@ function vertical(dt) {
     let y1=y0+(vy+nextVy)*.5*dt;
     vy=nextVy;
     if (y1 > y0) {
-      for (let o of (roaming?valley.walls:solids))
+      for (let o of (duel?arena.walls:roaming?valley.walls:solids))
         if (overlaps(o, pos.x, pos.z) && y0 + bodyHeight() <= o.lo + 0.02 && y1 + bodyHeight() > o.lo) {
           y1 = o.lo - bodyHeight();
           vy = 0;
@@ -3273,9 +3555,118 @@ function adjustCamera(dt, offset, eye) {
 const compass = document.createElement("div");
 compass.id = "bearing";
 $("controls").append(compass);
+const pinPosition=new T.Vector3();
+const crossings=["Bridge","Bridge","Bridge","Pencil","Ducks"];
+// Pip's signal. These four discoveries share the existing first mission and score.
+const trailNames=["Pip’s bell","Lamp battery","Aim the lamp","Paperclip"];
+let bellTaps=0,scanMiss=0;
+function searching(){return !roaming&&chapter===3&&stage===0}
+function needsGiant(){return searching()?part===2:stage%2===1}
+function directTap(){return searching()&&(part===0||part===2)}
+function beamX(){return .5+.46*Math.sin(time*1.75)}
+function beamReady(){return Math.abs(beamX()-.5)<.235}
+function trailHint(n){
+ const press=desktop?"F":["RING","TAKE","FOCUS","GRAB"][n];
+ return [
+  "Find Pip’s bell by the books. Tap "+press+" twice to tell him you’re here.",
+  "Pip answered! Find the lost clip to unlock the bridge. Hold "+press+" to take the battery by the mug.",
+  "Power the lamp as Giant. Tap "+press+" when the beam covers the clip.",
+  "Follow the paw prints. As Tiny, slip under the space bar and hold "+press+" to take it."
+ ][n];
+}
+function trailHud(near){
+ const on=searching();
+ const active=on&&part===2&&near;
+ $("scanner").hidden=!active;
+ if(!on)return;
+ const label=["RING","TAKE","FOCUS","GRAB"][part],btn=desktop?"F":label;
+ $("act").textContent=label;
+ $("progress").textContent="Clue "+(part+1)+"/4";
+ $("goal").textContent=atKeys()?(dist(-10,-1.6)<1.6?"Wait here":"To space bar"):trailNames[part];
+ $("score").textContent=giant!==needsGiant()?(giant?"Tiny":"Giant")+" in "+Math.ceil(phaseLeft)+"s":
+  !near?["By the books","Beside the mug","Follow arrow","Under space bar"][part]:
+  part===0?"Tap "+btn+" · "+bellTaps+"/2":part===2?(beamReady()?"Tap "+btn+" now":"Light the clip"):"Hold "+btn;
+ if(!near)return;
+ if(part===0){
+   $("actionLabel").textContent=bellTaps?"One more tap · "+btn:"Tap "+btn+" twice";
+   $("actionFill").style.width=bellTaps?"50%":"0%";
+ }else if(active){
+   $("scanner").style.setProperty("--beam",100*beamX()+"%");
+   $("scanner").classList.toggle("lit",beamReady());
+   $("actionLabel").textContent=beamReady()?"Tap "+btn+" now!":time<scanMiss?"Miss · try again":"Focus on the clip";
+   $("actionFill").style.width="0%";
+ }else $("actionLabel").textContent="Hold "+btn+" · "+trailNames[part];
+}
+function discover(){
+ if(part===0){
+   if(!muted&&ac?.state==="running")tone(1200,800,.32,.1);
+   if(++bellTaps<2){tell("Tap once more. Two taps mean “I’m here.”");return}
+   if(!muted&&ac?.state==="running"){
+     tone(380,160,.12,.15,"triangle",fxBus,.44);
+     tone(380,160,.12,.15,"triangle",fxBus,.76);
+   }
+ }
+ if(part===2&&!beamReady()){
+   scanMiss=time+.8;return;
+ }
+ part++;effort=0;retarget();startWindow();saveTask();
+ sound("collect");tell(trailHint(part));
+}
+
+function missionStep(){
+ if(searching())return trailHint(part);
+ if(cubes())return "Giant · Smash once, then tap "+(desktop?"R":"SMASH")+" on gold for each remaining cube. The ring repeats.";
+ if(baitTask())return "Tiny · Tap "+(desktop?"F":"BAIT")+" at the marker, back away 1.8 m, then run in and hold "+(desktop?"F":"CATCH")+" while it eats.";
+ if(mixing())return "As Tiny, hold "+(desktop?"E":"MIX")+" at the mixer and release in green twice. The needle comes back if you miss.";
+ if(clipGame)return "Hit both pins in two shots for a shield. "+(desktop?"Press Space":"Tap FIRE")+" when the arc turns green. Then tip the mug as Giant.";
+ const button=desktop?actionKeys[stage].toUpperCase():actions[stage];
+ const name=goals[stage].split(" · ")[0];
+ const where=stage===0?["Go under the table","Reach both apples","Jump onto each moonstone","Find the paperclip under the keyboard","Find sugar under the grater"][chapter]:
+    stage===2&&pos.x<7?"Cross via "+crossings[chapter].toLowerCase():name;
+ return where+". "+(stage%2?"As Giant":"As Tiny")+", "+(stage===3?"tap "+button+" three times.":"hold "+button+" until the bar fills.");
+}
+function pauseInstructions(){
+ $("missionHelp").textContent=duel?"Tiny · Fire on gold with E or FIRE. Vault a charge to reload. Giant · Jump twice in the gold ring for a hammer strike.":
+ roaming?"Tiny · Bounce on mint flowers and glide into seeds. Giant · Jump twice inside a ring as it turns gold.":
+ "Step "+(stage+1)+"/6 · "+missionStep()+" "+(loss?"Crown missed this run.":wingStep===2?"Finish without a beetle penalty for the crown.":"Crown challenge · Glide through the hoop, slam a barrier and lose no time to beetles.");
+}
+// The keyboard has solid risers on both sides. Route Tiny out through the
+// space bar before turning towards the mug. Giant can walk over the keys.
+function keyboardExit(){
+  return chapter===3&&stage===1&&!giant&&pos.y<.78&&
+    pos.x>-13.2&&pos.x<-6.8&&pos.z>=-8.25&&pos.z< -3.55;
+}
+const exitPoint=[-10,-3];
+function placeRoutePin(){
+ const pin=$("routePin");
+ pin.hidden=true;
+ if(state!=="play"||!$("fightGuide").hidden||inRange())return;
+ let [x,z]=currentTarget(),label=goals[stage].split(" · ")[0];
+ if(searching())label=trailNames[part];
+ if(atKeys()){x=-10;z=-1.6;label=dist(x,z)<1.6?"Wait for Tiny":"Space bar"}
+ if(baitTask()){
+   if(lure.mode==="retreat"||lure.mode==="escape")return;
+   label=lure.mode==="place"?"Drop crumb":"Catch here";
+ }
+ if(keyboardExit()){[x,z]=exitPoint;label="Exit keyboard"}
+ else if(bridgeReady&&pos.x<3&&x>7){x=3;z=2;label=crossings[chapter]}
+ camera.updateMatrixWorld();
+ const p=pinPosition.set(x,heightAt(x,z)+.85,z).project(camera);
+ const left=(1+p.x)*innerWidth/2,top=(1-p.y)*innerHeight/2;
+ if(Math.abs(p.z)>1||left<65||left>innerWidth-65||top<108||top>innerHeight-75||!Number.isFinite(left+top))return;
+ if(Math.abs(left-innerWidth/2)<100&&Math.abs(top-innerHeight*(innerHeight<=500 ? .36 : .27))<46)return;
+ pin.hidden=false;
+ pin.textContent=(stage+1)+" · "+label;
+ pin.style.transform="translate("+Math.round(left)+"px,"+Math.round(top)+"px) translate(-50%,-100%)";
+}
+function atKeys(){return searching()&&part===3&&giant}
 function pointToGoal() {
-  let [x, z] = currentTarget(),
+  let [x, z] = keyboardExit()?exitPoint:currentTarget(),
     d = dist(x, z);
+  if(atKeys()){
+    x=-10;z=-1.6;d=dist(x,z);
+    if(d<1.6){compass.style.display="none";return}
+  }
   if (pos.x < 3 && x > 7 && bridgeReady) {
     x = 3;
     z = 2;
@@ -3288,8 +3679,8 @@ function pointToGoal() {
   compass.style.display = inRange() ? "none" : "flex";
   compass.firstChild.style.transform = "rotate(" + angle + "rad)";
   compass.lastChild.textContent =
-    d < 3.65 && giant !== !!(stage % 2)
-      ? "Wait for " + (giant ? "Tiny" : "Giant")
+    keyboardExit() ? "Exit" : d < 3.65 && giant !== needsGiant()
+      ? "Auto swap in " + Math.ceil(phaseLeft)+"s"
       : d < 1.6 && heightAt(x, z) > pos.y + 0.12
         ? "Jump"
         : Math.ceil(dist(x, z)) + " m";
@@ -3362,6 +3753,8 @@ function drawMap() {
   mc.setLineDash([4, 4]);
   mc.beginPath();
   mc.moveTo(X(pos.x), Z(pos.z));
+  if(atKeys())target=[-10,-1.6];
+  if(keyboardExit())mc.lineTo(X(exitPoint[0]),Z(exitPoint[1]));
   if (pos.x > 7 && target[0] < 3 && bridge.visible) {
     mc.lineTo(X(7.5), Z(2));
     mc.lineTo(X(2.5), Z(2));
@@ -3821,25 +4214,8 @@ function tickWorld(n, t) {
 }
 
 const names = ["The Lost Garden", "Windmill Orchard", "Firefly Sanctuary"];
-const intros = [
-  "Pip is stranded on the far roof. Slip under the table, rebuild the crossing and bring him home.",
-  "The mill has stalled. Gather two apples, power the orchard and bring the fireflies back across the stream.",
-  "Restore the night sky. Link three moonstones, wake the lanterns and light the last beacon.",
-];
-const endings = [
-  "Pip is safe. The windmill across the garden has fallen silent.",
-  "The mill turns again. Only the sanctuary is still dark.",
-  "The lights return. Pip curls up beside you as the garden finally falls asleep.",
-];
 names.push("The Giant Desk", "Kitchen Catastrophe");
-intros.push(
-  "Nothing grows unless something else shrinks. Slip between the keys and borrow the mug’s size to build a pencil bridge.",
-  "The kitchen sink is flooding. Turn the tap and ride a line of rubber ducks to the cookie tin.",
-);
-endings.push(
-  "The box springs open. You tumble into the kitchen, still swapping sizes.",
-  "A meow comes from the backyard. Pip is stuck across the stream!",
-);
+const endings=["Pip is safe. He’s carrying something brass.","The mill turns. Something taps back.","The beacon reveals Bloom Valley.","The box opens beneath your feet.","Paw prints! They lead to the biscuit tin."];
 const order = [3, 4, 0, 1, 2],
   number = (i) => order.indexOf(i) + 1;
 let chapter = 3,
@@ -3847,18 +4223,609 @@ let chapter = 3,
   records = [0, 0, 0, 0, 0],
   won = false;
 if(networkProfiles)await networkReady;
+function medalName(n){return ['','Bronze','Silver','Gold'][n]||''}
 try {
   const saved = JSON.parse(readSave("massSwapCampaign"));
   records = records.map((_, i) => Math.min(29, Math.max(0, Number(saved[i]) || 0)));
 } catch {}
-const unlocked = () => order.find((k) => !records[k]) ?? 2;
+// One linear journey. Previous chapter records and collectibles remain separate.
+const storyKey="storyPath1", areas=[...order.map(i=>names[i]),"Bloom Valley","Clock Garden"];
+function loadJourney(){
+  try{
+    const s=JSON.parse(readSave(storyKey));
+    if(s&&Number.isInteger(s.area)&&s.area>=0&&s.area<=7&&Number.isInteger(s.seeds)&&s.seeds>=0&&s.seeds<=255){
+      const c=s.point;
+      if(c&&!(s.area<5&&Number.isInteger(c.step)&&(c.step>=1||(s.area===0&&c.step===0&&[1,2,3].includes(c.clue)))&&c.step<=5&&
+        Array.isArray(c.pos)&&c.pos.length===3&&c.pos.every(Number.isFinite)&&
+        [c.yaw,c.phase,c.time,c.score,c.wing,c.loss].every(Number.isFinite)&&
+        c.phase>0&&Array.isArray(c.times)&&Array.isArray(c.stars)))s.point=null;
+      return s;
+    }
+  }catch{}
+  const first=order.findIndex(i=>!records[i]);
+  return {area:first<0?5:first,seeds:Number(readSave("massSwapBloom1"))&255,point:null};
+}
+let journey=loadJourney();
+// Paper cutouts share one palette and silhouettes across the eight spreads.
+// A continuous paper theatre shot followed by a cut to the desk.
+function paperHero(){return `    <g id="sproutKid">
+      <path d="M-31 0v-11q15 -26 26 0V0ZM6 0v-11q9 -23 30 1V0Z" fill="#713822"/>
+      <path d="M-30 -11Q-39 -57 1 -67Q35 -61 35 -11Z" fill="#087d75"/>
+      <circle cx="25" cy="-26" r="4" fill="#ffe282"/>
+      <path d="M-35 -54q31 17 72 -1l-5 15q-36 14 -69 -4Z" fill="#de312b"/>
+      <path d="M-28 -49q-35 19 -50 -6q19 6 46 -5Z" fill="#ff5036"/>
+      <g id="kidHead"><ellipse cy="-80" rx="49" ry="38" fill="#ffc383"/>
+      <path d="M-51 -97v26l20 7 5-30 12 10 15-17Z" fill="#62322c"/>
+      <ellipse cx="15" cy="-77" rx="6" ry="10" fill="#162537"/><circle cx="17" cy="-81" r="2" fill="white"/>
+      <ellipse cx="42" cy="-77" rx="4" ry="8" fill="#162537"/><circle cx="30" cy="-61" r="5" fill="#743329"/>
+      <path d="M-66 -101Q-12 -171 62 -101Q3 -87 -66 -101Z" fill="#ef4b28"/>
+      <path d="M-66 -101Q0 -82 62 -101" stroke="#ffcd84" stroke-width="7" fill="none"/>
+      <path d="M-4 -135q-33 -2 -32 -22q20 -3 32 22q9 -29 33 -30q-5 26 -33 30" fill="#98cc44"/>
+      <g fill="#ffe4a3"><ellipse cx="-31" cy="-112" rx="10" ry="6"/><ellipse cx="8" cy="-123" rx="10" ry="6"/><ellipse cx="37" cy="-109" rx="6" ry="4"/></g></g>
+    </g>
+`}
+// Each shot owns its animation clock. Replacing the journal SVG stops it.
+function storyShot(n,{repeat,place,cat,bug,dial,wing,mill,roof}){
+  const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const anim=(kind,values,dur,begin=0,loop=false)=>{
+    if(still)return "";
+    const attr=kind==="opacity"||kind==="stroke-dashoffset";
+    const tag=attr?'animate attributeName="'+kind+'"':'animateTransform attributeName="transform" type="'+kind+'"';
+    return '<'+tag+' values="'+values+'" begin="'+begin+'s" dur="'+dur+'s" '+(loop?'repeatCount="indefinite"':'fill="freeze"')+'/>';
+  };
+  const group=(motion,art)=>'<g>'+motion+art+'</g>';
+  const slide=(path,dur,art,begin=0,loop=false)=>group(anim("translate",path,dur,begin,loop),art);
+  const spin=(angles,dur,art,loop=false)=>group(anim("rotate",angles,dur,0,loop),art);
+  const glow=(x,y,r)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="url(#honey)"/>';
+  const morning=n===1||n===7,storm=n===2||n===3;
+  const sky=morning?["#d96247","#ffda91"]:storm?["#253455","#6cb5b6"]:["#091735","#317676"];
+  const moon=place(450,88,1,glow(0,0,135)+'<circle r="55" fill="#ffebae"/>');
+  const stars=repeat(43,i=>'<circle cx="'+(i*83%600)+'" cy="'+(i*47%190)+'" r="'+(.65+i%3*.56)+'" fill="#ffe3a1"/>');
+  const hills='<path fill="#295866" d="M0 138Q76 64 189 143T390 127T600 110V300H0Z"/><path fill="#163e4c" d="M0 186Q133 98 230 187T420 177T600 142V300H0Z"/>';
+  const rain=storm?slide("0 -64;-27 32",.52,repeat(66,i=>'<path d="M'+(i*151%640)+' '+(i*53%410-50)+'l-5 18" stroke="#dbffff" opacity=".38" stroke-width="1.7"/>'),0,true):"";
+  const water='<path fill="#218d98" d="M0 223Q115 215 218 223T450 221T600 219V300H0Z"/>'+
+    slide("-55 0;0 0",1.8,repeat(25,i=>'<path d="M'+(i*163%690)+' '+(229+i*23%71)+'q13 -4 30 0" fill="none" stroke="#a2ffea" opacity=".65" stroke-width="3"/>'),0,true);
+  const leaf='<path d="M-19 -5Q6 -24 22 6Q2 19 -19 -5" fill="#ff5b34"/><path d="M-25 -7L15 4" stroke="#ffe49a" stroke-width="2"/>';
+  const falls='<path d="M0 91H113Q184 91 170 252H0Z" fill="#19394b"/><path d="M0 85H120Q184 85 180 236H97Q107 96 56 96H0Z" fill="#67d4da"/>'+
+    repeat(4,i=>'<path d="M'+(48+i*16)+' 91Q'+(124+i*20)+' 92 '+(105+22*i)+' 230" fill="none" stroke="#daffff" stroke-width="5" stroke-dasharray="18 35">'+anim("stroke-dashoffset","53;0",.59+i*.07,0,true)+'</path>')+
+    repeat(8,i=>slide("0 3;0 -4;0 3",1+i*.12,'<circle cx="'+(75+i*17)+'" cy="229" r="'+(12+i%3*4)+'" fill="#c6fff4"/>',0,true));
+  const paw='<ellipse rx="19" ry="14" fill="#ffedce"/><g fill="#ff9979"><ellipse rx="8" ry="6"/><circle cx="-11" cy="-6" r="3"/><circle cy="-9" r="3"/><circle cx="11" cy="-6" r="3"/></g>';
+  const pet=cat.replace('<path d="M31','<g>'+anim("rotate","-12 33 38;16 33 38;-12 33 38",2.7,0,true)+'<path d="M31')
+    .replace('<path d="M-35 53','</g><path d="M-35 53')
+    .replace('<path d="M-44','<g>'+anim("rotate","0;0;-9;-9;3;0",5.2,0,true)+'<path d="M-44')
+    .replace('<ellipse cx="-22"', '<g transform="translate(0 -35)"><g>'+anim("scale","1 1;1 1;1 .08;1 1;1 1",.35,1.3)+'<g transform="translate(0 35)"><ellipse cx="-22"')
+    .replace('<path d="M-6 -24','</g></g></g><path d="M-6 -24')
+    .replace('<path d="M-35 0','</g><path d="M-35 0');
+  const kid=paperHero().replace('<g id="kidHead">','<g>'+anim('rotate','0 0 -60;-12 0 -60;0 0 -60',3.2,0,true));
+  const charge=bug.replace(/<rect x="(-?\d+)" y="-50"[^>]+\/>/g,(plate,x)=>{
+    const order=(Number(x)+43)/18;
+    return slide("0 -78;0 -78;0 -78;0 0;0 -8;0 0",1.4+order*.16,plate);
+  });
+  const shake=art=>slide("0 0;0 0;0 -7;0 0;0 -7;0 0;0 0;0 0;0 0;0 0",3.4,art,0,true);
+  const ripple=(x,y)=>place(x,y,1,repeat(2,i=>'<g opacity=".45">'+anim("opacity","0;1;.3;0;0;0;0;0",3.4,.25+i*.62,true)+'<g>'+anim("scale",".3;.7;1;1.25;1.25;1.25;1.25;1.25",3.4,.25+i*.62,true)+'<circle r="42" fill="none" stroke="#fffacc" stroke-width="3"/></g></g>'));
+  const sparks=(x,y)=>repeat(11,i=>place(x,y,1,'<g transform="rotate('+360*i/11+')">'+slide("0 0;0 -44;0 -70",.76,'<path d="M0 0v12" stroke="#fff088" stroke-width="3"/>',1.6)+'</g>'));
+  const rotor=mill.replace('<g class="vanes">','<g>'+anim("rotate","0;360",9,0,true));
+  let back=moon+stars+hills,action="",front="";
+  if(n===1){
+    back='<rect width="600" height="300" fill="#236465"/>'+repeat(8,i=>'<path d="M'+(74*i)+' 0v150" stroke="#164955" stroke-width="5"/>')+
+      '<rect x="55" y="-20" width="202" height="148" fill="#ffcb82" stroke="#bd704c" stroke-width="13"/><path d="M155 0v130M55 52h202" stroke="#ffe6a4" stroke-width="8"/><path fill="#ce7542" d="M0 142H600V300H0Z"/>';
+    const tin='<rect x="408" y="88" width="143" height="122" rx="18" fill="#ad382c"/><path d="M408 124h143v49H408Z" fill="#ffd383"/><circle cx="478" cy="149" r="24" fill="#d46a35"/>'+repeat(6,i=>'<circle cx="'+(478+14*Math.cos(i))+'" cy="'+(149+13*Math.sin(i))+'" r="3" fill="#823935"/>')+
+      spin("0 406 80;-12 406 80;0 406 80;-5 406 80;0 406 80",1.7,'<rect x="397" y="71" width="165" height="26" rx="9" fill="#efaa45"/><ellipse cx="479" cy="66" rx="19" ry="10" fill="#ffd888"/>');
+    action=tin+slide("0 -280;0 -224;0 -64;0 0;0 -21;0 0",1.28,place(159,195,.88,kid))+
+      '<path d="M28 183Q150 149 279 183L248 252Q153 285 63 252Z" fill="#126875"/><ellipse cx="154" cy="183" rx="126" ry="17" fill="#ffebc6"/>'+
+      repeat(15,i=>'<g opacity="0">'+anim("opacity","0;1;.7;0",1.22,.74)+slide('154 180;'+(34+i*18)+' '+(72+i%4*13)+';'+(5+i*20)+' 210',1.22,'<circle r="'+(5+i%5)+'" fill="#fff5d8"/>',.74)+'</g>')+
+      repeat(4,i=>place(294+i*55,257-i*15,.69,'<g opacity="'+(still?1:0)+'">'+anim("opacity","0;1",.2,1.72+.42*i)+paw+repeat(6,k=>'<circle cx="'+(k%3*7-7)+'" cy="'+(28+Math.floor(k/3)*7)+'" r="2" fill="#71352c"/>')+'</g>'));
+    front=place(44,257,1,slide("0 0;39 1;84 -7;148 0;218 5",4.1,'<path d="M-14 8l7-8 8 8 7-8 7 8M7 0L20 -14" stroke="#422038" stroke-width="2" fill="none"/><g fill="#271c33"><circle cx="-9" cy="-3" r="8"/><circle r="5"/><circle cx="10" cy="-5" r="7"/></g>'));
+  }else if(n===2){
+    action=falls+place(378,199,1,roof)+place(374,113,.98,pet+place(44,-9,1,shake(paw)))+ripple(417,103);
+    front=water+place(75,76,1,slide("0 0;48 -4;77 28;83 92;120 164;83 92;77 28;48 -4;0 0",5,spin("0;245;0",5,leaf,true),0,true));
+  }else if(n===3){
+    action=place(95,121,.85,rotor)+place(254,263,1.36,kid)+place(441,184,1.14,pet)+
+      '<path d="M276 217Q325 256 367 216" stroke="#117064" stroke-width="31" stroke-linecap="round" fill="none"/><ellipse cx="371" cy="216" rx="29" ry="13" fill="#ffc084"/>'+
+      place(350,208,.55,slide("162 -72;162 -72;124 -114;61 -91;0 0;15 -21;0 0",2.4,spin("65;65;17;-26;0",2.4,wing)))+
+      '<g opacity="0">'+anim("opacity","0;1;0",.94,1.55)+place(370,194,.64,sparks(0,0))+'</g>';
+  }else if(n===4){
+    action=place(142,122,1.06,shake(rotor))+ripple(142,122)+place(289,221,.66,pet)+
+      repeat(3,i=>place(379+i*68,226-i*13,1,'<path d="M-24 9L-19 -46L0 -68L18 -52L26 9Z" fill="#638898" stroke="#9acabb" stroke-width="3"/><circle cy="-31" r="10" fill="#fff5ab"/>'+glow(0,-31,46)))+
+      repeat(12,i=>{
+        const x=379+i%3*68,y=181-i%3*13;
+        const flight="0 0;52 -57;163 -61;"+(x-182)+" "+(y-127);
+        return place(182,127,1,slide(flight,2.6+i*.1,slide("0 0;5 -14;0 0",1+i*.08,glow(0,0,15)+'<circle r="3" fill="#fffa9c"/>',0,true),i*.13));
+      });
+  }else if(n===5){
+    action='<path d="M300 240V95" stroke="#69a47e" stroke-width="17"/>'+place(300,68,.53,dial)+
+      repeat(7,i=>place(300,207,1,spin((i-3)*25+';'+(i-3)*19+';'+(i-3)*9,2.4,'<path d="M0 0Q-51 -40 0 -101Q48 -41 0 0" fill="'+(i%2?'#f97787':'#ffad9f')+'" stroke="#a14267" stroke-width="3"/>').replace('<g>', '<g transform="rotate('+((i-3)*9)+')">')))+
+      place(122,199,.83,pet+place(45,47,.8,shake(paw)))+water+
+      repeat(8,i=>place(191+42*i,240+9*Math.sin(i*.9),1,'<ellipse rx="17" ry="9" fill="#123945" stroke="#78bfab" stroke-width="3"/>'+slide("0 -67;0 -67;"+(i%2?1:-1)*(45+i*8)+" -101;"+(i-4)*48+" 100",2.85+i*.13,'<g opacity="'+(still?0:1)+'">'+glow(0,0,21)+'<ellipse rx="6" ry="10" fill="#ffce6a"/></g>')));
+  }else if(n===6){
+    back=stars+place(304,157,1.78,spin("0;32;26;52;48",4.8,dial));
+    action='<path d="M304 139L99 300H501Z" fill="#cd4b39" opacity=".75"/>'+place(302,153,1.3,group(anim("scale",".3;.34;.48;.92;1.08;1",1.68),shake(charge)))+
+      place(112,243,.81,kid)+place(473,218,.77,pet)+ripple(300,163);
+  }else{
+    back=moon+stars+hills+falls+water;
+    action=place(90,78,1,slide("0 0;55 19;70 149;203 158;397 159;560 158",4.6,spin("0;276;359",4.6,leaf)));
+    front='<g class="bedroom">'+
+      '<rect width="600" height="300" fill="#19213b"/><rect x="42" y="-9" width="183" height="172" rx="5" fill="#355478" stroke="#985946" stroke-width="12"/><circle cx="167" cy="63" r="37" fill="#ffefc7"/><path d="M134 0v162M42 95h183" stroke="#975746" stroke-width="7"/><path d="M0 206Q258 134 600 184V300H0Z" fill="#517f90"/><ellipse cx="258" cy="209" rx="163" ry="46" fill="#fff3da"/>'+
+      place(183,205,.94,kid)+place(336,147,1,'<g class="pillow">'+pet+'</g>')+
+      '<path d="M0 222Q181 199 363 221T600 208V300H0Z" fill="#1a656b"/><path d="M0 242Q181 219 363 241T600 228" stroke="#ffa456" stroke-width="4" stroke-dasharray="10 5" fill="none"/>'+
+      place(498,151,.78,'<g class="pocket">'+shake(bug)+'</g>')+'<path d="M421 165H575L560 233L503 258L434 231Z" fill="#ae543c" stroke="#ffd276" stroke-width="4"/></g>';
+  }
+  return `<svg viewBox="0 0 600 288" width="100%" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="storySky" x2="0" y2="1"><stop stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient><radialGradient id="honey"><stop stop-color="#fff797" stop-opacity=".85"/><stop offset="1" stop-color="#ffca61" stop-opacity="0"/></radialGradient><radialGradient id="corners"><stop offset=".52" stop-color="#102038" stop-opacity="0"/><stop offset="1" stop-color="#091829" stop-opacity=".38"/></radialGradient></defs>
+    <rect width="600" height="300" fill="url(#storySky)"/>
+    ${place(300,144,1,group(anim('scale','1;1.085',7.5),place(-300,-144,1,back+action+front+rain)))}
+    <rect width="600" height="288" fill="url(#corners)"/></svg>`;
+}
+
+function prologue(repeat,cat,dial,sun){
+  const placeEye=x=>`<g transform="translate(${x} 0)"><ellipse rx="18" ry="23" fill="#ffce64"/><ellipse rx="13" ry="21" fill="#15192b"/><circle cx="-6" cy="-9" r="5" fill="#fff5ce"/></g>`;
+  return `<svg viewBox="0 0 600 300" aria-hidden="true" width="100%" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+  <linearGradient id="sunset" x2="0" y2="1"><stop stop-color="#ee7860"/><stop offset=".68" stop-color="#ffdb8b"/></linearGradient>
+  <linearGradient id="flood" x2="0" y2="1"><stop stop-color="#182443"/><stop offset="1" stop-color="#317880"/></linearGradient>
+  </defs>
+  <g id="firstNight">
+    <rect width="600" height="300" fill="#0d1931"/>
+    <path fill="#673938" d="M0 205L600 170V300H0Z"/>
+    <path fill="#b36440" d="M0 211L223 194L498 300H0Z"/>
+    <path fill="#ffc87d" opacity=".47" d="M0 218L120 199L392 300H0Z"/>
+    <g id="kitten"><path d="M-78 -8L-83 -74L-40 -46Q0 -62 36 -43L82 -77L77 -11Q88 47 0 50Q-83 50 -78 -8Z" fill="#99432e"/>
+    <path d="M-75 -60l7 38 20 -15M73 -60l-5 40-20-17" fill="#ed9763"/>
+    <path d="M-22 -49l12 17 3 -20 9 29 8 -27 3 18 12 -16" fill="#5c2d33"/>
+    <g id="nightEyes">
+    ${repeat(2,i=>placeEye(i?30:-30))}
+    </g>
+    <ellipse cy="24" rx="31" ry="17" fill="#ffc483"/><path d="M-9 15H9L0 23Z" fill="#5c2d33"/>
+    <path d="M-35 24l-60 -9m60 16 -55 6M35 24l60 -9M35 31l55 6" stroke="#ffba75" stroke-width="2"/>
+    </g>
+    <g id="littlePaw"><path d="M-24 -12Q-39 8 -6 13L38 -3L25 -38Z" fill="#d96a37"/>
+    <ellipse rx="29" ry="15" fill="#ffe0ac"/><path d="M-13 6v7M0 6v8" stroke="#db9763" stroke-width="3"/></g>
+    <path fill="#582e33" d="M0 0H600V60L0 90Z M531 43H600V209H544Z"/>
+    <path fill="#296e70" d="M0 0H600V37L0 69Z"/>
+    <path fill="none" stroke="#ffd675" stroke-width="4" stroke-dasharray="9 6" d="M0 58L600 26"/>
+    <g id="tapHand"><path d="M-200 -42L-82 -35Q-48 -62 -14 -39L25 -21Q39 -17 34 -5Q28 5 16 -1L-12 -11Q-1 9 -30 6L-200 -7" fill="#ffb26b"/>
+    <path d="M-200 -60H-75V8H-200" fill="#168473"/><path d="M-84 -60V7" stroke="#ffce61" stroke-width="8"/></g>
+    <g id="tapRings" fill="none" stroke="#ffe8a1" stroke-width="2"><ellipse rx="52" ry="11"/><ellipse rx="73" ry="17"/></g>
+    ${repeat(26,i=>'<circle cx="'+i*83%600+'" cy="'+(i*43%240+40)+'" r="'+(i%3+1)+'" fill="#ffe596" opacity=".3"/>')}
+  </g>
+  <g id="lens">
+  <rect width="600" height="300" fill="url(#sunset)"/>
+  <g transform="translate(417 110)">${sun}</g>
+  <path fill="#fff6cb" opacity=".7" d="M10 76q18 -20 45 -13q21 -55 62 0q39 -4 45 13Z M443 55q26 -13 41 -9q24 -49 58 0q39 -6 50 9Z"/>
+  <path d="M0 100Q130 192 223 134T420 142T600 102V300H0" fill="#6f9b70"/>
+  <path d="M0 188Q143 118 315 201T600 150V300H0" fill="#25736a"/>
+  <rect id="shadowSky" width="600" height="300" fill="url(#flood)"/>
+  <path d="M0 241Q300 204 600 223V300H0" fill="#123c46"/>
+  ${repeat(17,i=>'<g transform="translate('+(i*83%590)+' '+(245+i*13%40)+')"><path d="M0 0q-8 -30 4 -47" stroke="#6aae76" stroke-width="3" fill="none"/><circle cx="4" cy="-47" r="7" fill="#fff0be"/><circle cx="4" cy="-47" r="3" fill="#f59235"/></g>')}
+  <g transform="translate(181 139)"><path d="M-29 80h58l9 69h-76Z" fill="#ad522e"/>
+  ${dial.replace('<path d="M0 -62','<path id="hands" d="M0 -62')}
+  <circle id="shockHalo" r="90" fill="none" stroke="#fff5aa" stroke-width="4"/>
+  <path id="looseClip" d="M0 -38v67a14 14 0 0 0 28 0v-62a10 10 0 0 0 -20 0v56q0 8 9 4v-50" stroke="#ffc558" stroke-width="5" fill="none" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(418 165)"><g id="pipLeap">${cat.replace('<path d="M31','<path id="tailTip" d="M31').replace('<ellipse cx="-22"','<g id="pipEyes"><ellipse cx="-22"').replace('<path d="M-6 -24','</g><path d="M-6 -24')}</g></g>
+  <g id="rainCurtain">${repeat(90,i=>'<path d="M'+(i*71%668)+' '+(i*53%410-110)+'l-6 16" stroke="#c1edff" stroke-width="2" opacity=".56"/>')}</g>
+  <path d="M0 170Q53 180 69 258Q90 208 126 215L96 263Q300 240 530 265Q492 237 491 204Q535 221 544 249Q558 165 600 163V300H0" fill="#0c2934"/>
+  </g>
+  <g id="chase">
+    <rect width="600" height="300" fill="url(#flood)"/>
+    <g id="hills">
+      <path d="M0 95Q110 31 234 113T498 106T910 86V300H0" fill="#337574"/>
+      ${repeat(16,i=>'<path d="M'+(i*69)+' 87l-39 107h78Z" fill="#1d5059"/>')}
+      <path d="M0 189Q200 114 407 165T900 136V300H0" fill="#122e43"/>
+      ${repeat(42,i=>'<circle cx="'+i*271%850+'" cy="'+(i*37%150+28)+'" r="2" fill="#ffe8ae"/>')}
+    </g>
+    <g id="streaks">${repeat(64,i=>'<path d="M'+i*197%710+' '+(i*37%340-85)+'l-10 23" stroke="#aff4ff" opacity=".42" stroke-width="2"/>')}</g>
+    <g id="windowRail" fill="#9e5b44"><path d="M40 0H66V250H40ZM440 0H466V250H440ZM840 0H866V250H840ZM0 69H1100V84H0Z"/><path d="M0 69H1100" stroke="#ffc783" stroke-width="5"/></g>
+    <path d="M0 209L600 209V300H0Z" fill="#ab6040"/><path d="M0 207H600V269H0Z" fill="#ecac69"/>
+    <g id="grain">${repeat(40,i=>'<path d="M'+(i*137%1280)+' '+(211+i*17%52)+'h'+(25+i%6*11)+'" stroke="#864a35" stroke-width="2" opacity=".42"/>')}</g>
+    <ellipse id="heroFeet" cx="116" cy="245" rx="53" ry="10" fill="#703c32" opacity=".5"/>
+    ${paperHero()}
+    <g id="sizeEcho" fill="none" stroke="#fff6a8" stroke-width="3">
+  ${repeat(12,i=>'<path d="M0 -70v-26" transform="rotate('+i*30+')"/>')}
+  <ellipse rx="91" ry="53" transform="rotate(-23)"/></g>
+  <g id="runningClip"><path d="M-30 0H27a12 12 0 0 0 0 -24H-25a8 8 0 0 0 0 16h45q8 0 4 -8H-13" stroke="#ffda6c" stroke-width="5" stroke-linecap="round" fill="none"/></g>
+    <ellipse id="catShadow" cy="245" rx="61" ry="9" fill="#713932" opacity=".58"/>
+    <g id="runner">
+      <path id="runTail" d="M-32 0Q-81 20 -103 -34" fill="none" stroke="#df6a34" stroke-width="17" stroke-linecap="round"/>
+      ${repeat(4,i=>'<g id="leg'+i+'"><path fill="'+(i<2?'#bb502d':'#f98a3d')+'" d="M-10 0Q-11 -12 8 -5L9 17L4 34H-7L-5 18Z"/><ellipse cx="4" cy="34" rx="12" ry="6" fill="#ffedba"/></g>')}
+      <ellipse rx="51" ry="24" fill="#f68a3e"/><path d="M-28 -20l9 14 5-17 9 14 6-15" fill="#be502b"/>
+      <g id="runHead"><path d="M-30 -14L-33 -39L-10 -28L9 -28L25 -40L30 -9Q45 23 4 26Q-31 25 -30 -14" fill="#ffab52"/>
+      <ellipse cx="22" cy="10" rx="17" ry="12" fill="#fff2c4"/>
+      <ellipse cx="14" cy="-6" rx="5" ry="8" fill="#132c35"/><circle cx="16" cy="-9" r="2" fill="white"/>
+      <path d="M29 2H40L34 8Z" fill="#662e31"/><path d="M-28 13l35 10" stroke="#097671" stroke-width="8"/>
+      <circle id="pendant" cx="-6" cy="28" r="6" fill="#ffe474"/></g>
+    </g>
+    <g id="lostBell"><circle cy="-16" r="6" fill="none" stroke="#ffd34b" stroke-width="3"/><circle r="15" fill="#ffbc3b"/><path d="M-15 0H15M0 5V15" stroke="#913d2e" stroke-width="2"/><circle cy="6" r="3" fill="#77332a"/></g>
+  </g>
+  <g id="underKeys"><rect width="600" height="300" fill="#173947"/>
+  <path d="M0 156h600v144H0" fill="#da8c51"/>
+  ${repeat(12,i=>'<path d="M0 '+(165+12*i)+'q173 -9 303 0t297 1" stroke="#ffc784" stroke-width="2" fill="none"/>')}
+  <path d="M0 143h600v47L0 229" fill="#733e36" opacity=".72"/>
+  <rect y="75" width="600" height="73" rx="12" fill="#09252f"/>
+  <rect y="65" width="600" height="66" rx="10" fill="#156059"/>
+  ${repeat(7,i=>'<g transform="translate('+(i*90-12)+' 10)"><rect y="19" width="82" height="65" rx="9" fill="#b87941"/><rect width="82" height="66" rx="9" fill="#ffdf9f"/><text x="41" y="46" text-anchor="middle" font-size="32" font-weight="bold" fill="#74352d">'+('ASDFGHJ'[i])+'</text></g>')}
+  <g id="deskBell"><path d="M-34 -15Q-153 -88 -172 -6T-31 13" fill="none" stroke="#174e47" stroke-width="19"/><circle cy="-52" r="15" fill="none" stroke="#ffc64b" stroke-width="8"/><circle r="50" fill="#e38921"/><circle cy="-6" r="47" fill="#ffca42"/><ellipse cx="-17" cy="-33" rx="16" ry="7" fill="#fff4b0" transform="rotate(-21)"/><path d="M-48 0H48M0 23V48" stroke="#9a4925" stroke-width="7"/><circle cy="19" r="9" fill="#63362c"/><path id="bellEcho" d="M65 -23q25 24 0 48M80 -36q39 36 0 72" stroke="#fffacf" stroke-width="6" fill="none" stroke-linecap="round"/></g></g></svg>`;
+
+}
+let filmFrame=0;
+function endFilm(){
+  cancelAnimationFrame(filmFrame);
+  journal.classList.remove("cinema");
+}
+function startFilm(){
+  journal.classList.add("cinema");
+  $("leafPicture").innerHTML=paperScene(0,true);
+  const lines=[
+    [0,"Pip spent his first night under my bed. I tapped twice on the floor."],
+    [4.3,"Two little taps came back. Ever since, that’s meant “I’m here.”"],
+    [8,"Tomorrow we move. I wanted one more afternoon in our garden."],
+    [12,"So I jammed the clock with a paperclip."],
+    [15,"Tick. I shrank. Tock. I grew. The clock spat the clip across my desk."],
+    [19.5,"The clip bounced back. Pip went right through the open window."],
+    [23,"His bell rolled back to me. Pip didn’t."]
+  ];
+  const set=(id,value)=>$(id).setAttribute("transform",value);
+  const begin=performance.now();
+  let caption=-1,lastCue=-1;
+  const cues=[2.65,3.16,5.3,5.84,12.95,14.8,16.32,17.52,18.8,21.55,22.07,24.35,24.88];
+  function draw(now){
+    const t=Math.max(0,Math.min(27,(now-begin)*.001));
+    const ramp=(a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
+    function ease(a,b){const x=ramp(a,b);return x*x*(3-2*x)}
+    const pulse=(when,d=.18)=>Math.max(0,1-Math.abs(t-when)/d);
+    const move=(x,y)=>"translate("+x+" "+y+")";
+    const visible=(id,alpha)=>{const el=$(id);el.style.display=alpha<=0?"none":"";el.style.opacity=alpha};
+    visible("firstNight",1-ease(7.4,8.1));
+    visible("lens",ease(7.4,8.1)-ease(15.42,15.85));
+    visible("chase",ease(15.42,15.85)-ease(22.5,23.02));
+    visible("underKeys",ease(22.5,23.02));
+    if(t<8.1){
+      const hand=pulse(2.65)+pulse(3.16),paw=pulse(5.3)+pulse(5.84);
+      set("firstNight",move(300,150)+" scale("+(1+.11*ease(0,7.5))+") translate(-300 -150)");
+      set("kitten",move(406-46*ease(3.4,5),147+6*ease(3.4,5)+2*Math.sin(t*4)));
+      set("nightEyes","scale(1 "+(1-.96*(pulse(1.94,.12)+pulse(4.54,.14)))+")");
+      set("tapHand",move(-46+171*ease(.5,2),224+16*hand)+" rotate("+(-7+14*hand)+")");
+      set("littlePaw",move(402-88*ease(4,5.1),182+21*ease(4,5.1)+13*paw));
+      visible("littlePaw",ease(4,4.5));
+      const phase=t<4?hand:paw;
+      set("tapRings",move(t<4?151:312,t<4?243:228)+" scale("+(1.3-phase*.68)+")");
+      visible("tapRings",phase);
+    }
+    if(t>=7.4&&t<15.86){
+      const zoom=ease(10.2,12.3)-ease(14.55,15.73),pop=pulse(14.86,.25);
+      const scale=1.28+.43*zoom,x=361-179*zoom-58*ease(14.6,15.72);
+      set("lens","translate(300 150) scale("+scale+") translate("+(-x)+" -149)");
+      set("tailTip","rotate("+(16*Math.sin(t*3))+" 36 32)");
+      set("pipLeap",move(0,-22*pop)+" rotate("+(5*Math.sin(t*2))+" 0 50)");
+      set("pipEyes","translate(0 -35) scale(1 "+(1-.96*pulse(9.18,.12))+") translate(0 35)");
+      set("hands","rotate("+(Math.floor(Math.min(5,t-8))*6+Math.sin(t*53)*4*zoom+ease(14.4,15.8)*750)+")");
+      const drop=ease(11.7,13),fly=ease(14.64,15.8);
+      set("looseClip",move(-170+165*drop+420*fly,-140+120*drop-65*Math.sin(fly*Math.PI))+" rotate("+(-70+94*drop+660*fly)+")");
+      visible("shockHalo",pop);set("shockHalo","scale("+(.22+1.9*ramp(14.6,15.15))+")");
+      visible("shadowSky",ease(14.35,15.5)*.87);visible("rainCurtain",ease(14.7,15.44));
+      set("rainCurtain",move(-35*(t%.35)/.35,94*(t%.35)/.35));
+    }
+    if(t>=15.42&&t<23.02){
+      const travel=ease(18.2,22.2);
+      set("hills",move(-180*travel,0));set("windowRail",move(-394*travel,0));
+      set("grain",move(-650*travel,0));set("streaks",move(-24*(t%.36)/.36,78*(t%.36)/.36));
+      const size=.83-.55*ease(16.22,16.55)+1.14*ease(17.45,17.9)-1.16*ease(18.7,19.1);
+      const flare=pulse(16.4,.33)+pulse(17.68,.4)+pulse(18.9,.32);
+      visible("sizeEcho",flare*.86);
+      set("sizeEcho",move(116-650*travel,244-size*79)+" scale("+(.45+size*.65)+") rotate("+(t*95)+")");
+      set("sproutKid",move(116-650*travel,244)+" scale("+size+")");
+      set("heroFeet",move(116-650*travel,245)+" scale("+size+") translate(-116 -245)");
+      set("kidHead","rotate("+(-11+21*ease(16.4,17.7))+" 0 -56)");
+      const clip=ease(15.54,17.53),skip=ease(18.45,20.1),bounce=ease(20.1,21.25);
+      set("runningClip",move(-55+491*clip+122*skip-640*bounce,80+140*clip-93*Math.abs(Math.sin(Math.PI*skip))-53*Math.abs(Math.sin(2*Math.PI*bounce)))+" rotate("+(825*clip+650*skip-850*bounce)+")");
+      const gait=(t-18.62)*12,run=ease(18.32,18.86),leap=ease(20.4,21.1)-ease(21.1,21.75);
+      const x=-150+399*ease(17.65,19)+520*ease(19.5,22.3),y=206-13*run*Math.abs(Math.sin(gait))-95*leap;
+      set("runner",move(x,y)+" rotate("+(-13*leap)+")");
+      set("catShadow",move(x,0));visible("catShadow",1-.75*leap);
+      set("runHead",move(46,-17)+" rotate("+(-12+12*run+4*Math.sin(gait))+")");
+      set("runTail","rotate("+(17*Math.sin(gait*.5))+" -32 0)");
+      for(let k=0;k<4;k++){
+        const angle=(k%2?1:-1)*(48*Math.sin(gait+k%2)*run*(k<2?-1:1)-56*leap);
+        set("leg"+k,move(k%2?32:-32,4)+" rotate("+angle+")");
+      }
+      const fall=ramp(20.78,21.55),roll=ease(21.55,22.95);
+      visible("pendant",t<20.78?1:0);visible("lostBell",t>=20.78?1:0);
+      set("lostBell",move(515+44*fall-315*roll,131+98*fall*fall-38*Math.abs(Math.sin(roll*6.28))*(1-roll))+" rotate("+(110*fall-680*roll)+")");
+    }
+    if(t>=22.5){
+      const beat=pulse(24.35,.33)+pulse(24.88,.33),roll=ease(22.53,24.15);
+      set("deskBell",move(611-277*roll,207-17*Math.abs(Math.sin(roll*6.28))*(1-roll))+" rotate("+(-12+28*beat+180*(1-roll))+")");
+      visible("bellEcho",beat);
+    }
+    for(let j=0;j<cues.length;j++)if(lastCue<j&&t>=cues[j]){
+      lastCue=j;
+      if(t-cues[j]>.25||muted||ac?.state!=="running")continue;
+      if(j<4)tone(j<2?285:435,115,.11,.16,"triangle");
+      else if(j>=9)tone(1150,800,.29,.085);
+      else sound(["switch","rock","shrink","grow","shrink"][j-4]);
+    }
+    let i=0;while(i+1<lines.length&&t>=lines[i+1][0])i++;
+    if(caption!==i){caption=i;$("filmText").textContent=lines[i][1]}
+    $("filmTrack").style.transform="scaleX("+t/27+")";
+    if(t<27)filmFrame=requestAnimationFrame(draw);
+  }
+  draw(begin);
+}
+function paperScene(n,film=false){
+  const repeat=(k,fn)=>Array.from({length:k},(_,i)=>fn(i)).join("");
+  const place=(x,y,s,art)=>'<g transform="translate('+x+' '+y+') scale('+s+')">'+art+'</g>';
+  const sun='<circle r="91" fill="#ffdb85"/><circle r="76" fill="#fff2b8"/>';
+  const dial='<circle r="100" fill="#123a41" stroke="#bc6537" stroke-width="8"/><circle r="93" fill="none" stroke="#ffe095" stroke-width="4"/>'+
+    repeat(24,i=>'<path d="M0 -87v'+(i%2?6:13)+'" stroke="#f8d085" stroke-width="4" transform="rotate('+i*15+')"/>')+
+    '<path d="M0 -62V0l44 20" fill="none" stroke="#ffe5a4" stroke-linecap="round" stroke-width="7"/><circle r="9" fill="#ff884b"/>';
+  const cat=`<path d="M31 44Q106 58 90 0Q83 -16 75 3Q82 38 34 26" fill="#be542d"/>
+    <path d="M-35 53Q-46 -11 0 -21Q47 -15 41 53" fill="#ed8139"/>
+    <ellipse cy="32" rx="21" ry="29" fill="#fff0c7"/>
+    <path d="M-44 -42L-48 -86L-19 -68Q0 -74 19 -68L49 -86L44 -42Q54 2 0 4Q-55 3 -44 -42" fill="#ff9e49"/>
+    <path d="M-39 -72l3 18 10 -9M39 -72l-3 18 -10 -9" fill="#c35339"/>
+    <path d="M-15 -68l6 14 3 -15 6 20 6 -20 3 15 6 -14" fill="#c25928"/>
+    <ellipse cy="-15" rx="23" ry="16" fill="#fff0c7"/>
+    <g fill="#14363b"><ellipse cx="-22" cy="-35" rx="5" ry="8"/><ellipse cx="22" cy="-35" rx="5" ry="8"/><path d="M-6 -24h12l-6 7Z"/></g>
+    <path d="M-31 -20l-27 -6m27 12 -25 4M31 -20l27 -6m-27 12 25 4" stroke="#713622" stroke-width="2.5"/>
+    <path d="M-35 0q35 15 70 0l-4 14q-31 14 -62 0" fill="#18756b"/><circle cy="20" r="7" fill="#ffdc67"/>
+    <ellipse cx="-21" cy="53" rx="17" ry="9" fill="#fff0c7"/><ellipse cx="21" cy="53" rx="17" ry="9" fill="#fff0c7"/>`;
+  if(film)return prologue(repeat,cat,dial,sun);
+  const bug=`<g fill="none" stroke="#f8be61" stroke-width="7"><path d="M0 -57v-21"/><circle cx="-13" cy="-82" r="12"/><circle cx="13" cy="-82" r="12"/></g>
+    <path d="M-50 -21l-30 -18m30 38 -35 9m55 6 -39 27M50 -21l30 -18M50 -1l35 9m-55 6 39 27" stroke="#143742" stroke-width="12" stroke-linecap="round"/>
+    <ellipse cy="-14" rx="62" ry="52" fill="#bd422a"/><path d="M-57 -20Q-58 -60 0 -66Q55 -63 57 -20" fill="#fc7440"/>
+    ${n===6?repeat(5,i=>'<rect x="'+(-43+18*i)+'" y="-50" width="14" height="39" rx="5" fill="#ffc454" stroke="#864528" stroke-width="2"/>'):''}
+    <rect x="-42" y="-13" width="84" height="57" rx="28" fill="#153641"/><g fill="#fff2a4"><circle cx="20" cy="10" r="7"/><circle cx="-20" cy="10" r="7"/></g>`;
+  const mill='<path d="M-35 126L-20 0H20L35 126" fill="#ffdd94"/><path d="M-34 4L0 -38L34 4" fill="#bc4836"/><g class="vanes">'+repeat(4,i=>'<path d="M0 0L0 -90H24L12 -20Z" transform="rotate('+(45+90*i)+')" fill="#fff1cb" stroke="#784831" stroke-width="3"/>')+'</g><circle r="10" fill="#ca653d"/>';
+  const roof='<path d="M-120 140V0H120V140" fill="#8e452c"/><path d="M-145 10L-74 -38H77L145 10Z" fill="#eb7140"/><path d="M-148 10h295" stroke="#ffd38b" stroke-width="8"/>';
+  const wing='<path d="M0 0Q-32 -75 73 -68Q139 -38 0 0Z" fill="#ffc15e" stroke="#9f592e" stroke-width="6"/><path d="M0 0L74 -56M30 -24L32 -57M49 -37L83 -33" stroke="#9f592e" stroke-width="4"/>';
+  if(n>0)return storyShot(n,{repeat,place,cat,bug,dial,wing,mill,roof});
+  const cover=place(201,142,1.03,dial)+'<path d="M193 60l-40 68q-15 20 4 31t31 -8l31 -56q7 -15 -8 -18q-7 -1 -14 12l-23 41" stroke="#ed9c56" stroke-width="8" fill="none" stroke-linecap="round"/>'+place(428,182,1.05,cat);
+
+  return `<svg viewBox="0 0 600 268" width="100%" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs><linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#cb6743"/><stop offset="1" stop-color="#ffdc89"/></linearGradient></defs>
+  <path fill="url(#dusk)" d="M0 0H600V268H0Z"/>${place(428,119,1,sun)}
+  ${repeat(27,i=>'<circle cx="'+(i*197%600)+'" cy="'+(i*43%165)+'" r="'+(1+i%3)+'" fill="#ffe991"/>')}
+  <path d="M0 98Q95 177 200 129T420 130T600 89V268H0" fill="#35796f"/>
+  <path d="M0 149Q160 111 266 182T600 128V268H0" fill="#1c5754"/>
+  <path d="M0 224Q300 178 600 224V268H0" fill="#143d42"/>
+  ${cover}
+
+  <g>${repeat(30,i=>'<path d="M'+(i*191%600)+' '+(i*43%243)+'l-6 15" stroke="#d3fff4" opacity=".32" stroke-width="2"/>')}
+  </g><path d="M0 163Q50 181 56 238Q86 189 116 202L92 251Q275 213 503 246Q486 203 467 195Q526 199 540 235Q541 182 600 159V268H0" fill="#102f35"/>
+  ${repeat(20,i=>'<circle cx="'+(i*223%600)+'" cy="'+(231+i*19%36)+'" r="'+(2+i%4)+'" fill="#ffc670"/>')}</svg>`;
+}
+// Pip's journal follows the journey order. The last page is an epilogue.
+const leaves=[
+ ["One more afternoon",
+  "On Pip’s first night, he hid under my bed. I tapped twice on the floor. A ginger paw tapped back. Our way of saying “I’m here.”",
+  "Tomorrow we move. I wanted one last afternoon in our garden, so I jammed the clock with a paperclip. Tick. I shrank. Tock. I grew.",
+  "The clip flew loose. Pip went after it. Only his bell rolled back."],
+ ["The biscuit thief",
+  "I followed the ant into a packing box. We landed in a bowl of flour. Someone with four small feet had been here first.",
+  "Pip’s prints lead to the biscuit tin. Beside them runs a second trail. Six tiny dents in the flour, like a little fork walking on tiptoe.",
+  "Pip always comes running when the mixer starts. Where’s the sugar?"],
+ ["One minute of rain",
+  "Two taps on the biscuit tin. Two taps from the cottage roof. Pip! He’s waving a wet paw at me across the stream.",
+  "A red leaf goes over the waterfall. The clock clicks backwards. The same leaf falls again. The rain keeps repeating, but the water keeps rising.",
+  "The bridge is gone. I’ll have to build a crossing before the water reaches Pip."],
+ ["What Pip carried",
+  "I tuck Pip into my scarf. He spits a brass wing into my hand. Six little dents. Of course. Rattleback, the clock beetle.",
+  "Every night he’d ride upstairs on Pip’s back. When we tapped goodnight, I’d hear a second, fainter pair of taps. I thought it was an echo.",
+  "Pip pulls me toward the orchard mill. Its belt runs all the way to the clock."],
+ ["The third voice",
+  "As the mill starts up, the belt knocks twice against the wood. I tap back. Two more knocks, so hard the apples shake.",
+  "Rattleback’s alive. He’s calling down the belt. It disappears into the dark, but the fireflies gather around three cold moonstones.",
+  "Light the stones and wake the beacon. Let’s see where the belt goes."],
+ ["The last lift",
+  "The beacon lights up the valley. The clock hangs high above a folded pink flower. We used to ride it up to feed Rattleback a drop of honey.",
+  "The flood washed all eight seeds out of their little beds. Pip digs at an empty one, then looks at me.",
+  "Find eight seeds and return to the flower. When it opens, we ride."],
+ ["Between the teeth",
+  "Rattleback charges straight at us. Pip stands his ground. Just before the beetle hits, I hear it. Tap. Tap.",
+  "My clip bent the spring. Five plates snapped shut over his wings. Every tick winds him up and fires him forward. He’s been trying to warn us.",
+  "I’ll build tools from the things we brought. Hit the plates. Free our friend."],
+ ["The first night",
+  "The fifth plate gives way. I put the brass wing back. Rattleback takes my finger in two tiny feet and guides it to the minute hand.",
+  "I let the afternoon go. The red leaf tumbles over the falls. This time it floats away.",
+  "That night, in our new flat, I’m the one who can’t sleep. From under the bed comes a soft tap. Then another. My turn."]
+];
+const reply="Pip climbs onto my pillow. From the pocket of my packed coat come two very small taps. All three of us made it home.";
+const journal=$("journal");
+let pageIndex=0,reading=false,knocks=0;
+const seenScenes=new Set();
+let furthest=Math.max(journey.area,Math.min(7,Number(readSave("pipPages1"))|0));
+function showLeaf(n){
+  endFilm();
+  $("leafPicture").classList.remove("knock","homecoming");pageIndex=n;knocks=0;
+  const [title,a,b,c]=leaves[n];
+  $("folio").textContent=n===7?"Epilogue":"0"+(n+1)+"  /  "+areas[n];
+  $("leafTitle").textContent=title;
+  $("leafA").textContent=a;
+  $("leafB").textContent=b;
+  $("leafC").textContent=c;
+  $("leafPicture").innerHTML=paperScene(n);
+  $("reel").hidden=!reading||n!==0;
+  $("pageBack").hidden=!reading||n===0;
+  $("pageClose").textContent=reading?"Close":"Skip";
+  $("pageNext").textContent=n===7?"Tap twice":reading?(n<furthest?"Next page":"Close book"):["Answer Pip","Follow the prints","Reach the roof","Start the mill","Light the beacon","Find the seeds","Build weapons"][n];
+  journal.scrollTop=0;
+}
+function openLeaf(n,archive=false){
+  if(journal.open)return;
+  if(!archive){
+    if(seenScenes.has(n))return;
+    seenScenes.add(n);
+    if(n>furthest){furthest=n;writeSave("pipPages1",String(n))}
+  }
+  if(document.pointerLockElement)document.exitPointerLock();
+  clearControls();
+  reading=archive;
+  showLeaf(n);
+  journal.showModal();
+  if(!n&&!archive&&!matchMedia("(prefers-reduced-motion:reduce)").matches)startFilm();
+  $("pageNext").focus({preventScroll:true});
+}
+function closeLeaf(){
+  endFilm();
+  journal.close();
+  clearControls();
+  last=performance.now();
+  if(!reading&&pageIndex===6)startBuild();
+  if(!reading&&!bench.open&&state==="play"&&desktop&&mouseLook){
+    try{cv.requestPointerLock()?.catch?.(()=>{})}catch{}
+  }
+}
+$("openBook").onclick=()=>openLeaf(0,true);
+$("reel").onclick=()=>{
+  $("reel").hidden=true;
+  startFilm();
+  $("pageNext").focus({preventScroll:true});
+};
+$("pageClose").onclick=closeLeaf;
+journal.oncancel=e=>{e.preventDefault();closeLeaf()};
+$("pageBack").onclick=()=>showLeaf(pageIndex-1);
+$("pageNext").onclick=()=>{
+  if(pageIndex===7&&knocks<2){
+    knocks++;
+    if(!muted){wakeSound();if(ac?.state==="running")tone(280,115,.09,.17,"triangle")}
+    $("leafPicture").classList.toggle("knock",knocks===1);
+    $("pageNext").textContent=knocks===1?"Tap again":reading?"Close book":"See results";
+    if(knocks===2){
+      $("leafC").textContent=reply;
+      $("leafPicture").classList.add("homecoming");
+    }
+    return;
+  }
+  if(reading&&pageIndex<furthest){showLeaf(pageIndex+1);return}
+  closeLeaf();
+};
+
+function storeJourney(){
+  writeSave(storyKey,JSON.stringify(journey));
+}
+function chapterForMenu(){
+  return order[journey.area]??(journey.area===7?3:2);
+}
+function checkpointName(){
+  if(journey.area===7)return "Story complete";
+  const c=journey.point,title=areas[journey.area];
+  if(c?.step===0)return title+" · "+trailNames[c.clue];
+  if(c?.mugFree)return title+" · Mug unlocked";
+  if(c)return title+" · Step "+(c.step+1)+"/6";
+  if(journey.area===5)return title+" · "+journey.seeds.toString(2).replaceAll("0","").length+"/8 seeds";
+  return title;
+}
+function storyMenu(){
+  const n=journey.area,ended=n===7,started=n>0||!!journey.point;
+  document.querySelector("#menu small").textContent=ended?"THE GARDEN IS SAFE": "TWO TAPS FOR HOME  /  "+(n+1)+" OF 7";
+  const brief=document.querySelector("#menu p");
+  brief.id="brief";
+  brief.replaceChildren();
+  const line=document.createElement("strong");line.textContent=checkpointName();
+  brief.append(line,document.createTextNode(ended?"Pip and Rattleback are safe. Play again and keep your records.":journey.point?.step===0?trailHint(journey.point.clue):journey.point?"Next up · "+(journey.point.mugFree?"Tip the mug as Giant":goals[journey.point.step].replace(" · "," as ")):[
+    "I stopped the clock for one last afternoon with Pip. Now his bell is ringing, and he’s gone.",
+    "Follow Pip’s prints to the biscuit tin.","Cross the flooded garden to rescue Pip.","Start the orchard mill to trace the broken wing.",
+    "Light the beacon to find the clock.","Collect eight seeds and return to the crossroads.","Dodge the charges and break five plates to free Rattleback."
+  ][n]+(n<5?" Each step saves automatically.":"")));
+  $("chapters").replaceChildren(...["Desk","Kitchen","Garden","Mill","Night","Valley","Boss"].map((label,k)=>{
+    const node=document.createElement("span");
+    const badge=k<5?(crownMask&(1<<order[k])?" ♛":wingMask&(1<<order[k])?" ★":""):"";
+    node.textContent=(k<n?"✓ ":k===n?"◆ ":"")+label+badge;
+    node.className=k<n?"done":k===n?"now":"";
+    return node;
+  }));
+  $("start").textContent=ended?"PLAY AGAIN":started?"CONTINUE STORY":"PLAY STORY";
+  $("restartGame").hidden=!started||ended;
+  $("restartGame").lastChild.textContent="RESTART";
+  $("restartGame").dataset.armed="";
+  statusLine.textContent=(desktop?"WASD move · Space jump · P pause":"Joystick to move · Swipe to look · Tap Jump twice to glide or slam")+
+    (saveStore&&!temporarySave.has(storyKey)?(networkProfiles?" · Saved by IP (ipify)":" · Saved on this device"):" · Checkpoints last this session only");
+}
+function saveTask(mugFree=false){
+  journey.point={step:stage,clue:searching()?part:undefined,mugFree,missionStart,pos:pos.toArray(),yaw,phase:phaseLeft,giant,time,score,
+    times:missionTimes.slice(),stars:stars.map(s=>s.taken),wing:wingStep,loss,
+    shield:shieldReady,saved:secondsSaved,chain:bestChain,slams:slamHits,
+    patrols:patrols.map(q=>[q.sleep,q.claimed])};
+  storeJourney();
+  checkpointFlash();
+}
+function checkpointFlash(){
+  const item=$("savedPoint");
+  item.textContent=temporarySave.has(storyKey)?"◆ Session checkpoint":"◆ Checkpoint saved";
+  item.hidden=false;
+  clearTimeout(checkpointFlash.timer);
+  checkpointFlash.timer=setTimeout(()=>item.hidden=true,1550);
+}
+function restoreTask(c){
+  stage=c.step;part=searching()?c.clue:0;time=c.time;missionStart=c.missionStart??time;missionTimes=c.times.slice();
+  giant=c.giant;visualScale=giant?GIANT_SCALE:.2;phaseLeft=c.phase;
+  pos.fromArray(c.pos);yaw=c.yaw;score=c.score;wingStep=c.wing;
+  loss=c.loss;secondsSaved=c.saved||0;bestChain=c.chain||0;slamHits=c.slams||0;
+  setShield(!!c.shield);grace=1;
+  patrols.forEach((q,i)=>{if(c.patrols?.[i])[q.sleep,q.claimed]=c.patrols[i]});
+  stars.forEach((s,i)=>{s.taken=!!c.stars[i];s.o.visible=!s.taken});
+  key.visible=false;
+  if(stage>=2){
+    bridge.visible=bridgeReady=true;bridge.scale.x=1;door.rotation.y=Math.PI/2;
+    rock.position.set(5,.3,-4);
+  }
+  if(stage>=3)lamp.material=yellow;
+  if(stage>=4){
+    smashCount=3;
+    for(const o of [...crates,...barricade])o.visible=false;
+  }
+  fly.visible=stage===4;
+  retarget();
+  if(c.mugFree)startMugWindow();else startWindow();
+  const guide=$("fightGuide");
+  guide.replaceChildren();
+  const heading=document.createElement("b"),move=document.createElement("strong");
+  heading.textContent=checkpointName();
+  move.textContent=desktop?"Move with WASD to resume":"Move the joystick to resume";
+  guide.append(heading,document.createTextNode(c.mugFree?mugPrompt():chapter===3&&stage===1?"Fire on green to release both pins, then tip the mug as Giant.":missionStep()),move);
+  guide.hidden=false;
+}
+function playCheckpoint(){
+  if(journey.area===7)return newJourney();
+  if(clipGame)closeClip();
+  $("savedPoint").hidden=true;
+  $("bonus").hidden=true;
+  $("end").style.display="none";
+  $("slamAim").hidden=true;
+  duel=null;
+  if(roaming)valleyMode(false);
+  if(journey.area===6){startDuel();return}
+  selectChapter(chapterForMenu());
+  if(journey.area===5){enterValley();return}
+  beginPlay();
+  if(journey.point)restoreTask(journey.point);
+  $("restartChapter").textContent="RETRY CHECKPOINT";
+}
+function newJourney(){
+  seenScenes.clear();
+  journey={area:0,seeds:0,point:null};
+  storeJourney();playCheckpoint();
+}
+function advanceStory(){
+  journey.area++;journey.point=null;storeJourney();
+  clearControls();
+  const banner=$("storyBeat");
+  banner.firstElementChild.textContent=areas[journey.area-1]+" · "+score+"/29"+(wingStep===2?(loss?" ★":" ♛"):"");
+  banner.lastElementChild.textContent=journey.area===5?"The beacon reveals Bloom Valley.":endings[chapter];
+  banner.hidden=false;
+  setTimeout(()=>{
+    banner.hidden=true;
+    if(state==="end"&&won)playCheckpoint();
+  },1500);
+}
+
 batchGarden();
 let nextRoomSound = 0;
 function initSoundscape() {
   document.addEventListener("visibilitychange", () => {
     if (ac && document.hidden) ac.suspend().catch(() => {});
   });
-  $("resume").addEventListener("click", () => ac?.resume().catch(() => {}));
+
 }
 function soundscape(dt) {
   if (!ac || muted || paused || state !== "play" || document.hidden || ac.state !== "running") return;
@@ -5000,10 +5967,10 @@ function levelFrame(t) {
   const share = T.MathUtils.clamp((visualScale - 0.2) / (GIANT_SCALE - 0.2), 0, 1);
   if (chapter >= 3) {
     room.props.tick(state === "play" ? time * 1000 : t, giant, stage, share);
-    const obj = room.props.ant || room.props.bubble;
+    const obj = room.props.bubble;
     if (obj && stage === 4) {
       obj.position.copy(fly.position);
-      if (chapter === 3) obj.position.y = 0.19;
+
     }
   } else {
     tickWorld(chapter, t);
@@ -5275,6 +6242,47 @@ function makeDesk(g, blocks) {
     }
   for (let x of [-11.75, -8.25]) b(amber, x, 0.98, -3.735, 0.16, 0.27, 0.04);
   cast();
+    // Dropped collar bell, loose dry cell and a jointed reading lamp.
+  const chime=group(-11,.02,5.8);
+  hoop(teal,0,.05,0,.57,.064).rotation.x=Math.PI/2;
+  hoop(amber,0,.55,0,.116,.035);
+  turn(amber,0,0,0,[[0,.09],[.35,.09],[.36,.14],[.3,.18],[.25,.38],[.2,.48],[.08,.52],[0,.52]],24);
+  hoop(oak,0,.19,0,.3,.013).rotation.x=Math.PI/2;
+  for(const sign of [-1,1]){
+    ell(ink,0,.3,.265*sign,.045,.045,.018);
+    b(ink,0,.22,.296*sign,.023,.14,.019).rotation.x=-sign*.24;
+  }
+  cast(chime);
+  const cell=group(-3.5,.19,-5.5);
+  drum(ink,0,0,0,.176,.81);
+  drum(amber,0,.29,0,.18,.23);
+  drum(pearl,0,.434,0,.083,.063);
+  for(const sign of [-1,1]){
+    b(cream,0,.29,sign*.18,.12,.023,.012);
+    b(cream,0,.29,sign*.18,.023,.12,.012);
+  }
+  cast(cell);cell.rotation.z=Math.PI/2;
+  const lightBase=group(-5,0,6);
+  drum(teal,0,.085,0,.81,.17);
+  drum(amber,0,.183,0,.67,.042);
+  drum(red,0,.22,0,.42,.12);
+  for(const side of [-.13,.13]){
+    stroke(ink,.06,[[side,.13,.49],[side,1.69,1.03],[side,2.9,-.14]]);
+    ell(amber,side,1.69,1.03,.108);
+  }
+  cast(lightBase);
+  const shade=group(-5,2.9,5.86);
+  turn(teal,0,0,0,[[0,.2],[.17,.2],[.2,0],[.31,-.14],[.55,-.45],[.56,-.5],[.51,-.5],[.13,0],[0,0]],24);
+  hoop(amber,0,-.5,0,.54,.032).rotation.x=Math.PI/2;
+  cast(shade);
+  const bulb=mesh(new T.SphereGeometry(.235,12,8),new T.MeshBasicMaterial({color:0xffeea0}),0,-.405,0,shade);
+  const prints=group(-5,.017,6);
+  for(let i=1;i<=9;i++){
+    const x=-5*i/10+(i%2?.13:-.13),z=-12*i/10;
+    ell(amber,x,0,z,.103,.012,.087);
+    for(let j=-1;j<=1;j++)ell(cream,x+.083*j-.05,0,z-.137-.028*(1-Math.abs(j)),.037,.012,.046);
+  }
+  cast(prints,false);
   const token = group(-10, 0.26, -6);
   stroke(amber, 0.055, [
     [-0.34, 0, 0],
@@ -5363,6 +6371,19 @@ function makeDesk(g, blocks) {
       ]);
   }
   cast(ant);
+  const crumb=group(11,.015,-1);
+  for(let i=0;i<7;i++){
+    const a=i*2.4;
+    const chip=b(i%2?cream:amber,.16*Math.sin(a),.07+i*.018,.16*Math.cos(a),.16,.14,.17);
+    chip.rotation.set(a,.4,a*.4);
+  }
+  cast(crumb);
+  const boundary=group(11,.04,-1);
+  for(let i=0;i<32;i++){
+    const a=i*tau/32;
+    b(cream,1.8*Math.sin(a),0,1.8*Math.cos(a),.24,.03,.067).rotation.y=a;
+  }
+  cast(boundary);
   const finish = group(13, 0, -5);
   for (let s of [-1, 1]) {
     b(blue, 1.91 * s, 1.16, 0, 0.18, 2.32, 3.62);
@@ -5389,7 +6410,19 @@ function makeDesk(g, blocks) {
     lastTick = t;
     const p = Math.max(0, Math.min(1, progress ?? Number(giant))),
       k = 1 - 0.19 * p;
-    token.visible = stage === 0;
+    // The portrait camera sits directly behind the lamp. Keep all quest
+    // pieces out of its shot, including when returning from a checkpoint.
+    const onDesk=state!=="menu";
+    lightBase.visible=shade.visible=onDesk;
+    token.visible = onDesk&&stage===0&&part===3;
+    chime.visible=onDesk&&stage===0&&part===0;
+    chime.rotation.z=.14*Math.sin(t*.011)*Math.max(0,1-(t%1800)/800);
+    cell.visible=onDesk&&stage===0&&part<=1;
+    shade.rotation.order="YXZ";
+    shade.rotation.x=1.32;
+    shade.rotation.y=.4+(stage===0&&part===2?(beamX()-.5)*1.45:0);
+    bulb.visible=stage>0||part>=2;
+    prints.visible=token.visible;
     token.rotation.y = 0.55 * Math.sin(t * 0.002);
     token.position.y = 0.28 + 0.075 * Math.sin(t * 0.003);
     drop = stage >= 2 ? Math.min(1, drop + dt * 2.25) : 0;
@@ -5404,17 +6437,24 @@ function makeDesk(g, blocks) {
     rubber.hi = pad.scale.y * 0.55;
     toys.forEach(([a, o], i) => {
       a.visible = stage < 4 && !(stage === 3 && typeof smashCount !== "undefined" && i < smashCount);
-      a.scale.setScalar(k);
-      o.hi = a.visible ? 1.32 * k : 0;
+      const active=stage===3&&i===smashCount&&giant;
+      a.scale.set(k,k*(active&&strikeBeat()==="hit"?1.15:1),k);
+      a.rotation.y=active?.055*Math.sin(time*18):0;
+      o.hi = a.visible ? 1.32 * a.scale.y : 0;
       o.hx = o.hz = 0.665 * k;
     });
     ant.visible = stage === 4;
-    ant.position.set(
-      11 + 0.85 * Math.sin(t * 0.0016),
-      0.195 + 0.018 * Math.sin(t * 0.038),
-      -1 + 0.85 * Math.cos(t * 0.0016),
-    );
-    ant.rotation.y = t * 0.0016 + Math.PI / 2;
+    crumb.visible=ant.visible&&lure.mode!=="place";
+    boundary.visible=ant.visible&&(lure.mode==="retreat"||lure.mode==="escape");
+    if(ant.visible){
+      const age=time-lure.start;
+      const travel=lure.mode==="dash"?Math.min(1,age/.86):lure.mode==="eat"?1:lure.mode==="escape"?Math.max(0,1-age/.65):0;
+      const u=travel*travel*(3-2*travel);
+      ant.position.set(11.46+2.48*(1-u),.195+.018*Math.sin(time*38),-1+2*(1-u)+.32*Math.sin(u*Math.PI));
+      ant.rotation.y=lure.mode==="escape"?.89:lure.mode==="eat"?-Math.PI/2:-2.25;
+      ant.rotation.x=lure.mode==="eat"?.25+.21*Math.sin(time*14):0;
+      crumb.scale.setScalar(lure.mode==="eat"?1-.2*Math.min(3,age):1);
+    }
     if (stage < 6) finishedAt = 0;
     else if (!finishedAt) finishedAt = performance.now();
     open = finishedAt ? Math.min(1, (performance.now() - finishedAt) * 0.00145) : 0;
@@ -5805,8 +6845,9 @@ function makeKitchen(g, blocks) {
       o.position.y = 0.05 * Math.sin(f * 3 + i);
       o.rotation.x = Math.sin(f * 2 + i) * 0.043;
     });
-    button.material = palette.get(stage >= 3 ? sage : ochre);
-    whisk.rotation.y = stage >= 3 ? f * 11 : 0;
+    button.material = palette.get(stage>=3||stage===2&&onBand()?sage:ochre);
+    button.position.z=mix.charge?-3.89:-3.81;
+    whisk.rotation.y = stage>=3 ? f*11 : mix.angle;
     biscuits.forEach((o, i) => {
       o.visible = stage < 3 || (stage === 3 && i >= smashCount);
       o.scale.setScalar(1.19 - progress * 0.29);
@@ -5884,7 +6925,7 @@ const routes = [
     [[-9, -9]],
   ],
 ];
-routes.push([[[-10, -6]], [[9, 5]], [[11, -1]], [[13, -5]]], [[[-9, 6]], [[9, -5]], [[11, 1]], [[13, 7]]]);
+routes.push([[[-11,5.8],[-3.5,-5.5],[-5,6],[-10,-6]], [[9, 5]], [[11, -1]], [[13, -5]]], [[[-9, 6]], [[9, -3.81]], [[11, 1]], [[13, 7]]]);
 function route() {
   return routes[chapter][[0, -1, 1, -1, 2, 3][stage]];
 }
@@ -5922,49 +6963,11 @@ function selectChapter(i) {
     ...(i === 3
       ? ["GRAB", "TIP MUG", "PRESS", "SMASH", "CATCH", "OPEN"]
       : i === 4
-        ? ["TAKE", "TURN", "START", "SMASH", "CATCH", "OPEN"]
+        ? ["TAKE", "TURN", "MIX", "SMASH", "CATCH", "OPEN"]
         : [["TAKE KEY", "PICK", "GATHER"][i], "PUSH", "FIX", "SMASH", "CATCH", i ? "LIGHT" : "RESCUE"]),
   );
-  document.querySelector("#menu small").textContent =
-    "CHAPTER 0" + number(i) + " / " + names[i].toUpperCase();
-  document.querySelector("#pauseLayer small").textContent = names[i].toUpperCase();
-  const brief=document.querySelector("#menu p");
-  brief.id="brief";
-  const first=["Slip under the table to the key","Find both apples","Jump onto each moonstone","Go under the keyboard to the paperclip","Go under the grater to the sugar cube"][i];
-  const next=["push the rock","push the rock","push the rock","tip the mug","turn the tap"][i];
-  const grab=desktop?"F":actions[0],push=actions[1];
-  const giantTip=desktop?'Hold <strong>G</strong> to '+next:'Hold <strong>'+push+'</strong> by the '+['rock','rock','rock','mug','tap'][i];
-  brief.innerHTML='<span><b>YOUR GOAL</b>'+["Rescue Pip","Restart the mill","Light the beacon","Open the box","Open the cookie tin"][i]+'. Finish six tasks before their timers run out.</span>'+
-    '<span><b>1 · TINY</b>'+first+'. Hold <strong>'+grab+'</strong>.</span>'+
-    '<span><b>2 · GIANT</b>You grow automatically. '+giantTip+', then cross the bridge.</span>';
-  document.querySelector("#menu p:last-child").textContent =
-    (desktop
-      ? "WASD move · Mouse look · Space jump · P pause"
-      : "Joystick to move · Swipe to look · Hold the action button") +
-    " · Jump again in midair to glide as Tiny or slam as Giant · Auto swap " +
-    TINY +
-    "s / " +
-    GIANT +
-    "s";
-  if(networkProfiles)statusLine.textContent+=saveStore
-    ?" · Local saves by public IP (ipify)"
-    :" · Temporary session. Reload to retry the IP and storage check.";
-  $("start").textContent = records[i]
-    ? "REPLAY  ·  BEST " + records[i] + "/29"
-    : i !== 3
-      ? "PLAY CHAPTER 0" + number(i)
-      : "BEGIN ADVENTURE";
-  $("chapters").replaceChildren(
-    ...order.map((k) => {
-      let name = ["Garden", "Orchard", "Night", "Desk", "Kitchen"][k];
-      let b = document.createElement("button");
-      b.disabled = number(k) > number(unlocked());
-      b.textContent = "0" + number(k) + " " + name + (wingMask&(1<<k) ? " ★" : records[k] ? " ✓" : "");
-      b.classList.toggle("selected", i === k);
-      b.onclick = () => selectChapter(k);
-      return b;
-    }),
-  );
+  document.querySelector("#pauseLayer small").textContent=names[i].toUpperCase();
+  storyMenu();
   key.visible = !i;
   cat.visible = !i;
   beacon.visible = !!i;
@@ -5975,6 +6978,9 @@ function selectChapter(i) {
   retarget();
 }
 function homeScreen() {
+  if(clipGame)closeClip();
+  impactRing.visible=false;
+  $("slamAim").hidden=true;duel=null;$("fightGuide").hidden=true;
   if(roaming)valleyMode(false);
   clearControls();
   paused = false;
@@ -5984,23 +6990,25 @@ function homeScreen() {
   for (let id of ["end", "pauseLayer", "hud", "controls", "zone", "chaptermap", "hint", "actionMeter"])
     $(id).style.display = "none";
   $("menu").style.display = "grid";
-  selectChapter(chapter);
+  selectChapter(chapterForMenu());
 }
 $("leave").onclick = $("home").onclick = homeScreen;
-$("retry").onclick = () => {
-  if (won && chapter !== 2) selectChapter(order[number(chapter)]);
-  beginPlay();
-};
+$("retry").onclick=playCheckpoint;
 // Each size-specific task has one playable window. Movement during the
 // preceding form is useful for lining up an approach.
 function startWindow(){
- const required=stage%2===1;
+ const required=needsGiant();
  const wait=giant===required?0:phaseLeft;
  taskLeft=TASKS[stage]=wait+(required?GIANT:TINY);
+ // If the second tap came late, allow a full Tiny window after the next swap.
+ if(searching()&&part===1&&!giant){
+   taskLeft=TASKS[0]=phaseLeft+(phaseLeft<6?GIANT+TINY:0);
+ }
 }
 // Optional two-form challenge. Chapter medals live outside the score save.
 const wingKey="massSwapWings1";
 let wingMask=0,wingStep=0;
+let crownMask=Number(readSave("cleanWing1"))&31;
 try {
   const saved=Number(readSave(wingKey));
   if(Number.isInteger(saved)&&saved>=0&&saved<32)wingMask=saved;
@@ -6144,7 +7152,7 @@ function slamAt(y){
   waveAge=0;shock.visible=true;shock.position.set(pos.x,y+.065,pos.z);
   screenShake=.34;actionPulse=1;
   if(roaming){
-    if(giant)strikeFlower(y);
+    if(duel)strikeBoss();else if(giant)strikeFlower(y);
     sound('smash');return;
   }
   // A well-aimed landing can replace one of the three manual strikes.
@@ -6488,6 +7496,7 @@ function makeValley(){
 }
 let petals=0,springLock=null;
 function valleyMode(active){
+  compass.firstChild.style.display='';
   roaming=active;
   if(active&&!valley)valley=makeValley();
   (active?valley.world:scene).add(player,contact,shock,model.userData.dust,model.userData.sparks);
@@ -6499,16 +7508,18 @@ function valleyMode(active){
 function enterValley(){
   valleyMode(true);
   beginPlay();
-  for(const s of valley.sites)if(s.big)s.lastBeat=-1;
+  for(const s of valley.sites)if(s.big){s.lastBeat=-1;s.hits=0}
   pos.set(0,0,-15);pitch=.24;springLock=null;
-  try{petals=Number(readSave("massSwapBloom1"))&255}catch{}
-  tell('Pick any trail. Run onto a mint flower, then jump in the air to glide.');
+  petals=journey.seeds;
+  $('hint').style.display='none';feedback=0;
+  showFieldGuide(false);
 }
-$('explore').onclick=enterValley;
+
 function bloomHit(site){
   if(petals&site.bit)return;
   petals|=site.bit;
-  try{writeSave("massSwapBloom1",String(petals))}catch{}
+  journey.seeds=petals;storeJourney();checkpointFlash();
+  writeSave("massSwapBloom1",String(petals|(Number(readSave("massSwapBloom1"))&255)));
   sound(petals===255?'success':'collect');
   signal(petals===255?'FULL BLOOM':site.name+'  +1');
   if(petals===255)tell('All eight seeds! The valley’s heart has bloomed. Find it at the crossroads.');
@@ -6550,40 +7561,60 @@ function strikeFlower(y){
 }
 function valleyTick(dt){
   const {sites,mills,bloom}=valley;
-  let nearest=null,best=Infinity,count=0;
+  let nearest=null,best=Infinity,next=null,nextDist=Infinity,count=0;
+  if(petals===255&&dist(0,0)<3&&grounded){
+    journey.area=6;storeJourney();playCheckpoint();return;
+  }
   for(const mill of mills)mill.rotation.z+=dt*.72;
   if(springLock&&dist(springLock.x,springLock.z)>1.9)springLock=null;
   alertTime-=dt;if(alertTime<=0)danger.hidden=true;
   for(const s of sites){
     const d=dist(s.x,s.z),p=s.gem.position;
-    if(!s.big&&!giant&&grounded&&d<1.5&&springLock!==s){
+    if(!(petals&s.bit)&&!s.big&&!giant&&grounded&&d<1.5&&springLock!==s){
       springLock=s;jump();vy=13.5;
       tell('Keep moving toward the seed. Press jump to glide!');
     }
-    if(!s.big&&gliding&&!giant&&dist(p.x,p.z)<1.55&&Math.abs(pos.y+.2-p.y)<1.7)bloomHit(s);
+    if(!(petals&s.bit)&&!s.big&&gliding&&!giant&&dist(p.x,p.z)<1.55&&Math.abs(pos.y+.2-p.y)<1.7)bloomHit(s);
     const done=!!(petals&s.bit);
     if(done)count++;
     s.gem.visible=!done;s.gem.rotation.y+=dt*2;
     s.ring.material.color.setHex(done?0x58be69:s.big?(s.open?0xfff145:0xff571b):0x1affed);
     s.pad.scale.y+=((done?1:.22)-s.pad.scale.y)*Math.min(1,dt*6);
     if(!done&&s.big===giant&&d<best){nearest=s;best=d}
+    if(!done&&s.big!==giant&&d<nextDist){next=s;nextDist=d}
   }
   bloom.scale.setScalar(.13+.87*count/8);
-  const flying=nearest&&!giant&&!grounded&&best<10;
-  const x=nearest?(flying?nearest.gem.position.x:nearest.x):0;
-  const z=nearest?(flying?nearest.gem.position.z:nearest.z):0;
-  compass.style.display=nearest||count===8?'flex':'none';
+  // Leave the player free to explore. Point ahead only when there is
+  // no matching seed or even a straight sprint cannot reach the next one.
+  // Allow for a sliding pad moving toward us and for the active hit radius.
+  const beyondReach=best>(giant?4.1:5.8)*phaseLeft+(giant?7:1.5);
+  const previewSwap=!!next&&(!nearest||(best>12&&beyondReach&&nextDist+5<best));
+  const target=previewSwap?next:nearest;
+  const flying=!previewSwap&&nearest&&!giant&&!grounded&&best<10;
+  const aim=flying?nearest.gem.position:target;
+  const x=aim?.x??0,z=aim?.z??0;
+  const ready=previewSwap&&nextDist<=(next.big?next.range:1.5);
+  compass.style.display='flex';
+  compass.firstChild.style.display=ready?'none':'';
   compass.firstChild.style.transform='rotate('+(Math.atan2(x-pos.x,pos.z-z)+yaw)+'rad)';
-  compass.lastChild.textContent=Math.ceil(dist(x,z))+' m';
-  $('goal').textContent=nearest?(giant?'Chase orange flower':flying?'Glide into seed':'Run onto mint flower'):count===8?'Full bloom!':'Explore freely';
-  $('score').textContent=nearest?nearest.name:count===8?'Visit the crossroads':'Other seeds after swap';
+  compass.lastChild.textContent=ready?'In position':Math.ceil(dist(x,z))+' m';
+  if(previewSwap){
+    $('goal').textContent=ready?(next.big?'Follow the ring':'Stay on mint'):(next.big?'Go to orange':'Go to mint');
+    $('score').textContent=(next.big?'Giant':'Tiny')+' in '+Math.ceil(phaseLeft)+'s · '+next.name;
+  }else if(!nearest){
+    $('goal').textContent='Full bloom!';
+    $('score').textContent='Return to pink flower';
+  }else{
+    $('goal').textContent=giant?'Chase orange flower':flying?(gliding?'Glide into seed':desktop?'Space to glide':'Tap GLIDE'):'Run onto mint flower';
+    $('score').textContent=nearest.name;
+  }
   if(giant&&nearest&&best<9){
     const s=nearest,inside=best<=s.range;
-    $('goal').textContent=!inside?'Move inside ring':s.open?(s.left>.32?'Double jump now!':'Land now!'):'Get ready';
+    $('goal').textContent=!inside?'Move inside ring':s.open?(s.left>.32?(desktop?'Space twice!':'Tap Jump twice!'):'Land now!'):'Get ready';
     $('score').textContent=s.hits+'/'+s.required+' hits · '+(s.open?'Gold '+s.left.toFixed(1):'Opens in '+Math.max(0,s.until).toFixed(1))+'s';
     compass.lastChild.textContent=inside?'Inside':best.toFixed(1)+' m';
   }
-  $('zone').textContent='FREE ROAM  /  '+(groves.find(([a,b])=>dist(a,b)<15)?.[2]||'Crossroads');
+  $('zone').textContent='06 / '+(groves.find(([a,b])=>dist(a,b)<15)?.[2]||'Crossroads');
   $('clock').textContent=count+' / 8';
   $('progress').textContent='Seeds';
   $('taskfill').style.width=count*12.5+'%';
@@ -6593,12 +7624,384 @@ function valleyTick(dt){
   dot(0,0,48,'#548668');dot(0,0,33,'#a79e69');dot(0,0,31,'#508264');
   mc.fillStyle='#a79e69';mc.fillRect(-1.5,-41,3,82);mc.fillRect(-41,-1.5,82,3);
   dot(0,0,3,'#ff91aa');
+  // Match the compass, including the airborne gem and the return trip.
+  mc.strokeStyle='#fff2bd';mc.lineWidth=1.25;
+  mc.setLineDash([2,2]);mc.beginPath();mc.moveTo(pos.x,pos.z);mc.lineTo(x,z);mc.stroke();
+  mc.setLineDash([]);
   for(const s of sites)dot(s.x,s.z,3,petals&s.bit?'#295939':s.big?'#ff9723':'#42fff0');
+  if(flying)dot(x,z,2.8,'#ffe28a');
+  mc.beginPath();mc.arc(x,z,5.1,0,Math.PI*2);mc.stroke();
   mc.translate(pos.x,pos.z);mc.rotate(-yaw);
   mc.fillStyle='white';mc.beginPath();mc.moveTo(0,-5);mc.lineTo(-3,3);mc.lineTo(3,3);mc.fill();mc.restore();
 }
 
-selectChapter(unlocked());
+// Rattleback lives on a watch face suspended above the garden.
+let arena,duel=null;
+// Every route to the watch has already crossed the desk and lit the beacon.
+// Derive the parts from chapter progress so older saves can build both tools.
+const bench=$("workbench");
+let recipe=0;
+function startBuild(){
+  if(!duel||journey.gear===1||journey.area!==6)return;
+  if(document.pointerLockElement)document.exitPointerLock();
+  clearControls();recipe=0;showRecipe();bench.showModal();
+}
+function showRecipe(){
+  $("plan").textContent=recipe===4?"Ready to free Rattleback":recipe<2?"Giant · Spring hammer":"Tiny · Wing blade";
+  $("partHelp").textContent=[
+    "The clock is full of loose parts. Start with the pencil you crossed on the desk.",
+    "Wind the paperclip around the pencil to make a spring-loaded head.",
+    "Fit Rattleback’s brass wing to the hub. It can cut through the plate locks.",
+    "Charge the wing with a spark from the beacon. It will fly back to you.",
+    "Tiny fires at a stunned target. Giant jumps twice to swing the hammer inside the gold ring."
+  ][recipe];
+  for(const b of bench.querySelectorAll("[data-part]")){
+    b.disabled=+b.dataset.part<recipe;
+    $("piece"+b.dataset.part).style.opacity=b.disabled?"1":".14";
+  }
+  $("parts").hidden=recipe===4;
+  $("equip").hidden=recipe!==4;
+  $("buildNote").textContent=recipe+"/4 parts fitted";
+}
+bench.oncancel=e=>e.preventDefault();
+$("parts").onclick=e=>{
+  const part=e.target.closest("[data-part]");
+  if(!part||part.disabled)return;
+  if(+part.dataset.part!==recipe){$("buildNote").textContent="Try the "+["pencil","paperclip","brass wing","spark"][recipe]+" first.";return}
+  recipe++;sound("switch");showRecipe();
+  if(recipe===4)$("equip").focus();
+};
+$("equip").onclick=()=>{
+  if(recipe!==4)return;
+  journey.gear=1;storeJourney();bench.close();clearControls();last=performance.now();sound("collect");
+};
+const hammerReach=4.25;
+function forge(world,brass,enamel,ink){
+  const hammer=new T.Group(),blade=new T.Group();
+  world.add(hammer,blade);
+  const wood=mat(0xff9f24);
+  mesh(new T.CylinderGeometry(.085,.09,1.65,6),wood,0,.61,0,hammer);
+  mesh(new T.CylinderGeometry(.11,.09,.26,8),ink,0,-.12,0,hammer);
+  mesh(new T.CylinderGeometry(.27,.27,1.06,12),enamel,0,1.28,0,hammer).rotation.z=Math.PI/2;
+  for(const s of [-1,1]){
+    mesh(new T.CylinderGeometry(.32,.32,.17,12),brass,s*.5,1.28,0,hammer).rotation.z=Math.PI/2;
+    const foil=ball(.32,brass,s*.34,0,.08,blade);
+    foil.scale.set(1.24,.14,.42);foil.rotation.y=-s*.44;
+  }
+  const points=[];
+  for(let i=0;i<=52;i++)points.push(new T.Vector3(.146*Math.cos(i*.48),.44+i*.011,.146*Math.sin(i*.48)));
+  mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points),52,.031,5,false),brass,0,0,0,hammer);
+  ball(.16,new T.MeshBasicMaterial({color:0x89ffec}),0,0,0,blade);
+  return {hammer,blade};
+}
+function fireWing(){
+  if(!duel||giant||paused||state!=="play"||!duel.ammo||duel.mode!=="stunned"||bench.open||journal.open)return;
+  duel.ammo=false;
+  duel.shot={at:time,from:pos.clone(),to:arena.root.position.clone()};
+  sound("switch");
+}
+function gearTick(){
+  const b=duel,{hammer,blade}=arena;
+  hammer.visible=giant;
+
+  blade.visible=!!b.shot||(!giant&&b.ammo);
+  blade.rotation.y=time*(b.shot?23:3);
+  if(b.shot){
+    const u=Math.min(1,(time-b.shot.at)/.32);
+    blade.position.lerpVectors(b.shot.from,b.shot.to,u);blade.position.y+=.65+Math.sin(u*Math.PI)*1.4;
+    if(u>=1){b.shot=null;strikeBoss(true);sound("hit")}
+  }else blade.position.set(pos.x+.68,pos.y+.65,pos.z);
+}
+
+function buildWatch(){
+  const world=new T.Scene();
+  world.background=new T.Color(0xffce92);
+  world.fog=new T.Fog(0xffd399,24,68);
+  world.add(new T.HemisphereLight(0xfff9dd,0x90bdb1,2.15));
+  const keyLight=new T.DirectionalLight(0xffd397,2.1);
+  keyLight.position.set(-8,17,6);world.add(keyLight);
+  const brass=new T.MeshStandardMaterial({color:0xffb23d,metalness:.36,roughness:.34});
+  const enamel=mat(0x13514d),ink=mat(0x102d3c);
+  const dial=document.createElement('canvas');dial.width=dial.height=1024;
+  const c=dial.getContext('2d');c.translate(512,512);
+  const g=c.createRadialGradient(0,0,10,0,0,512);
+  g.addColorStop(0,'#b0dbbb');g.addColorStop(.8,'#609d88');g.addColorStop(1,'#16484a');
+  c.fillStyle=g;c.fillRect(-512,-512,1024,1024);
+  function stroke(r,color,width){
+    c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.strokeStyle=color;c.lineWidth=width;c.stroke();
+  }
+  for(let i=1;i<80;i++)stroke(i*6,'#28563d20',1);
+  for(const r of [72,82,295,300,385,478,488])stroke(r,'#fff1a5aa',3);
+  for(let i=0;i<60;i++){
+    c.rotate(Math.PI/30);c.fillStyle=i%5?'#ffe7ac':'#ffbc51';
+    c.fillRect(-2,-470,i%5?4:9,i%5?15:32);
+    if(i%5===4){
+      c.font='bold 46px Georgia';c.textAlign='center';c.fillText((i+1)/5,0,-397);
+      c.fillStyle='#12514930';c.beginPath();c.ellipse(0,-180,21,108,0,0,Math.PI*2);c.fill();
+    }
+  }
+  const tex=new T.CanvasTexture(dial);tex.colorSpace=T.SRGBColorSpace;
+  const faceMesh=mesh(new T.CircleGeometry(11.6,96),new T.MeshStandardMaterial({map:tex}),0,0,0,world);
+  faceMesh.rotation.x=-Math.PI/2;
+  function ring(parent,r,tube,material,y){
+    const obj=mesh(new T.TorusGeometry(r,tube,8,72),material,0,y,0,parent);
+    obj.rotation.x=-Math.PI/2;return obj;
+  }
+  ring(world,11.52,.22,brass,0);ring(world,11.94,.27,enamel,-.12);
+  const decor=new T.Group();
+  for(let i=0;i<48;i++){
+    const a=i*Math.PI/24,x=Math.sin(a),z=Math.cos(a);
+    const tooth=box(.54,.44,.8,brass,12.3*x,-.21,12.3*z,decor);tooth.rotation.y=a;
+    const h=6+4*Math.cos(i*21),r=24+7*Math.sin(i*27);
+    const hill=mesh(new T.DodecahedronGeometry(1),i%2?enamel:ink,x*r,-9,z*r,decor);
+    hill.scale.set(5,h+6,5);
+    if(i%3===0)ball(4,cream,x*29,-1,z*29,decor).scale.set(2.5,.55,1.1);
+  }
+  for(const o of decor.children)o.userData.tint=o.material.color;
+  packScenery(decor.children,world,new T.MeshStandardMaterial({vertexColors:true}),true);
+  const {root,winding,ring:rim}=makeBeetle();root.scale.setScalar(2.6);world.add(root);
+  const glow=new T.MeshBasicMaterial({color:0xff593e});
+  const jaws=[];
+  for(const side of [-1,1]){
+    const jaw=new T.Group();root.add(jaw);jaws.push(jaw);
+    jaw.position.set(side*.24,.22,.54);
+    const horn=mesh(new T.TorusGeometry(.185,.05,7,16,2.25),brass,0,0,.09,jaw);
+    horn.rotation.set(Math.PI/2,0,side>0?-.25:.95);
+    ball(.049,glow,side*.12,.39,.68,root);
+    const trim=mesh(new T.TorusGeometry(.185,.023,6,20),brass,side*.47,.32,0,root);
+    trim.rotation.y=Math.PI/2;
+  }
+  const plates=[];
+  for(let i=-2;i<=2;i++){
+    const plate=box(.48,.055,.073,brass,0,.722-.015*i*i,.09*i,root);
+    plate.rotation.x=i*.24;plates.push(plate);
+  }
+  const flat=color=>new T.MeshBasicMaterial({color});
+  const lane=new T.Group();world.add(lane);
+  const stripe=flat(0xff4935);
+  for(const side of [-1,1])box(.085,.02,1,stripe,side*1.35,.035,.5,lane);
+  const wash=new T.MeshBasicMaterial({color:0xfa3923,transparent:true,opacity:.33,depthWrite:false});
+  box(2.68,.008,1,wash,0,.024,.5,lane);
+  const weak=ring(world,hammerReach,.076,flat(0xfff09a),.07);
+  const heroRing=ring(world,.54,.052,flat(0xfffddd),.085);
+  const shadow=mesh(new T.CircleGeometry(1.31,28),new T.MeshBasicMaterial({color:0x243330,transparent:true,opacity:.42}),0,.012,0,world);
+  shadow.rotation.x=-Math.PI/2;
+  return {...forge(world,brass,enamel,ink),world,root,winding,rim,plates,jaws,glow,weak,lane,stripe,heroRing,shadow,walls:[],blockers:[]};
+}
+function showFieldGuide(boss){
+  const guide=$('fightGuide'),key=desktop?'Space':'Jump';
+  guide.hidden=false;
+  const title=boss?'Break Rattleback’s 5 plates':petals===255?'Your garden is in full bloom':'Grow the giant flower';
+  const goal=boss?'Dodge his charges and break the five plates trapping his wings.':
+    petals===255?'Follow the arrow to the flower at the crossroads.':'Find eight seeds. Follow the white circle on the map, then return to the pink flower.';
+  const tiny=boss?'Dodge sideways. On gold, '+(desktop?'press E':'tap FIRE')+' to fire your wing. Or stay in the lane and jump on NOW to reload and double your next slam.':
+    'Run onto a mint flower. In the air, press '+key+' to glide into the seed.';
+  const giant=boss?'Inside the gold ring, press '+key+' twice to swing your hammer.':
+    'Follow the orange ring. When it turns gold, press '+key+' twice to slam inside. Repeat for each hit.';
+  guide.innerHTML='<b>'+title+'</b><span>'+goal+'</span><span><strong>Tiny</strong> · '+tiny+'</span><span><strong>Giant</strong> · '+giant+'</span><strong>Sizes swap automatically · '+(desktop?'WASD to start':'Move joystick to start')+'</strong>';
+}
+function startDuel(){
+  if(!arena)arena=buildWatch();
+  roaming=true;
+  duel={ammo:true,shot:null,mode:'ready',timer:0,hp:5,lives:3,boost:false,vaults:0,dx:0,dz:1,remaining:0,ended:false};
+  arena.world.add(player,contact,shock,model.userData.dust,model.userData.sparks);
+  arena.root.position.set(0,0,-5);arena.root.rotation.set(0,0,0);
+  TINY=9;GIANT=11;
+  beginPlay();
+  pos.set(0,0,5);visualScale=.62;pitch=.63;face=model.rotation.y=Math.PI;
+  $('act').style.display='none';$('chaptermap').style.display='none';compass.style.display='none';
+  $('clock').previousElementSibling.textContent='YOUR LIVES';
+  $('restartChapter').textContent='RETRY FIGHT';
+  document.querySelector('#pauseLayer small').textContent='RATTLEBACK';
+  $('zone').textContent='07 / CLOCK GARDEN';
+  $('hint').style.display='none';feedback=0;
+
+  showFieldGuide(true);
+  if(!journal.open)startBuild();
+}
+
+function endDuel(){
+  const b=duel,win=b.hp===0;
+  state='end';b.ended=true;
+  if(document.pointerLockElement)document.exitPointerLock();
+  for(const id of ['hud','controls','zone','hint','actionMeter'])$(id).style.display='none';
+  $('fightGuide').hidden=true;
+  $('endtag').textContent='THE CLOCK GARDEN';
+  $('endtitle').innerHTML=win?'ARMOR<br><em>BROKEN!</em>':'TRY<br><em>AGAIN</em>';
+  $('result').dataset.outcome=win?'won':'failed';
+  const best=Number(readSave('massSwapWatch1')),seconds=Math.ceil(time*10)/10;
+  if(win&&(!best||seconds<best))writeSave('massSwapWatch1',String(seconds));
+  if(win&&b.lives>Number(readSave('watchMedal')))writeSave('watchMedal',String(b.lives));
+  $('result').textContent=win?medalName(b.lives)+' medal · '+seconds+'s · Best '+readSave('massSwapWatch1')+'s':
+    'Move sideways when the red lane appears. As Giant, wait for the gold ring before slamming.';
+  $('runStats').textContent=(5-b.hp)+'/5 plates · '+b.vaults+' vaults'+(win&&b.lives===3?' · FLAWLESS':'');
+  if(win){
+    journey.area=7;storeJourney();openLeaf(7);
+    $('endtag').textContent='STORY COMPLETE · 7/7';
+    $('endtitle').innerHTML='GARDEN<br><em>SAVED!</em>';
+    $('result').textContent='Rattleback is free. '+$('result').textContent;
+    $('runStats').textContent+=' · '+wingCount()+'/5 wings';
+  }
+  $('retry').textContent=win?'PLAY AGAIN':'RETRY BOSS';$('end').style.display='grid';
+  sound(win?'success':'fail');
+}
+function strikeBoss(ranged=false){
+  const b=duel,p=arena.root.position;
+  if(!ranged&&(!giant||b.mode!=='stunned')){signal('WAIT FOR GOLD',true);return}
+  if(!ranged&&dist(p.x,p.z)>hammerReach){signal('LAND INSIDE THE RING',true);return}
+  const power=!ranged&&b.boost?2:1;
+  b.hp=Math.max(0,b.hp-power);if(!ranged)b.boost=false;
+  // Knock the beetle across the face. Deflect it toward the centre at the rim.
+  const side=b.hp%2?1:-1;
+  let dx=p.x-pos.x-b.dz*side*2.3,dz=p.z-pos.z+b.dx*side*2.3;
+  if(Math.hypot(p.x,p.z)>5){dx=-p.x;dz=-p.z}
+  const distance=Math.hypot(dx,dz)||1;
+  b.fromX=p.x;b.fromZ=p.z;
+  b.toX=p.x+dx*6/distance;b.toZ=p.z+dz*6/distance;
+  b.mode='recoil';b.timer=.62;
+  signal(power===2?'DOUBLE HIT!':'PLATE BROKEN!');
+  screenShake=.46;
+}
+function lockLane(){
+  const b=duel,p=arena.root.position,d=dist(p.x,p.z);
+  if(d>.01){b.dx=(pos.x-p.x)/d;b.dz=(pos.z-p.z)/d}
+  const along=p.x*b.dx+p.z*b.dz;
+  const edge=Math.sqrt(Math.max(0,100-p.x*p.x-p.z*p.z+along*along))-along;
+  b.remaining=Math.min(d+(b.hp<=3?5.3:2.1),edge);
+  b.mode='lock';b.timer=b.hp<=2?.87:1.13;b.hit=false;b.cleared=false;
+  arena.lane.position.copy(p);arena.lane.rotation.y=Math.atan2(b.dx,b.dz);
+  arena.lane.scale.z=Math.max(.12,b.remaining);
+  sound('warning');
+}
+function rushSpeed(b){return b.hp<=2?15:12}
+function chargeCue(b,p){
+  // Project onto the remaining charge segment, including the rounded end at the rim.
+  const x=pos.x-p.x,z=pos.z-p.z;
+  const along=x*b.dx+z*b.dz;
+  const closest=Math.min(b.remaining,Math.max(0,along));
+  const gap=Math.hypot(x-closest*b.dx,z-closest*b.dz);
+  if(b.hit||b.cleared||gap>=1.35){
+    $('goal').textContent=b.hit?'Recover':b.cleared?'Vault cleared!':'Lane clear';
+    $('score').textContent=giant?'Slam on gold':b.ammo?'Fire on gold':'Wait for Giant';
+    return;
+  }
+  if(giant)return;
+  if(!grounded){
+    $('goal').textContent='Over the charge';
+    $('score').textContent='Vault to reload';
+    return;
+  }
+  const side=x*b.dz-z*b.dx;
+  const entry=along-Math.sqrt(Math.max(0,1.35**2-side**2));
+  const contact=(b.mode==='lock'?b.timer:0)+Math.max(0,entry)/rushSpeed(b);
+  // Tiny clears 1.04 m from 0.17 to 0.78 s. Leave room for input and frame delay.
+  if(contact<.32||phaseLeft<=contact+.1)return;
+  if(contact>.59){
+    $('goal').textContent='Dodge or vault';
+    $('score').textContent='Jump in '+(Math.ceil((contact-.59)*10)/10).toFixed(1)+'s';
+    return;
+  }
+  $('goal').textContent=desktop?'Space NOW!':'Jump NOW!';
+  $('score').textContent=b.ammo?'Double next slam':'Reload + 2× slam';
+  $('jump').classList.add('special');
+}
+function duelTick(dt){
+  const b=duel,a=arena,p=a.root.position;
+  alertTime-=dt;if(alertTime<=0)danger.hidden=true;
+  gearTick();
+  if(b.mode!=='ready'&&!b.shot)b.timer-=dt;
+  if(b.mode==='recoil'){
+    const u=1-Math.max(0,b.timer/.62)**2;
+    p.set(T.MathUtils.lerp(b.fromX,b.toX,u),1.8*Math.sin(Math.PI*u),T.MathUtils.lerp(b.fromZ,b.toZ,u));
+  }
+  if(b.mode==='hunt'){
+    const d=dist(p.x,p.z);
+    if(d>3.2){
+      b.dx=(pos.x-p.x)/d;b.dz=(pos.z-p.z)/d;
+      const step=Math.min(d-3.2,dt*4);
+      p.x+=b.dx*step;p.z+=b.dz*step;
+    }
+    if(b.timer<=0)lockLane();
+  }else if(b.mode==='lock'&&b.timer<=0){
+    b.mode='rush';sound('rock');
+  }else if(b.mode==='rush'){
+    const step=Math.min(b.remaining,dt*rushSpeed(b));
+    p.x+=b.dx*step;p.z+=b.dz*step;b.remaining-=step;
+    const d=dist(p.x,p.z);
+    if(!b.hit&&!b.cleared&&d<1.35){
+      if(pos.y>=1.04){
+        b.cleared=true;
+        if(!giant){b.ammo=b.boost=true;b.vaults++;shieldNotice('RELOADED · HAMMER ×2')}
+      }else{
+        b.hit=true;b.lives--;screenShake=.31;signal('HIT · MOVE SIDEWAYS',true);sound('hit');
+      }
+    }
+    if(b.remaining<.001){
+      b.mode='stunned';b.timer=giant?2.55:1.04;screenShake=.16;sound('land');
+    }
+  }else if((b.mode==='stunned'||b.mode==='recoil')&&b.timer<=0){
+    b.mode='hunt';b.timer=.85;
+  }
+  const open=b.mode==='stunned',rush=b.mode==='rush',locked=b.mode==='lock';
+  const d=dist(p.x,p.z);
+  a.lane.visible=locked||rush;
+  a.root.rotation.y=Math.atan2(b.dx,b.dz)+(b.mode==="recoil"?Math.PI*2*b.timer/.62:0);
+  a.root.rotation.z=open?.085*Math.sin(time*16):0;
+  a.root.scale.y=b.mode==='recoil'?1.2+1.4*(1-b.timer/.62):2.6;
+  a.winding.rotation.y+=dt*(rush?18:open?0:5);
+  a.jaws.forEach((jaw,i)=>jaw.rotation.y=(i?1:-1)*(.15+.25*Math.sin(time*13)));
+  a.plates.forEach((o,i)=>o.visible=i<b.hp);
+  a.weak.visible=open&&(giant||b.ammo);a.weak.position.set(p.x,.07,p.z);
+  a.shadow.position.set(p.x,.012,p.z);
+  a.heroRing.position.set(pos.x,.085,pos.z);a.heroRing.scale.setScalar(giant?2.3:1);
+  a.heroRing.material.color.setHex(b.boost?0xffdc36:0xd8fffa);
+  a.glow.color.setHex(open?0xffe65e:locked?0xff3421:0x6cfafa);
+  a.rim.material.color.copy(a.glow.color);
+  a.stripe.color.setHex(b.timer<.36?0xffe49a:0xff3520);
+  $('goal').textContent=b.mode==='ready'?'Move to start':locked||rush?'Dodge sideways!':
+    open&&giant?(slamming?'Slamming!':d>hammerReach?'Enter gold ring':!grounded?(desktop?'Space again!':'Tap SLAM!'):desktop?'Space twice!':'Tap Jump twice!'):
+    giant?'Dodge, then slam':'Dodge until Giant';
+  $('score').textContent=b.mode==='ready'?'Read the guide':locked?'Charge in '+b.timer.toFixed(1)+'s':open&&giant?'Slam · '+b.timer.toFixed(1)+'s':b.boost?'Next slam ×2':'Break 5 plates';
+  if(locked||rush)chargeCue(b,p);
+  const shoot=!giant&&open&&b.ammo;
+  $('act').style.display=shoot&&!desktop?'':'none';
+  if(shoot){
+    $('act').textContent='FIRE';$('act').classList.add('ready');
+    $('goal').textContent=desktop?'Fire wing · E':'Tap FIRE';
+    $('score').textContent='Gold · '+b.timer.toFixed(1)+'s';
+  }else if(!giant&&!b.ammo&&b.mode==='hunt')$('score').textContent='Vault to reload';
+  $('clock').textContent='♥'.repeat(b.lives);
+  $('progress').textContent=(5-b.hp)+'/5 broken';
+  $('taskfill').style.width=(5-b.hp)*20+'%';
+  if(!b.lives||(!b.hp&&b.mode!=='recoil'))endDuel();
+}
+// Keep the centre of the slam zone visible through the Giant's hat, even in canvas mode.
+const aimProjection=new T.Vector3();
+function placeSlamAim(){
+  const cue=$('slamAim');
+  cue.hidden=state!=='play'||!giant||duel.mode!=='stunned';
+  if(cue.hidden)return;
+  camera.updateMatrixWorld();
+  const p=arena.root.position;
+  aimProjection.set(p.x,.07,p.z).project(camera);
+  cue.dataset.ready=dist(p.x,p.z)<=hammerReach?'yes':'no';
+  cue.style.transform='translate('+Math.round((1+aimProjection.x)*innerWidth/2)+'px,'+
+    Math.round((1-aimProjection.y)*innerHeight/2)+'px)';
+}
+function watchCamera(dt){
+  const p=arena.root.position,span=dist(p.x,p.z);
+  const midX=(pos.x+p.x)*.5,midZ=(pos.z+p.z)*.5;
+  const size=(span*.55+(giant?5.8:3.2))*1.75/Math.min(1,camera.aspect);
+  const height=Math.max(giant?15:8,size);
+  duel.height=duel.height?T.MathUtils.lerp(duel.height,height,1-Math.exp(-dt*6)):height;
+  const focusY=.4+.42*visualScale;
+  boomCenter.set(midX,focusY,midZ);
+  boomDir.set(Math.sin(yaw)*.65,.76,Math.cos(yaw)*.65);
+  camera.position.copy(boomCenter).addScaledVector(boomDir,duel.height);
+  look.copy(boomCenter);model.visible=true;
+}
+
+selectChapter(chapterForMenu());
 $("menu").inert=false;
 
 // Trails link each size change to the object lending or reclaiming mass.
@@ -6629,14 +8032,15 @@ function showSwap(t) {
   transfer.instanceMatrix.needsUpdate = true;
 }
 function currentTarget() {
+  if(baitTask())return targets[4];
   return stage === 4 ? [fly.position.x, fly.position.z] : targets[Math.min(stage, 5)];
 }
 function inRange() {
   return (
     pos.y + 0.12 >= heightAt(...currentTarget()) &&
-    giant === !!(stage % 2) &&
-    dist(...currentTarget()) < [chapter ? 1.2 : 1.9, 3.5, 1.5, 3, 1.35, 3.6][stage] &&
-    (stage !== 0 || (chapter > 0 && chapter < 3) || pos.y < 0.65)
+    giant === needsGiant() &&
+    dist(...currentTarget()) < [searching()&&part===2 ? 3.1 : chapter ? 1.2 : 1.9, 3.5, 1.5, 3, baitTask()&&lure.mode==="eat"?1.62:1.35, 3.6][stage] &&
+    (stage !== 0 || (searching()&&part===2) || (chapter > 0 && chapter < 3) || pos.y < 0.65)
   );
 }
 function finish() {
@@ -6647,6 +8051,7 @@ function finish() {
   catFlight = 1;
   flame.visible = true;
   if(wingStep===2){
+    if(loss===0){crownMask|=1<<chapter;writeSave("cleanWing1",String(crownMask))}
     wingMask|=1<<chapter;
     try{writeSave(wingKey,String(wingMask))}catch{}
   }
@@ -6654,40 +8059,283 @@ function finish() {
   try {
     writeSave("massSwapCampaign",JSON.stringify(records));
   } catch {}
-  if (document.pointerLockElement) document.exitPointerLock();
   for (let id of ["hud", "controls", "zone", "chaptermap", "hint", "actionMeter"])
     $(id).style.display = "none";
-  $("endtag").textContent =
-    chapter === 2
-      ? "CAMPAIGN COMPLETE  /  " + records.reduce((a, b) => a + b, 0) + " OF 145"
-      : "CHAPTER 0" + number(chapter) + " COMPLETE";
-  $("endtitle").innerHTML = [
-    "PIP IS<br><em>SAFE!</em>",
-    "MILL<br><em>AWAKE!</em>",
-    "LIGHTS<br><em>ON!</em>",
-    "BOX<br><em>OPEN!</em>",
-    "TIN<br><em>OPEN!</em>",
-  ][chapter];
-  $("result").textContent =
-    endings[chapter] + " " + Math.ceil(time) + "s · " + score + "/29 · Best " + records[chapter];
-  $("retry").textContent = chapter === 2 ? "PLAY AGAIN" : "NEXT CHAPTER";
-  renderStats(true);
   sound("win");
   burst(pos.x, 4, pos.z);
-  setTimeout(() => {
-    if (state === "end" && won) $("end").style.display = "grid";
-  }, 1250);
+  advanceStory();
 }
+// The ring and the input window use game time so a pause never spends the beat.
+// Desk challenges run on the simulation clock, including after checkpoint retries.
+function cubes(){return !roaming&&chapter===3&&stage===3}
+function baitTask(){return !roaming&&chapter===3&&stage===4}
+
+let cleanBreak=true,blockedUntil=0;
+function beatDelay(){return smashCount===1?.94:.58}
+function beatAge(){return (time-strikeTime)%(beatDelay()+.64)}
+function lureMode(mode){
+  lure.mode=mode;lure.start=time;
+  if(mode==="place"||mode==="escape")lure.armed=false;
+}
+function lureTick(){
+  if(!baitTask())return;
+  const age=time-lure.start;
+  if(lure.mode==="retreat"&&dist(...targets[4])>=1.8){
+    lureMode("dash");sound("switch");
+  }else if(lure.mode==="dash"&&age>=.86){
+    lureMode("eat");sound("collect");tell("Run to the crumb and hold "+(desktop?"F":"CATCH"));
+  }else if(lure.mode==="eat"&&age>=3.6){
+    lure.retries++;lureMode("escape");tell("It got away! Back up for another try.");
+  }else if(lure.mode==="escape"&&age>=.65)lureMode("retreat");
+}
+function lureHud(near,button){
+  const m=lure.mode,eating=m==="eat",place=m==="place",back=m==="retreat"||m==="escape";
+  const distance=dist(...targets[4]);
+  const label=place?(desktop?"F":"BAIT"):button;
+  const countdown=Math.max(0,3.6-(time-lure.start));
+  const ready=near&&(eating||place);
+  $("act").textContent=place?"BAIT":back?"BACK UP":"CATCH";
+  $("act").classList.toggle("ready",ready);
+  $("act").toggleAttribute("data-hit",near&&eating);
+  $("goal").textContent=place?"Drop a crumb":back?"Move away":eating?"Catch the ant":"Ant incoming";
+  $("score").textContent=giant?"Tiny in "+Math.ceil(phaseLeft)+"s":back?
+    (distance<1.8?"Back up "+(1.8-distance).toFixed(1)+" m":"Stay back"):
+    m==="dash"?"Run in · Hold "+button:(near?"Tap "+label:eating?"Hold "+button:"Follow arrow")+(eating?" · "+countdown.toFixed(1)+"s":"");
+  $("actionMeter").style.display=ready?"block":"none";
+  $("actionLabel").textContent=place?"Tap "+label+" to bait":"Tap "+label+" now!";
+  $("actionFill").style.width=(place?100:countdown/3.6*100)+"%";
+  if(back)compass.style.display="none";
+}
+
+let strikeTime=-Infinity;
+const impactRing=new T.Mesh(new T.TorusGeometry(1,.032,6,48),new T.MeshBasicMaterial({color:0x86ffdc}));
+impactRing.rotation.x=-Math.PI/2;
+impactRing.visible=false;
+scene.add(impactRing);
+function strikeBeat(){
+  if(cubes()&&giant&&smashCount>0&&smashCount<3)return beatAge()<beatDelay()?"wait":"hit";
+  if(stage!==3||smashCount!==1||!giant)return "";
+  const age=time-strikeTime;
+  return age<.7?"wait":age<1.2?"hit":"";
+}
+function showStrikeBeat(near){
+  const beat=strikeBeat(),meter=$("actionMeter");
+  const row=$("cubeRow"),show=near&&cubes();
+  if(show||row.classList.contains("show")){
+    row.classList.toggle("show",show);
+    for(let i=0;i<3;i++){
+      row.children[i].classList.toggle("broken",i<smashCount);
+      row.children[i].classList.toggle("next",i===smashCount);
+    }
+  }
+  impactRing.visible=!!beat;
+  if(!near||!beat){
+    if(meter.dataset.beat){delete meter.dataset.beat;delete $("act").dataset.hit}
+    if(!beat)return;
+  }
+  const open=beat==="hit",u=Math.max(0,1-(cubes()?beatAge()/beatDelay():(time-strikeTime)/.7));
+  impactRing.position.set(targets[3][0]+(cubes()?(smashCount-1)*1.45:0),heightAt(...targets[3])+(cubes()?1.52:.11),targets[3][1]);
+  impactRing.scale.setScalar(1.5+u*2.8);
+  impactRing.material.color.setHex(open?0xffcd24:0x86ffdc);
+  if(!near)return;
+  meter.dataset.beat=beat;
+  meter.style.setProperty("--pulse",.65+u*.6);
+  $("act").toggleAttribute("data-hit",open);
+  $("actionLabel").textContent=open?(desktop?"R NOW!":"SMASH NOW!"):"Hit on gold";
+}
+// The captured clip becomes a spring. A shot takes 0.42s to reach the mug.
+// Use the same trajectory for preview and collision, even after a long frame.
+let clipGame=null,clipSet=null;
+const flightTime=.42;
+function buildClipSet(){
+  const world=new T.Scene(),cam=new T.PerspectiveCamera(42,1,.1,80);
+  world.background=new T.Color(0x244640);
+  world.fog=new T.Fog(0x244640,22,40);
+  const keyLight=new T.DirectionalLight(0xffeed4,2.2);
+  keyLight.position.set(-4,9,6);
+  world.add(keyLight,new T.HemisphereLight(0xfff8e5,0xa47466,1.7));
+  const brass=mat(0xf9ba51),steel=mat(0xdce3e4),ink=mat(0x253943),candy=mat(0xd44225);
+  steel.roughness=.23;steel.metalness=.34;
+
+  const flat=c=>new T.MeshBasicMaterial({color:c});
+  const gold=flat(0xffdb55),mint=flat(0x79ffe1);
+  function hoop(radius,width,m,x,y,z,parent=world){
+    return mesh(new T.TorusGeometry(radius,width,8,40),m,x,y,z,parent);
+  }
+  box(36,.4,30,wood,0,-.21,0,world);
+  for(const side of [-1,1]){
+    for(let j=0;j<3;j++){
+      const x=side*(5.35+j*.78);
+      cyl(.36,.36,12,[teal,orange,blue][j],x,.36,1,world).rotation.x=Math.PI/2;
+      cyl(.36,.03,1.1,cream,x,.36,-5.55,world).rotation.x=Math.PI/2;
+      cyl(.38,.38,.6,brass,x,.36,6.8,world).rotation.x=Math.PI/2;
+    }
+  }
+  // Glazed mug behind a sliding brass retaining bar.
+  const mug=room.props.obstacle.clone();
+  mug.position.set(0,0,-5.25);mug.rotation.set(0,0,0);mug.scale.setScalar(1.32);
+  world.add(mug);
+  box(7,.36,.38,ink,0,1,-2.65,world);
+  box(7,.1,.39,brass,0,1.03,-2.63,world);
+  const pins=[-1,1].map(side=>{
+    const g=new T.Group();world.add(g);
+    box(.42,1.5,.4,brass,0,-.38,-.32,g);
+    cyl(.84,.84,.24,ink,0,0,0,g).rotation.x=Math.PI/2;
+    for(const [r,z,m] of [[.74,.15,candy],[.5,.18,cream],[.3,.21,candy]]){
+      cyl(r,r,.08,m,0,0,z,g).rotation.x=Math.PI/2;
+    }
+    const rim=hoop(.8,.057,brass,0,0,.15,g);
+    return {g,rim};
+  });
+  const arm=new T.Group();world.add(arm);arm.position.set(0,.7,3.8);
+  cyl(1.12,1.24,.34,ink,0,.18,3.8,world);
+  cyl(.95,.96,.22,brass,0,.44,3.8,world);
+  const wire=[[-.32,.45],[-.32,-.82],[0,-1.11],[.43,-.82],[.43,.71],[0,1.11],[-.56,.71],[-.56,-1.22],[0,-1.66],[.62,-1.22],[.62,.46]];
+  const bend=new T.CatmullRomCurve3(wire.map(([x,z])=>new T.Vector3(x,0,z)));
+  mesh(new T.TubeGeometry(bend,72,.068,7,false),steel,0,0,0,arm);
+  const shot=ball(.28,brass,0,0,0,world);
+  const shadow=cyl(.26,.26,.015,ink,0,.015,0,world);
+  const path=Array.from({length:10},()=>ball(.073,gold,0,0,0,world));
+  const aim=hoop(.44,.067,gold,0,1.17,-1.96);
+  return {world,cam,arm,shot,shadow,path,aim,pins,brass,gold,mint};
+}
+function mugPrompt(){
+  const action=desktop?"G":"TIP MUG";
+  if(keyboardExit())return "Follow the arrow out from under the keyboard. Hold "+action+" at the mug as Giant.";
+  return "Head to the mug. Hold "+action+" as Giant to lower the pencil bridge.";
+}
+function startMugWindow(){
+  // Allow for the remaining impact animation, travel from the keys, the
+  // 1.4s hold and a reaction margin. Never reset the actual swap clock.
+  const minimum=.48+dist(...currentTarget())/4.1+durations[1]+2;
+  const nextGiant=!giant||phaseLeft<minimum;
+  taskLeft=TASKS[1]=phaseLeft+(nextGiant?GIANT+(giant?TINY:0):0);
+}
+function beginClip(){
+  if(!clipSet)clipSet=buildClipSet();
+  clearControls();
+  clipGame={age:0,angle:0,hits:[false,false],shots:0,flight:null,done:0,notice:"",until:0};
+  $("controls").classList.add("launching");
+  $("hint").style.display="none";feedback=0;
+  $("actionMeter").style.display="none";$("routePin").hidden=true;
+  danger.hidden=true;alertTime=0;
+}
+function closeClip(){
+  clipGame=null;
+  $("controls").classList.remove("launching");
+  clearControls();
+}
+function shootClip(){
+  const q=clipGame;
+  if(!q||paused||state!=="play"||q.flight||q.done)return;
+  q.flight={x:3.22*Math.sin(q.angle),at:q.age};
+  q.shots++;sound("switch");
+}
+$("fireClip").onpointerdown=e=>{if(e.button===0){e.preventDefault();shootClip()}};
+$("fireClip").onclick=e=>{if(e.detail===0)shootClip()};
+function pinX(i,t){return i?1.8+.8*Math.sin(t*1.85):-1.88}
+function shotAt(obj,x,u){
+  obj.position.set(x*u,.96+.21*u+3.4*u*(1-u),3.8-5.9*u);
+}
+function clipTick(dt){
+  const q=clipGame,v=clipSet;
+  q.age+=dt;
+  if(!q.flight&&!q.done)q.angle+=dt*(q.shots>=4?1.28:1.74);
+  if(q.flight&&q.age-q.flight.at>=flightTime){
+    const f=q.flight;
+    const hit=q.hits.findIndex((down,i)=>!down&&Math.abs(pinX(i,f.at+flightTime)-f.x)<=.79);
+    if(hit>=0){
+      q.hits[hit]=true;sound("collect");
+      if(q.hits.every(Boolean)){
+        q.done=q.age+.48;
+        if(q.shots===2)setShield(true);
+        startMugWindow();
+        saveTask(true);
+      }
+      q.notice=q.done?"Mug released!":"One left!";
+    }else{
+      sound("hit");q.notice="Miss · Try again";
+    }
+    q.until=q.age+.62;q.flight=null;
+  }
+  if(q.done&&q.age>=q.done){
+    closeClip();
+    if(q.shots===2)shieldNotice("TWO SHOTS · SHIELD READY");
+    tell(mugPrompt());
+    return;
+  }
+  const x=3.22*Math.sin(q.angle);
+  let lined=false;
+  for(const [i,p] of v.pins.entries()){
+    p.g.visible=!q.hits[i];
+    p.g.position.set(pinX(i,q.age),1.17,-2.39);
+    const ready=!q.hits[i]&&Math.abs(pinX(i,q.age+flightTime)-x)<=.79;
+    p.rim.material=ready?v.mint:v.brass;
+    lined||=ready;
+  }
+  v.arm.rotation.y=-Math.atan2(x,5.9);
+  v.arm.rotation.x=q.flight?-.27*Math.sin((q.age-q.flight.at)/flightTime*Math.PI):0;
+  v.aim.position.x=x;v.aim.material=lined?v.mint:v.gold;
+  v.path.forEach((dot,i)=>{shotAt(dot,x,(i+1)/11);dot.material=v.aim.material});
+  shotAt(v.shot,x,q.flight?(q.age-q.flight.at)/flightTime:0);
+  v.shadow.position.set(v.shot.position.x,.015,v.shot.position.z);
+  $("goal").textContent=q.done?"Unlocked!":"Hit both pins";
+  $("score").textContent=q.age<q.until?q.notice:q.flight?"In flight":lined?"Shoot now!":"Wait for green";
+  $("progress").textContent=q.hits.filter(Boolean).length+"/2 pins";
+  $("fireClip").textContent=desktop?"SPACE · FIRE":lined?"FIRE NOW":"FIRE";
+  $("fireClip").classList.toggle("aimed",lined&&!q.flight);
+  $("clipTip").textContent=q.done?"Next · Tip the mug as Giant":q.age<2.5&&!q.shots?"Use the clip to free the mug and lower the bridge":(desktop?"Press Space":"Tap FIRE")+" when the arc turns green";
+  $("form").textContent=giant?"GIANT":"TINY";
+  $("phasecard").classList.toggle("giant",giant);$("phasecard").classList.toggle("tiny",!giant);
+  $("phaseTime").textContent=(giant?"Tiny":"Giant")+" in "+Math.ceil(phaseLeft)+"s";
+  $("phasefill").style.width=100*phaseLeft/(giant?GIANT:TINY)+"%";
+  $("clock").textContent="0:"+String(Math.ceil(taskLeft)).padStart(2,"0");
+  $("taskfill").style.width=100*taskLeft/TASKS[stage]+"%";
+  const ratio=innerWidth/innerHeight;
+  v.cam.aspect=ratio;
+  v.cam.fov=2*Math.atan(Math.max(.4,.315/ratio))*180/Math.PI;
+  v.cam.updateProjectionMatrix();v.cam.position.set(0,8,12);v.cam.lookAt(0,1,0);
+  renderer.render(v.world,v.cam);
+}
+
 function use() {
-  if (state !== "play" || paused || !inRange()) return;
+  if (clipGame || !$("fightGuide").hidden || state !== "play" || paused || !inRange()) return;
+  if(searching()&&part<3){discover();return}
+  if(baitTask()){
+    if(lure.mode==="place"){
+      lureMode("retreat");sound("switch");tell("Crumb down! Move away until the ant runs in.");return;
+    }
+    if(lure.mode!=="eat")return;
+    lure.armed=false;
+    delete $("act").dataset.hit;
+    if(!lure.retries){setShield(true);shieldNotice("FIRST CATCH · SHIELD READY")}
+  }
+  if(cubes()&&smashCount){
+    if(time<blockedUntil)return;
+    if(strikeBeat()!=="hit"){
+      blockedUntil=time+.22;cleanBreak=false;
+      tell("Too early! Wait for gold.");return;
+    }
+  }
   actionPulse = 1;
   if (stage === 3) {
     screenShake = 0.3;
-    burst(targets[3][0] - 1 + smashCount, 0.7, targets[3][1]);
+    burst(targets[3][0]+(smashCount-1)*(cubes()?1.45:1), 0.7, targets[3][1]);
     sound("hit");
+    const perfect=strikeBeat()==="hit";
     crates[smashCount++].visible = false;
+    if(smashCount===1||cubes())strikeTime=time;
+    if(cubes()&&smashCount===3&&cleanBreak){
+      setShield(true);shieldNotice("CLEAN TRIPLE · SHIELD READY");
+    }
+    if(perfect&&!cubes()){
+      crates[smashCount++].visible=false;
+      burst(targets[3][0]+1,.7,targets[3][1]);
+      setShield(true);shieldNotice("DOUBLE SMASH · SHIELD READY");
+    }
+    if(smashCount>=2)showStrikeBeat(false);
     if (smashCount < 3) {
-      tell("Strike again · " + smashCount + "/3");
+      tell(cubes()?(smashCount===1?"Hit on gold twice for a shield!":"Faster now! Hit on gold."):smashCount===1?"Hit on gold to break both and earn a shield!":"One more hit!");
       return;
     }
     barricade.forEach((o) => (o.visible = false));
@@ -6728,14 +8376,16 @@ function use() {
     return;
   }
   startWindow();
-  retarget();
+  retarget();saveTask();
+  if(chapter===3&&stage===1){beginClip();return}
   if(stage===2){
     const crossing=["the bridge to the switch","the bridge to the mill","the bridge to the lanterns","the pencil to the eraser","the ducks to the mixer"][chapter];
-    tell("Cross "+crossing+". Bonus · Glide through the hoop as Tiny.");
+    tell(chapter===4?"Cross the ducks. At the mixer, release in green twice.":"Cross "+crossing+". Bonus · Glide through the hoop as Tiny.");
     return;
   }
   if(stage===3){
     gateVisible(false);
+    if(cubes()){tell(wingStep===1?"Jump twice to slam the first cube. Hit the rest on gold.":missionStep());return}
     if(wingStep===1){
       tell("Smash three times. Use a Giant slam for one hit to earn a wing.");
       return;
@@ -6748,8 +8398,8 @@ function use() {
             "",
             "Tip the mug when you grow.",
             "Cross the pencil to the eraser.",
-            "Strike the blocks three times.",
-            "Catch the ant as Tiny.",
+            "Smash once, then hit on gold twice.",
+            missionStep(),
             "Open the box as Giant.",
           ]
         : [
@@ -6860,6 +8510,7 @@ function loop(t) {
   let realDt = Math.max(0, (t - last) / 1000),
     dt = Math.min(0.05, realDt);
   last = t;
+  if(journal.open||bench.open)return;
   audioTick();
   if (realDt > 0.046 && realDt < 1 && ++poorFrames === 32) {
     renderer.setPixelRatio(Math.min(1, devicePixelRatio));
@@ -6903,6 +8554,13 @@ function loop(t) {
   }
   for (let q of shards) if(q.life>0)debrisStep(q,dt);
   if (state === "play" && !paused) {
+    if(!$('fightGuide').hidden){
+      if(keys.a||keys.d||keys.w||keys.s||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright||Math.hypot(jx,jy)>.08||!grounded){
+        if(duel){duel.mode='hunt';duel.timer=.88}
+        else if(!roaming&&chapter===3&&stage===1&&!journey.point?.mugFree)beginClip();
+        $('fightGuide').hidden=true;
+      }else dt=0;
+    }
     time += dt;
     actionPulse = Math.max(0, actionPulse - dt * 4);
     phaseLeft -= dt;
@@ -6917,11 +8575,15 @@ function loop(t) {
       warnSecond = Math.ceil(phaseLeft);
       sound("warning");
     }
+    if(clipGame){
+      clipTick(dt);
+      if(clipGame)return;
+    }
     jumpPulse = Math.max(0, jumpPulse - dt);
     const dx = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0) + jx;
     const dz = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0) + jy;
     const oldX=pos.x,oldY=pos.y,oldZ=pos.z;
-    if(roaming)moveFlowers();
+    if(roaming&&!duel)moveFlowers();
     moving=walkPhysics(dt,dx,dz);
     // Consume once at the first eligible time. A low ceiling cancels the request.
     if (pendingTrick && (vy <= 0 || time-airborneSince >= trickDelay)) {
@@ -6938,26 +8600,37 @@ function loop(t) {
     moveWave(dt);
     if(roaming){
       if(grounded&&time<=bufferedUntil)jump();
-      valleyTick(dt);
+      if(duel)duelTick(dt);else valleyTick(dt);
     }else{
     patrolTick(dt);if(taskLeft<=0){fail();return}
     if (grounded && vaultJump) landVault();
     if (grounded && time <= bufferedUntil) jump();
+    lureTick();
+    if(baitTask()&&lure.mode==="eat"&&lure.armed&&(keys.f||touchAction)&&inRange())use();
     let near = inRange();
     let held = !!keys[actionKeys[stage]] || touchAction;
     if (near && held && stage !== 3) actionPulse = Math.max(actionPulse, 0.35);
-    if (near && held && stage !== 3) {
+    if(mixing()){
+      if(near&&held&&dt>0){
+        mix.charge+=dt;
+        mix.angle+=dt*(2+speedLevel()*13);
+      }else mix.charge=0;
+    }else if (near && held && stage !== 3 && !baitTask() && !directTap() && dt>0) {
       effort += dt;
       if (effort >= durations[stage]) {
         effort = 0;
         use();
+        if(clipGame){clipTick(0);return}
         if (state !== "play") return;
       }
     } else effort = 0;
+    near=inRange();
     $("actionMeter").style.display = near ? "block" : "none";
     $("actionLabel").textContent =
       (desktop ? "[" + actionKeys[stage].toUpperCase() + "] " : "") +
       (stage === 3 ? "STRIKE " + smashCount + "/3" : "HOLD TO " + actions[stage]);
+    showStrikeBeat(near);
+    showMix(near&&mixing());
     $("actionFill").style.width = (stage === 3 ? smashCount / 3 : effort / durations[stage]) * 100 + "%";
     }
     if (feedback > 0) {
@@ -6968,16 +8641,35 @@ function loop(t) {
     $("phasecard").classList.toggle("giant", giant);
     $("phasecard").classList.toggle("tiny", !giant);
     if(!roaming){
-    $("progress").textContent = stage + " / 6 tasks";
-    $("goal").textContent = goals[stage] || "Complete";
-    $("score").textContent =
-      score + " pts" + (route()?.length > 1 ? " · " + part + "/" + route().length : "");
+    $("progress").textContent = "Step "+(stage+1)+"/6";
     $("act").textContent = actions[stage];
     $("act").classList.toggle("ready", inRange());
-    $("goal").textContent = goals[stage] + (desktop ? " [" + actionKeys[stage].toUpperCase() + "]" : "");
+    const required=stage%2?"Giant":"Tiny";
+    const button=desktop?actionKeys[stage].toUpperCase():actions[stage];
+    const targetName=goals[stage].split(" · ")[0];
+    const nearby=dist(...currentTarget())<3.6;
+    const firstHint=["Under the table","Follow the arrow","Jump onto the stone","Under the keyboard","Under the grater"][chapter];
+    const near=inRange();
+    const count=route()?.length>1?" "+(part+1)+"/"+route().length:"";
+    $("goal").textContent=near?(stage===3?"Tap "+button+" · "+smashCount+"/3":"Hold "+button):targetName+count;
+    $("score").textContent=near?(stage===3?targetName:effort>0?"Keep holding…":targetName):
+      keyboardExit()?"Exit keyboard":nearby&&giant!==!!(stage%2)?required+" in "+Math.ceil(phaseLeft)+"s":
+      stage===0?firstHint:stage===2&&pos.x<7?"Cross · "+crossings[chapter]:required+" · Follow arrow";
+    if(near&&mixing()){
+      $("goal").textContent=mix.round?"2/2 · Whip":"1/2 · Fold";
+      $("score").textContent=onBand()?"Release now!":mix.charge?"Keep holding":"Hold "+button;
+      if(onBand())$("act").textContent="LET GO";
+    }
     $("zone").textContent = "0" + number(chapter) + " / " + names[chapter].toUpperCase();
     drawMap();
     pointToGoal();
+    if(cubes()&&near&&smashCount){
+      const hit=strikeBeat()==="hit";
+      $("goal").textContent="Cube "+(smashCount+1)+"/3";
+      $("score").textContent=hit?"Tap "+button+" now!":"Wait for gold";
+    }
+    if(baitTask())lureHud(near,button);
+    trailHud(near);
     let sec = Math.ceil(taskLeft);
     $("clock").textContent = Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
     $("taskfill").style.width = (taskLeft / TASKS[stage]) * 100 + "%";
@@ -6987,7 +8679,7 @@ function loop(t) {
     $("phasecard").classList.toggle("urgent", phaseLeft <= 5);
     $("clock").style.color = taskLeft <= 5 ? "#ffb292" : "";
   }
-  visualScale += ((giant ? GIANT_SCALE : 0.2) - visualScale) * Math.min(1, dt * 9);
+  visualScale += ((duel?(giant?4.1:.62):giant ? GIANT_SCALE : 0.2) - visualScale) * Math.min(1, dt * 9);
   let stretch = (grounded ? 1 - jumpPulse * 0.65 : 1.06) + Math.sin(swapFx * Math.PI) * 0.28;
   model.scale.set(visualScale / Math.sqrt(stretch), visualScale * stretch, visualScale / Math.sqrt(stretch));
   player.position.copy(pos);
@@ -7020,17 +8712,25 @@ function loop(t) {
   camera.fov += ((giant ? 58 : 66) - camera.fov) * Math.min(1, dt * 5);
   camera.updateProjectionMatrix();
   if(roaming){offset+=1.25;eye+=.35}
-  adjustCamera(dt, offset, eye);
+  if(duel)watchCamera(dt);else adjustCamera(dt, offset, eye);
   if (screenShake > 0) {
     camera.position.x += (Math.random() - 0.5) * screenShake * 0.25;
     camera.position.y += (Math.random() - 0.5) * screenShake * 0.18;
   }
   camera.lookAt(look);
   if(roaming){
+    if(duel)placeSlamAim();
     heroFrame(t,dt,moving);
-    renderer.render(valley.world,camera);
+    if(duel){
+      const h=arena.hammer;
+      arms[1].getWorldPosition(h.position);
+      h.scale.setScalar(visualScale*.45);
+      h.rotation.set(0,model.rotation.y,slamming?-2.28:waveAge<.38?-2.28+1.58*waveAge/.38:-.7,"YXZ");
+      renderer.render(arena.world,camera);
+    }else renderer.render(valley.world,camera);
     return;
   }
+  placeRoutePin();
   levelFrame(t);
   if(state!=='play')for(let q of patrols)q.root.visible=false;
   pipFrame(t);
@@ -7045,12 +8745,13 @@ function loop(t) {
     model.rotation.y = -0.3;
     contact.position.set(-5, 0.02, 4);
     contact.scale.setScalar(1.4);
-    camera.fov = 40;
+    const portrait=innerWidth<=650&&innerWidth<=innerHeight;
+    camera.fov = portrait?55:40;
     camera.updateProjectionMatrix();
     camera.position.set(-5 + Math.sin(t * 0.00023) * 0.55, 2.9, 12);
     camera.lookAt(
       -5 - (camera.aspect < 0.85 ? 0.08 : 1.22) * camera.aspect,
-      camera.aspect < 0.85 ? 1.28 : 2.12,
+      portrait?-.15:camera.aspect < 0.85 ? 1.28 : 2.12,
       4,
     );
   }
