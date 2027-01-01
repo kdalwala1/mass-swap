@@ -1241,8 +1241,6 @@
       #brief strong{color:#a5f2da}
       #menu #chapters{margin-top:13px}
       @media(max-height:540px){#menu #brief{gap:4px;margin-top:0}}
-    #menu #explore{background:#99f4d0;color:#103b30;width:100%;padding:12px 6px;border:0;border-radius:14px;font:bold 14px system-ui;cursor:pointer;margin:5px 0}
-@media(orientation:landscape) and (max-height:540px){#menu #explore{grid-column:2;padding:8px}}
 #menu .launchRow{display:flex;align-items:stretch;gap:10px}
 #menu .launchRow #start{flex:1;min-width:0}
 #menu #restartGame{display:flex;align-items:center;justify-content:center;gap:5px;background:#123f36;color:#fff3d7;border:1px solid #fff3d78c;border-radius:15px;padding:8px 12px;font:800 12px system-ui;margin:6px 0;box-shadow:0 4px #08251e}
@@ -1250,13 +1248,18 @@
 @media(orientation:landscape) and (max-height:540px){#menu .launchRow{grid-column:2}}
 @media(max-width:480px),(max-height:540px){#menu .launchRow #start{font-size:13px;padding:12px 10px}#menu #restartGame{font-size:11px;padding:8px}}
 @media(max-width:380px){#menu .launchRow #start:after{display:none}}
-#menu .extras{display:flex;gap:9px;align-items:stretch}
-#menu .extras button{flex:1;line-height:1.2;font:800 13px system-ui;min-width:0;border-radius:14px;padding:9px 5px;margin:5px 0}
-#menu .extras #boss{background:#ec623b;color:white;border:1px solid #ffa771}
-#menu .extras button span{display:block;font-size:10px;letter-spacing:.03em;font-weight:600}
+#menu #restartGame[hidden],#storyBeat[hidden],#savedPoint[hidden]{display:none}
+#menu #chapters{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+#chapters span{border-radius:8px;background:#0a2a26;padding:6px 7px;font:700 11px system-ui;color:#b5cfcb}
+#chapters .done{color:#95efbf}
+#chapters .now{background:#ffda74;color:#17382d}
+#storyBeat,#savedPoint{position:absolute;pointer-events:none;left:50%;transform:translate(-50%,-50%);color:#fff4db;z-index:4;background:#103932f5;box-shadow:0 8px 24px #081d2433;border:1px solid #dfb865;text-align:center}
+#storyBeat{top:50%;border-radius:18px;padding:20px;width:min(88vw,390px);font:600 15px/1.4 system-ui}
+#storyBeat b{display:block;color:#ffda76;font-size:22px;margin-bottom:6px}
+#savedPoint{bottom:6%;font-size:12px;padding:7px 11px;border-radius:18px;white-space:nowrap}
 #fightGuide:not([hidden]){position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);background:#103932f5;color:#fff6de;border:1px solid #f4e2a588;border-radius:18px;padding:17px 21px;width:min(86vw,390px);display:grid;gap:8px;text-align:left;pointer-events:none;box-shadow:0 8px 28px #102c2944;font:600 14px/1.34 system-ui}
 #fightGuide{box-sizing:border-box}#fightGuide b{font-size:20px;color:#ffe08c}#fightGuide strong{color:#9affcf}
-@media(orientation:landscape) and (max-height:540px){#menu .extras{grid-column:2}#fightGuide:not([hidden]){font-size:12px;gap:4px;padding:9px 14px;top:52%;width:51vw}#fightGuide b{font-size:15px}}
+@media(orientation:landscape) and (max-height:540px){#fightGuide:not([hidden]){font-size:12px;gap:4px;padding:9px 14px;top:52%;width:51vw}#fightGuide b{font-size:15px}}
 #pauseLayer .panel{max-height:94dvh;overflow:auto;touch-action:pan-y}
 #pauseLayer #missionHelp{margin:6px auto 10px;max-width:370px;font:600 14px/1.35 system-ui}
 #pauseLayer #testSound{color:#ffe09b;background:#163c35}
@@ -1269,6 +1272,7 @@
 #routePin{position:absolute;top:0;left:0;width:max-content;padding:5px 9px;border:1px solid #ffde82;background:#153830ee;color:#fff2cc;border-radius:10px;font:800 12px system-ui;pointer-events:none}
 #routePin:after{content:"";position:absolute;top:100%;left:calc(50% - 6px);border:6px solid transparent;border-top-color:#ffde82}
 #controls:has(#fightGuide:not([hidden])) #bearing{visibility:hidden}
+#controls #savedPoint{pointer-events:none}
 #controls:not(.launching) :is(#fireClip,#clipTip),
 #controls.launching > :not(#fireClip,#clipTip,#mute,#pauseMobile),
 body:has(#controls.launching) :is(#chaptermap,#zone,#hint,#actionMeter){display:none!important}
@@ -1313,7 +1317,7 @@ body:has(#controls.launching) :is(#chaptermap,#zone,#hint,#actionMeter){display:
     <div id="zone"></div>
     <canvas id="chaptermap" width="220" height="184"></canvas>
     <div id="controls">
-      <span id="clipTip"></span><button id="fireClip">FIRE</button>
+      <span id="savedPoint" hidden role="status"></span><span id="clipTip"></span><button id="fireClip">FIRE</button>
       <div id="routePin" hidden></div><div id="slamAim" hidden aria-hidden="true"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3">
         <circle cx="18" cy="18" r="12" fill="#16272499"/><path d="M18 0v10m0 16v10M0 18h10m16 0h10"/>
         <circle class="hitDot" cx="18" cy="18" r="3" fill="currentColor"/>
@@ -1325,6 +1329,7 @@ body:has(#controls.launching) :is(#chaptermap,#zone,#hint,#actionMeter){display:
       <button id="act">USE</button><button id="jump">JUMP</button><button id="mute">♪</button
       ><button id="pauseMobile">Ⅱ</button><button id="lookMode">CAMERA</button>
     </div>
+    <div id="storyBeat" hidden role="status"><b></b><span></span></div>
     <div id="menu">
       <section class="panel">
         <small>CHAPTER 01 / THE LOST GARDEN</small>
@@ -1334,10 +1339,6 @@ body:has(#controls.launching) :is(#chaptermap,#zone,#hint,#actionMeter){display:
           Pip is stranded across the stream. Find a way through before time runs out.
         </p>
         <div id="chapters"></div>
-        <div class="extras">
-          <button id="boss">BOSS FIGHT<span>Earn a medal</span></button>
-          <button id="explore">FREE ROAM<span>Grow the giant flower</span></button>
-        </div>
         <div class="launchRow">
           <button id="start">BEGIN ADVENTURE</button>
           <button id="restartGame" title="Start Chapter 1 again and keep your records" aria-label="Restart from Chapter 1">
@@ -2453,7 +2454,7 @@ function wakeSound(){
 // Unlock on a real gesture, before scene construction or a permission dialog.
 function gestureAudio(e){
   if(e.target.closest?.("#mute,#testSound")||muted||ac?.state==="running")return;
-  if(state==="play"||e.target.closest?.("#start,#restartGame,#boss,#explore,#retry"))wakeSound();
+  if(state==="play"||e.target.closest?.("#start,#restartGame,#retry"))wakeSound();
 }
 for(const event of ["touchend","click","keydown"])document.addEventListener(event,gestureAudio,{capture:true,passive:true});
 function sound(k) {
@@ -2642,7 +2643,7 @@ function reset() {
   part = 0;
   last = performance.now();
   gyroBase = null;
-  $("retry").textContent = "TRY AGAIN";
+  $("retry").textContent = "RETRY CHECKPOINT";
   clearControls();
   boomLength = 0;
   state = "play";
@@ -2873,10 +2874,14 @@ function renderStats(won) {
     host.append(line);
   }
 }
-$("start").onclick = beginPlay;
-$("restartGame").onclick = () => {
-  selectChapter(order[0]);
-  beginPlay();
+$("start").onclick=playCheckpoint;
+$("restartGame").onclick=()=>{
+  const button=$("restartGame");
+  if(button.dataset.armed==="yes"){newJourney();return}
+  button.dataset.armed="yes";
+  button.lastChild.textContent="CONFIRM";
+  statusLine.textContent="Restart from the desk? This replaces your checkpoint and keeps your best scores and medals.";
+  setTimeout(()=>{if(state==="menu"&&button.dataset.armed==="yes")storyMenu()},4500);
 };
 $("jump").addEventListener("pointerdown", e => {
   if (e.button === 0) jump();
@@ -2887,7 +2892,7 @@ $("act").onpointerdown = (e) => {
   e.preventDefault();
   touchAction = true;
   $("act").setPointerCapture(e.pointerId);
-  if (stage === 3) use();
+  if (stage === 3 && $("fightGuide").hidden) use();
 };
 $("act").onpointerup = $("act").onpointercancel = $("act").onlostpointercapture = () => (touchAction = false);
 function testSound(){
@@ -2998,7 +3003,7 @@ function togglePause() {
   }
 }
 $("resume").onclick = togglePause;
-$("restartChapter").onclick = ()=>duel?startDuel():roaming?enterValley():beginPlay();
+$("restartChapter").onclick=playCheckpoint;
 $("pauseMobile").onclick = togglePause;
 function beginPlay() {
   reset();
@@ -3008,7 +3013,7 @@ function beginPlay() {
     $("hint").style.display="none";feedback=0;
     guide.innerHTML='<b>'+goals[5].split(" · ")[0]+' in 6 steps</b><span>Follow the arrow. Size swaps are automatic.</span><span><strong>First</strong> · '+missionStep()+'</span><span><strong>Next</strong> · '+(chapter===3?"Shoot both pins, then tip the mug":goals[1].split(" · ")[0])+' as Giant to open the crossing.</span><strong>'+(desktop?'Move with WASD':'Move the joystick')+' to start the timer</strong>'+(records[chapter]?'<span>♛ Glide through the hoop, slam a barrier and avoid beetle penalties.</span>':'');
   }
-  if (matchMedia("(pointer:fine)").matches) {
+  if (matchMedia("(pointer:fine)").matches && !document.pointerLockElement && navigator.userActivation?.isActive) {
     mouseLook = true;
     try {
       const q = cv.requestPointerLock();
@@ -3974,19 +3979,139 @@ let chapter = 3,
   won = false;
 if(networkProfiles)await networkReady;
 function medalName(n){return ['','Bronze','Silver','Gold'][n]||''}
-function refreshSideGoals(){
-  const rank=medalName(Number(readSave('watchMedal')));
-  const best=Number(readSave('massSwapWatch1'));
-  const count=(Number(readSave('massSwapBloom1'))&255).toString(2).split('1').length-1;
-  document.querySelector('#boss span').textContent=rank?rank+' · '+best+'s':best?'Best '+best+'s':'Earn a medal';
-  document.querySelector('#explore span').textContent=count===8?'Full bloom · 8/8':count?count+'/8 seeds':'Grow the giant flower';
-}
-refreshSideGoals();
 try {
   const saved = JSON.parse(readSave("massSwapCampaign"));
   records = records.map((_, i) => Math.min(29, Math.max(0, Number(saved[i]) || 0)));
 } catch {}
-const unlocked = () => order.find((k) => !records[k]) ?? 2;
+// One linear journey. Previous chapter records and collectibles remain separate.
+const storyKey="storyPath1", areas=[...order.map(i=>names[i]),"Bloom Valley","Clock Garden"];
+function loadJourney(){
+  try{
+    const s=JSON.parse(readSave(storyKey));
+    if(s&&Number.isInteger(s.area)&&s.area>=0&&s.area<=7&&Number.isInteger(s.seeds)&&s.seeds>=0&&s.seeds<=255){
+      const c=s.point;
+      if(c&&!(s.area<5&&Number.isInteger(c.step)&&c.step>=1&&c.step<=5&&
+        Array.isArray(c.pos)&&c.pos.length===3&&c.pos.every(Number.isFinite)&&
+        [c.yaw,c.phase,c.time,c.score,c.wing,c.loss].every(Number.isFinite)&&
+        c.phase>0&&Array.isArray(c.times)&&Array.isArray(c.stars)))s.point=null;
+      return s;
+    }
+  }catch{}
+  const first=order.findIndex(i=>!records[i]);
+  return {area:first<0?5:first,seeds:Number(readSave("massSwapBloom1"))&255,point:null};
+}
+let journey=loadJourney();
+function storeJourney(){
+  writeSave(storyKey,JSON.stringify(journey));
+}
+function chapterForMenu(){
+  return order[journey.area]??(journey.area===7?3:2);
+}
+function checkpointName(){
+  if(journey.area===7)return "Story complete";
+  const c=journey.point,title=areas[journey.area];
+  if(c)return title+" · Step "+(c.step+1)+"/6";
+  if(journey.area===5)return title+" · "+journey.seeds.toString(2).replaceAll("0","").length+"/8 seeds";
+  return title;
+}
+function storyMenu(){
+  const n=journey.area,ended=n===7,started=n>0||!!journey.point;
+  document.querySelector("#menu small").textContent=ended?"THE GARDEN IS SAFE":"STORY  /  "+(n+1)+" OF 7";
+  const brief=document.querySelector("#menu p");
+  brief.id="brief";
+  brief.replaceChildren();
+  const line=document.createElement("strong");line.textContent=checkpointName();
+  brief.append(line,document.createTextNode(ended?"Rattleback is beaten. Start a fresh adventure and keep your records.":n===6?"Break the five plates to free the Clock Garden.":n===5?"Grow the flower with eight seeds, then return to the crossroads to face Rattleback.":"Rescue Pip, restore the valley and defeat Rattleback. Each finished task saves a checkpoint."));
+  $("chapters").replaceChildren(...["Desk","Kitchen","Garden","Mill","Night","Valley","Boss"].map((label,k)=>{
+    const node=document.createElement("span");
+    const badge=k<5?(crownMask&(1<<order[k])?" ♛":wingMask&(1<<order[k])?" ★":""):"";
+    node.textContent=(k<n?"✓ ":k===n?"◆ ":"")+label+badge;
+    node.className=k<n?"done":k===n?"now":"";
+    return node;
+  }));
+  $("start").textContent=ended?"PLAY AGAIN":started?"CONTINUE STORY":"PLAY STORY";
+  $("restartGame").hidden=!started||ended;
+  $("restartGame").lastChild.textContent="RESTART";
+  $("restartGame").dataset.armed="";
+  statusLine.textContent=(desktop?"WASD move · Space jump · P pause":"Joystick to move · Swipe to look · Tap Jump twice to glide or slam")+
+    (saveStore&&!temporarySave.has(storyKey)?(networkProfiles?" · Saved by IP (ipify)":" · Saved on this device"):" · Checkpoints last this session only");
+}
+function saveTask(){
+  journey.point={step:stage,pos:pos.toArray(),yaw,phase:phaseLeft,giant,time,score,
+    times:missionTimes.slice(),stars:stars.map(s=>s.taken),wing:wingStep,loss,
+    shield:shieldReady,saved:secondsSaved,chain:bestChain,slams:slamHits,
+    patrols:patrols.map(q=>[q.sleep,q.claimed])};
+  storeJourney();
+  checkpointFlash();
+}
+function checkpointFlash(){
+  const item=$("savedPoint");
+  item.textContent=temporarySave.has(storyKey)?"◆ Session checkpoint":"◆ Checkpoint saved";
+  item.hidden=false;
+  clearTimeout(checkpointFlash.timer);
+  checkpointFlash.timer=setTimeout(()=>item.hidden=true,1550);
+}
+function restoreTask(c){
+  stage=c.step;part=0;time=missionStart=c.time;missionTimes=c.times.slice();
+  giant=c.giant;visualScale=giant?GIANT_SCALE:.2;phaseLeft=c.phase;
+  pos.fromArray(c.pos);yaw=c.yaw;score=c.score;wingStep=c.wing;
+  loss=c.loss;secondsSaved=c.saved||0;bestChain=c.chain||0;slamHits=c.slams||0;
+  setShield(!!c.shield);grace=1;
+  patrols.forEach((q,i)=>{if(c.patrols?.[i])[q.sleep,q.claimed]=c.patrols[i]});
+  stars.forEach((s,i)=>{s.taken=!!c.stars[i];s.o.visible=!s.taken});
+  key.visible=false;
+  if(stage>=2){
+    bridge.visible=bridgeReady=true;bridge.scale.x=1;door.rotation.y=Math.PI/2;
+    rock.position.set(5,.3,-4);
+  }
+  if(stage>=3)lamp.material=yellow;
+  if(stage>=4){
+    smashCount=3;
+    for(const o of [...crates,...barricade])o.visible=false;
+  }
+  fly.visible=stage===4;
+  retarget();startWindow();
+  const guide=$("fightGuide");
+  guide.replaceChildren();
+  const heading=document.createElement("b"),move=document.createElement("strong");
+  heading.textContent=checkpointName();
+  move.textContent=desktop?"Move with WASD to resume":"Move the joystick to resume";
+  guide.append(heading,document.createTextNode(chapter===3&&stage===1?"Fire on green to release both pins, then tip the mug as Giant.":missionStep()),move);
+  guide.hidden=false;
+}
+function playCheckpoint(){
+  if(journey.area===7)return newJourney();
+  if(clipGame)closeClip();
+  $("savedPoint").hidden=true;
+  $("bonus").hidden=true;
+  $("end").style.display="none";
+  $("slamAim").hidden=true;
+  duel=null;
+  if(roaming)valleyMode(false);
+  if(journey.area===6){startDuel();return}
+  selectChapter(chapterForMenu());
+  if(journey.area===5){enterValley();return}
+  beginPlay();
+  if(journey.point)restoreTask(journey.point);
+  $("restartChapter").textContent="RETRY CHECKPOINT";
+}
+function newJourney(){
+  journey={area:0,seeds:0,point:null};
+  storeJourney();playCheckpoint();
+}
+function advanceStory(){
+  journey.area++;journey.point=null;storeJourney();
+  clearControls();
+  const banner=$("storyBeat");
+  banner.firstElementChild.textContent=areas[journey.area-1]+" · "+score+"/29"+(wingStep===2?(loss?" ★":" ♛"):"");
+  banner.lastElementChild.textContent=journey.area===5?"The beacon reveals Bloom Valley.":endings[chapter];
+  banner.hidden=false;
+  setTimeout(()=>{
+    banner.hidden=true;
+    if(state==="end"&&won)playCheckpoint();
+  },1500);
+}
+
 batchGarden();
 let nextRoomSound = 0;
 function initSoundscape() {
@@ -6060,46 +6185,8 @@ function selectChapter(i) {
         ? ["TAKE", "TURN", "START", "SMASH", "CATCH", "OPEN"]
         : [["TAKE KEY", "PICK", "GATHER"][i], "PUSH", "FIX", "SMASH", "CATCH", i ? "LIGHT" : "RESCUE"]),
   );
-  document.querySelector("#menu small").textContent =
-    "CHAPTER 0" + number(i) + " / " + names[i].toUpperCase();
-  document.querySelector("#pauseLayer small").textContent = names[i].toUpperCase();
-  const brief=document.querySelector("#menu p");
-  brief.id="brief";
-  const first=["Slip under the table to the key","Find both apples","Jump onto each moonstone","Follow the arrow under the keyboard to the paperclip","Go under the grater to the sugar cube"][i];
-  const next=["push the rock","push the rock","push the rock","tip the mug","turn the tap"][i];
-  const grab=desktop?"F":actions[0],push=actions[1];
-  const giantTip=desktop?'Hold <strong>G</strong> to '+next:'Hold <strong>'+push+'</strong> by the '+['rock','rock','rock','mug','tap'][i];
-  brief.innerHTML='<span><b>YOUR GOAL</b>'+["Rescue Pip","Restart the mill","Light the beacon","Open the box","Open the cookie tin"][i]+'. Finish six tasks before their timers run out.</span>'+
-    '<span><b>1 · TINY</b>'+first+'. Hold <strong>'+grab+'</strong>.</span>'+
-    '<span><b>2 · GIANT</b>You grow automatically. '+giantTip+', then cross the bridge.</span>';
-  document.querySelector("#menu p:last-child").textContent =
-    (desktop
-      ? "WASD move · Mouse look · Space jump · P pause"
-      : "Joystick to move · Swipe to look · Hold the action button") +
-    " · Jump twice to glide or slam · Auto swap " +
-    TINY +
-    "s / " +
-    GIANT +
-    "s";
-  if(networkProfiles)statusLine.textContent+=saveStore
-    ?" · Separate preview saves by IP (ipify)"
-    :" · Temporary session. Reload to retry the IP and storage check.";
-  $("start").textContent = records[i]
-    ? "REPLAY  ·  BEST " + records[i] + "/29"
-    : i !== 3
-      ? "PLAY CHAPTER 0" + number(i)
-      : "PLAY STORY";
-  $("chapters").replaceChildren(
-    ...order.map((k) => {
-      let name = ["Garden", "Orchard", "Night", "Desk", "Kitchen"][k];
-      let b = document.createElement("button");
-      b.disabled = number(k) > number(unlocked());
-      b.textContent = "0" + number(k) + " " + name + (crownMask&(1<<k) ? " ♛" : wingMask&(1<<k) ? " ★" : records[k] ? " ✓" : "");
-      b.classList.toggle("selected", i === k);
-      b.onclick = () => selectChapter(k);
-      return b;
-    }),
-  );
+  document.querySelector("#pauseLayer small").textContent=names[i].toUpperCase();
+  storyMenu();
   key.visible = !i;
   cat.visible = !i;
   beacon.visible = !!i;
@@ -6111,7 +6198,7 @@ function selectChapter(i) {
 }
 function homeScreen() {
   if(clipGame)closeClip();
-  refreshSideGoals();impactRing.visible=false;
+  impactRing.visible=false;
   $("slamAim").hidden=true;duel=null;$("fightGuide").hidden=true;
   if(roaming)valleyMode(false);
   clearControls();
@@ -6122,14 +6209,10 @@ function homeScreen() {
   for (let id of ["end", "pauseLayer", "hud", "controls", "zone", "chaptermap", "hint", "actionMeter"])
     $(id).style.display = "none";
   $("menu").style.display = "grid";
-  selectChapter(chapter);
+  selectChapter(chapterForMenu());
 }
 $("leave").onclick = $("home").onclick = homeScreen;
-$("retry").onclick = () => {
-  if(duel){startDuel();return}
-  if (won && chapter !== 2) selectChapter(order[number(chapter)]);
-  beginPlay();
-};
+$("retry").onclick=playCheckpoint;
 // Each size-specific task has one playable window. Movement during the
 // preceding form is useful for lining up an approach.
 function startWindow(){
@@ -6639,17 +6722,18 @@ function valleyMode(active){
 function enterValley(){
   valleyMode(true);
   beginPlay();
-  for(const s of valley.sites)if(s.big)s.lastBeat=-1;
+  for(const s of valley.sites)if(s.big){s.lastBeat=-1;s.hits=0}
   pos.set(0,0,-15);pitch=.24;springLock=null;
-  try{petals=Number(readSave("massSwapBloom1"))&255}catch{}
+  petals=journey.seeds;
   $('hint').style.display='none';feedback=0;
   showFieldGuide(false);
 }
-$('explore').onclick=enterValley;
+
 function bloomHit(site){
   if(petals&site.bit)return;
   petals|=site.bit;
-  try{writeSave("massSwapBloom1",String(petals))}catch{}
+  journey.seeds=petals;storeJourney();checkpointFlash();
+  writeSave("massSwapBloom1",String(petals|(Number(readSave("massSwapBloom1"))&255)));
   sound(petals===255?'success':'collect');
   signal(petals===255?'FULL BLOOM':site.name+'  +1');
   if(petals===255)tell('All eight seeds! The valley’s heart has bloomed. Find it at the crossroads.');
@@ -6692,6 +6776,9 @@ function strikeFlower(y){
 function valleyTick(dt){
   const {sites,mills,bloom}=valley;
   let nearest=null,best=Infinity,count=0;
+  if(petals===255&&dist(0,0)<3&&grounded){
+    journey.area=6;storeJourney();playCheckpoint();return;
+  }
   for(const mill of mills)mill.rotation.z+=dt*.72;
   if(springLock&&dist(springLock.x,springLock.z)>1.9)springLock=null;
   alertTime-=dt;if(alertTime<=0)danger.hidden=true;
@@ -6717,14 +6804,14 @@ function valleyTick(dt){
   compass.firstChild.style.transform='rotate('+(Math.atan2(x-pos.x,pos.z-z)+yaw)+'rad)';
   compass.lastChild.textContent=Math.ceil(dist(x,z))+' m';
   $('goal').textContent=nearest?(giant?'Chase orange flower':flying?(gliding?'Glide into seed':desktop?'Space to glide':'Tap GLIDE'):'Run onto mint flower'):count===8?'Full bloom!':'Explore freely';
-  $('score').textContent=nearest?nearest.name:count===8?'Visit the crossroads':'Other seeds after swap';
+  $('score').textContent=nearest?nearest.name:count===8?'Go to the pink flower':'Other seeds after swap';
   if(giant&&nearest&&best<9){
     const s=nearest,inside=best<=s.range;
     $('goal').textContent=!inside?'Move inside ring':s.open?(s.left>.32?(desktop?'Space twice!':'Tap Jump twice!'):'Land now!'):'Get ready';
     $('score').textContent=s.hits+'/'+s.required+' hits · '+(s.open?'Gold '+s.left.toFixed(1):'Opens in '+Math.max(0,s.until).toFixed(1))+'s';
     compass.lastChild.textContent=inside?'Inside':best.toFixed(1)+' m';
   }
-  $('zone').textContent='FREE ROAM  /  '+(groves.find(([a,b])=>dist(a,b)<15)?.[2]||'Crossroads');
+  $('zone').textContent='06 / '+(groves.find(([a,b])=>dist(a,b)<15)?.[2]||'Crossroads');
   $('clock').textContent=count+' / 8';
   $('progress').textContent='Seeds';
   $('taskfill').style.width=count*12.5+'%';
@@ -6820,8 +6907,8 @@ function showFieldGuide(boss){
   const guide=$('fightGuide'),key=desktop?'Space':'Jump';
   guide.hidden=false;
   const title=boss?'Break Rattleback’s 5 plates':petals===255?'Your garden is in full bloom':'Grow the giant flower';
-  const goal=boss?'Win a medal. Finish with all 3 hearts for gold.':
-    petals===255?'Follow the arrow to the flower at the crossroads.':'Follow the arrow. Each of 8 seeds grows the flower at the crossroads.';
+  const goal=boss?'The flower woke Rattleback. Break his armor to protect Pip and the garden.':
+    petals===255?'Follow the arrow to the flower at the crossroads.':'Collect eight seeds, then return to the pink flower to face Rattleback.';
   const tiny=boss?'Step sideways out of the red lane. Dodge until you grow.':
     'Run onto a mint flower. In the air, press '+key+' to glide into the seed.';
   const giant=boss?'Dodge, then enter the gold ring. Press '+key+' once to jump and again in midair to slam.':
@@ -6841,12 +6928,12 @@ function startDuel(){
   $('clock').previousElementSibling.textContent='YOUR LIVES';
   $('restartChapter').textContent='RETRY FIGHT';
   document.querySelector('#pauseLayer small').textContent='RATTLEBACK';
-  $('zone').textContent='THE CLOCK GARDEN';
+  $('zone').textContent='07 / CLOCK GARDEN';
   $('hint').style.display='none';feedback=0;
 
   showFieldGuide(true);
 }
-$('boss').onclick=startDuel;
+
 function endDuel(){
   const b=duel,win=b.hp===0;
   state='end';b.ended=true;
@@ -6862,7 +6949,14 @@ function endDuel(){
   $('result').textContent=win?medalName(b.lives)+' medal · '+seconds+'s · Best '+readSave('massSwapWatch1')+'s':
     'Move sideways when the red lane appears. As Giant, wait for the gold ring before slamming.';
   $('runStats').textContent=(5-b.hp)+'/5 plates · '+b.vaults+' vaults'+(win&&b.lives===3?' · FLAWLESS':'');
-  $('retry').textContent='RETRY FIGHT';$('end').style.display='grid';
+  if(win){
+    journey.area=7;storeJourney();
+    $('endtag').textContent='STORY COMPLETE · 7/7';
+    $('endtitle').innerHTML='GARDEN<br><em>SAVED!</em>';
+    $('result').textContent='Pip is safe and the valley blooms again. '+$('result').textContent;
+    $('runStats').textContent+=' · '+wingCount()+'/5 wings';
+  }
+  $('retry').textContent=win?'PLAY AGAIN':'RETRY BOSS';$('end').style.display='grid';
   sound(win?'success':'fail');
 }
 function strikeBoss(){
@@ -6980,7 +7074,7 @@ function watchCamera(dt){
   look.copy(boomCenter);model.visible=true;
 }
 
-selectChapter(unlocked());
+selectChapter(chapterForMenu());
 $("menu").inert=false;
 
 // Trails link each size change to the object lending or reclaiming mass.
@@ -7037,29 +7131,11 @@ function finish() {
   try {
     writeSave("massSwapCampaign",JSON.stringify(records));
   } catch {}
-  if (document.pointerLockElement) document.exitPointerLock();
   for (let id of ["hud", "controls", "zone", "chaptermap", "hint", "actionMeter"])
     $(id).style.display = "none";
-  $("endtag").textContent =
-    chapter === 2
-      ? "CAMPAIGN COMPLETE  /  " + records.reduce((a, b) => a + b, 0) + " OF 145"
-      : "CHAPTER 0" + number(chapter) + " COMPLETE";
-  $("endtitle").innerHTML = [
-    "PIP IS<br><em>SAFE!</em>",
-    "MILL<br><em>AWAKE!</em>",
-    "LIGHTS<br><em>ON!</em>",
-    "BOX<br><em>OPEN!</em>",
-    "TIN<br><em>OPEN!</em>",
-  ][chapter];
-  $("result").textContent =
-    endings[chapter] + " " + Math.ceil(time) + "s · " + score + "/29 · Best " + records[chapter];
-  $("retry").textContent = chapter === 2 ? "PLAY AGAIN" : "NEXT CHAPTER";
-  renderStats(true);
   sound("win");
   burst(pos.x, 4, pos.z);
-  setTimeout(() => {
-    if (state === "end" && won) $("end").style.display = "grid";
-  }, 1250);
+  advanceStory();
 }
 // The ring and the input window use game time so a pause never spends the beat.
 let strikeTime=-Infinity;
@@ -7227,7 +7303,7 @@ function clipTick(dt){
 }
 
 function use() {
-  if (clipGame || state !== "play" || paused || !inRange()) return;
+  if (clipGame || !$("fightGuide").hidden || state !== "play" || paused || !inRange()) return;
   actionPulse = 1;
   if (stage === 3) {
     screenShake = 0.3;
@@ -7284,7 +7360,7 @@ function use() {
     return;
   }
   startWindow();
-  retarget();
+  retarget();saveTask();
   if(chapter===3&&stage===1){beginClip();return}
   if(stage===2){
     const crossing=["the bridge to the switch","the bridge to the mill","the bridge to the lanterns","the pencil to the eraser","the ducks to the mixer"][chapter];
@@ -7463,6 +7539,7 @@ function loop(t) {
     if(!$('fightGuide').hidden){
       if(keys.a||keys.d||keys.w||keys.s||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright||Math.hypot(jx,jy)>.08||!grounded){
         if(duel){duel.mode='hunt';duel.timer=.88}
+        else if(!roaming&&chapter===3&&stage===1)beginClip();
         $('fightGuide').hidden=true;
       }else dt=0;
     }
@@ -7513,7 +7590,7 @@ function loop(t) {
     let near = inRange();
     let held = !!keys[actionKeys[stage]] || touchAction;
     if (near && held && stage !== 3) actionPulse = Math.max(actionPulse, 0.35);
-    if (near && held && stage !== 3) {
+    if (near && held && stage !== 3 && dt>0) {
       effort += dt;
       if (effort >= durations[stage]) {
         effort = 0;
