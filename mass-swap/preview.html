@@ -2881,7 +2881,12 @@ function loseFocus() {
   clearControls();
   if (state === "play" && !paused) togglePause();
 }
-addEventListener("blur", loseFocus);
+// Mobile browser controls and permission sheets can blur a still-visible game.
+// Release held inputs there. A hidden page always pauses, regardless of event order.
+addEventListener("blur", () => {
+  if (desktop || document.hidden) loseFocus();
+  else clearControls();
+});
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) loseFocus();
 });
