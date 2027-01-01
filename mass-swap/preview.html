@@ -1685,7 +1685,7 @@ function makeSoftwareView(){
    p[j+5]=shade[Math.min(2047,(blue*light*(night?1.25:.91+.19*cool))|0)];
   }
   const I=geom.index?.array;
-  if(I)for(let k=0;k<I.length;k+=3)tri(6*I[k],6*I[k+1],6*I[k+2]);
+  if(I)for(let k=geom.drawRange.start,end=Math.min(I.length,k+geom.drawRange.count);k+2<end;k+=3)tri(6*I[k],6*I[k+1],6*I[k+2]);
   else for(let k=0;k<P.length*2;k+=18)tri(k,k+6,k+12)
  }
  function render(scene,camera){
@@ -3496,10 +3496,10 @@ function walkPhysics(dt,dx,dz) {
   const yawCos=Math.cos(yaw), yawSin=Math.sin(yaw);
   const magnitude=Math.hypot(dx,dz), input=magnitude>.08;
   // Ease a full-stick approach into the first interaction. Keep fine input
-  // and direction intact, and release the cap as soon as the bell answers.
+  // and direction intact for both pickups. The lamp has a wider range.
   let pace=giant?4.1:gliding?5.8:4.9;
-  if(input&&grounded&&!giant&&searching()&&part===0){
-    const gap=dist(...targets[0])-bellRadius;
+  if(input&&grounded&&!giant&&searching()&&part<2){
+    const gap=dist(...targets[0])-pickupRadius;
     const limit=1.65+3.25*T.MathUtils.smoothstep(gap,-.15,.5);
     pace=Math.min(pace,limit/Math.min(1,magnitude));
   }
@@ -3656,7 +3656,7 @@ const pinPosition=new T.Vector3();
 const crossings=["Bridge","Bridge","Bridge","Pencil","Ducks"];
 // Pip's signal. These four discoveries share the existing first mission and score.
 const trailNames=["Pip’s bell","Lamp battery","Aim the lamp","Paperclip"];
-const bellRadius=1.2;
+const pickupRadius=1.2;
 let bellPulse=-Infinity,bellTaps=0,scanMiss=0;
 function searching(){return !roaming&&chapter===3&&stage===0}
 function needsGiant(){return searching()?part===2:stage%2===1}
@@ -3667,7 +3667,7 @@ function trailHint(n){
  const press=desktop?"F":["RING","TAKE","FOCUS","GRAB"][n];
  return [
   "Follow the arrow to Pip’s bell. Stop inside the ring and tap "+press+" twice.",
-  "Pip answered! Find the lost clip to unlock the bridge. Hold "+press+" to take the battery by the mug.",
+  "Pip answered! Power the lamp to find the clip. Stop in the ring by the mug and hold "+press+".",
   "Power the lamp as Giant. Tap "+press+" when the beam covers the clip.",
   "Follow the paw prints. As Tiny, slip under the space bar and hold "+press+" to take it."
  ][n];
@@ -3693,6 +3693,8 @@ function trailHud(near){
    $("scanner").classList.toggle("lit",beamReady());
    $("actionLabel").textContent=beamReady()?"Tap "+btn+" now!":time<scanMiss?"Miss · try again":"Focus on the clip";
    $("actionFill").style.width="0%";
+ }else if(part===1&&effort>0){
+   $("actionLabel").textContent="Keep holding "+btn;
  }else $("actionLabel").textContent="Hold "+btn+" · "+trailNames[part];
 }
 function discover(){
@@ -6366,17 +6368,20 @@ function makeDesk(g, blocks) {
   }
   cast(chime);
   const bellPad=group(-11,.036,5.8);
-  function bellCircle(radius,width,color){
+  function pickupCircle(radius,width,color,pad=bellPad){
     const o=mesh(new T.RingGeometry(radius-width,radius,48),
-      new T.MeshBasicMaterial({color,side:T.DoubleSide}),0,0,0,bellPad);
+      new T.MeshBasicMaterial({color,side:T.DoubleSide}),0,0,0,pad);
     o.castShadow=o.receiveShadow=false;o.rotation.x=-Math.PI/2;
     return o;
   }
-  const reach=bellCircle(bellRadius,.055,0xffca4a);
-  const echo=bellCircle(1,.065,0xfff7c0);
+  const reach=pickupCircle(pickupRadius,.055,0xffca4a);
+  const echo=pickupCircle(1,.065,0xfff7c0);
   echo.position.y=.012;
+  const cellPad=group(-3.5,.036,-5.5);
+  const cellReach=pickupCircle(pickupRadius,.055,0xffca4a,cellPad);
+  const chargeArc=pickupCircle(pickupRadius-.09,.11,0xfff7c0,cellPad);
   const cell=group(-3.5,.19,-5.5);
-  drum(ink,0,0,0,.176,.81);
+  drum(ink,0,-.11,0,.176,.59);
   drum(amber,0,.29,0,.18,.23);
   drum(pearl,0,.434,0,.083,.063);
   for(const sign of [-1,1]){
@@ -6549,6 +6554,15 @@ function makeDesk(g, blocks) {
     chime.rotation.z=ringing?.38*Math.sin(pulse*14)*(1-pulse):
       .14*Math.sin(t*.011)*Math.max(0,1-(t%1800)/800);
     cell.visible=onDesk&&stage===0&&part<=1;
+    cellPad.visible=cell.visible&&part===1;
+    const lift=cellPad.visible?Math.min(1,effort/durations[0]):0;
+    if(cellPad.visible){
+      cellReach.material.color.setHex(inRange()?0x58ffbb:0xffca4a);
+      chargeArc.visible=lift>0;
+      chargeArc.geometry.setDrawRange(0,6*Math.round(48*lift));
+    }
+    cell.position.y=.19+.55*lift;
+    cell.rotation.z=Math.PI/2-.85*lift;
     shade.rotation.order="YXZ";
     shade.rotation.x=1.32;
     shade.rotation.y=.4+(stage===0&&part===2?(beamX()-.5)*1.45:0);
@@ -8229,7 +8243,7 @@ function inRange() {
   return (
     pos.y + 0.12 >= heightAt(...currentTarget()) &&
     giant === needsGiant() &&
-    dist(...currentTarget()) < [searching()&&part===2 ? 3.1 : searching()&&part===0 ? bellRadius : chapter ? 1.2 : 1.9, 3.5, 1.5, 3, baitTask()&&lure.mode==="eat"?1.62:1.35, 3.6][stage] &&
+    dist(...currentTarget()) < [searching()&&part===2 ? 3.1 : searching()&&part<2 ? pickupRadius : chapter ? 1.2 : 1.9, 3.5, 1.5, 3, baitTask()&&lure.mode==="eat"?1.62:1.35, 3.6][stage] &&
     (stage !== 0 || (searching()&&part===2) || (chapter > 0 && chapter < 3) || pos.y < 0.65)
   );
 }
