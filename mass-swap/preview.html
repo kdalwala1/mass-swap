@@ -1255,7 +1255,7 @@
 #menu .extras #boss{background:#ec623b;color:white;border:1px solid #ffa771}
 #menu .extras button span{display:block;font-size:10px;letter-spacing:.03em;font-weight:600}
 #fightGuide:not([hidden]){position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);background:#103932f5;color:#fff6de;border:1px solid #f4e2a588;border-radius:18px;padding:17px 21px;width:min(86vw,390px);display:grid;gap:8px;text-align:left;pointer-events:none;box-shadow:0 8px 28px #102c2944;font:600 14px/1.34 system-ui}
-#fightGuide b{font-size:20px;color:#ffe08c}#fightGuide strong{color:#9affcf}
+#fightGuide{box-sizing:border-box}#fightGuide b{font-size:20px;color:#ffe08c}#fightGuide strong{color:#9affcf}
 @media(orientation:landscape) and (max-height:540px){#menu .extras{grid-column:2}#fightGuide:not([hidden]){font-size:12px;gap:4px;padding:9px 14px;top:52%;width:51vw}#fightGuide b{font-size:15px}}
 #controls #slamAim{position:absolute;left:0;top:0;width:34px;height:34px;pointer-events:none;margin:-17px;filter:drop-shadow(0 2px 2px #291607);color:#ffcf49}
 #controls #slamAim[data-ready="yes"]{color:#60ffca}
@@ -1313,8 +1313,8 @@
         </p>
         <div id="chapters"></div>
         <div class="extras">
-          <button id="boss">BOSS FIGHT<span>Dodge &amp; smash</span></button>
-          <button id="explore">FREE ROAM<span>Find 8 seeds</span></button>
+          <button id="boss">BOSS FIGHT<span>Earn a medal</span></button>
+          <button id="explore">FREE ROAM<span>Grow the giant flower</span></button>
         </div>
         <div class="launchRow">
           <button id="start">BEGIN ADVENTURE</button>
@@ -3872,6 +3872,15 @@ let chapter = 3,
   records = [0, 0, 0, 0, 0],
   won = false;
 if(networkProfiles)await networkReady;
+function medalName(n){return ['','Bronze','Silver','Gold'][n]||''}
+function refreshSideGoals(){
+  const rank=medalName(Number(readSave('watchMedal')));
+  const best=Number(readSave('massSwapWatch1'));
+  const count=(Number(readSave('massSwapBloom1'))&255).toString(2).split('1').length-1;
+  document.querySelector('#boss span').textContent=rank?rank+' · '+best+'s':best?'Best '+best+'s':'Earn a medal';
+  document.querySelector('#explore span').textContent=count===8?'Full bloom · 8/8':count?count+'/8 seeds':'Grow the giant flower';
+}
+refreshSideGoals();
 try {
   const saved = JSON.parse(readSave("massSwapCampaign"));
   records = records.map((_, i) => Math.min(29, Math.max(0, Number(saved[i]) || 0)));
@@ -6000,6 +6009,7 @@ function selectChapter(i) {
   retarget();
 }
 function homeScreen() {
+  refreshSideGoals();
   $("slamAim").hidden=true;duel=null;$("fightGuide").hidden=true;
   if(roaming)valleyMode(false);
   clearControls();
@@ -6529,7 +6539,8 @@ function enterValley(){
   for(const s of valley.sites)if(s.big)s.lastBeat=-1;
   pos.set(0,0,-15);pitch=.24;springLock=null;
   try{petals=Number(readSave("massSwapBloom1"))&255}catch{}
-  tell('Pick any trail. Run onto a mint flower, then jump in the air to glide.');
+  $('hint').style.display='none';feedback=0;
+  showFieldGuide(false);
 }
 $('explore').onclick=enterValley;
 function bloomHit(site){
@@ -6602,11 +6613,11 @@ function valleyTick(dt){
   compass.style.display=nearest||count===8?'flex':'none';
   compass.firstChild.style.transform='rotate('+(Math.atan2(x-pos.x,pos.z-z)+yaw)+'rad)';
   compass.lastChild.textContent=Math.ceil(dist(x,z))+' m';
-  $('goal').textContent=nearest?(giant?'Chase orange flower':flying?'Glide into seed':'Run onto mint flower'):count===8?'Full bloom!':'Explore freely';
+  $('goal').textContent=nearest?(giant?'Chase orange flower':flying?(gliding?'Glide into seed':desktop?'Space to glide':'Tap GLIDE'):'Run onto mint flower'):count===8?'Full bloom!':'Explore freely';
   $('score').textContent=nearest?nearest.name:count===8?'Visit the crossroads':'Other seeds after swap';
   if(giant&&nearest&&best<9){
     const s=nearest,inside=best<=s.range;
-    $('goal').textContent=!inside?'Move inside ring':s.open?(s.left>.32?'Double jump now!':'Land now!'):'Get ready';
+    $('goal').textContent=!inside?'Move inside ring':s.open?(s.left>.32?(desktop?'Space twice!':'Tap Jump twice!'):'Land now!'):'Get ready';
     $('score').textContent=s.hits+'/'+s.required+' hits · '+(s.open?'Gold '+s.left.toFixed(1):'Opens in '+Math.max(0,s.until).toFixed(1))+'s';
     compass.lastChild.textContent=inside?'Inside':best.toFixed(1)+' m';
   }
@@ -6702,6 +6713,18 @@ function buildWatch(){
   shadow.rotation.x=-Math.PI/2;
   return {world,root,winding,rim,plates,jaws,glow,weak,lane,stripe,heroRing,shadow,walls:[],blockers:[]};
 }
+function showFieldGuide(boss){
+  const guide=$('fightGuide'),key=desktop?'Space':'Jump';
+  guide.hidden=false;
+  const title=boss?'Break Rattleback’s 5 plates':petals===255?'Your garden is in full bloom':'Grow the giant flower';
+  const goal=boss?'Win a medal. Finish with all 3 hearts for gold.':
+    petals===255?'Follow the arrow to the flower at the crossroads.':'Follow the arrow. Each of 8 seeds grows the flower at the crossroads.';
+  const tiny=boss?'Step sideways out of the red lane. Dodge until you grow.':
+    'Run onto a mint flower. In the air, press '+key+' to glide into the seed.';
+  const giant=boss?'Dodge, then enter the gold ring. Press '+key+' once to jump and again in midair to slam.':
+    'Follow the orange ring. When it turns gold, press '+key+' twice to slam inside. Repeat for each hit.';
+  guide.innerHTML='<b>'+title+'</b><span>'+goal+'</span><span><strong>Tiny</strong> · '+tiny+'</span><span><strong>Giant</strong> · '+giant+'</span><strong>Sizes swap automatically · '+(desktop?'WASD to start':'Move joystick to start')+'</strong>';
+}
 function startDuel(){
   if(!arena)arena=buildWatch();
   roaming=true;
@@ -6717,8 +6740,8 @@ function startDuel(){
   document.querySelector('#pauseLayer small').textContent='RATTLEBACK';
   $('zone').textContent='THE CLOCK GARDEN';
   $('hint').style.display='none';feedback=0;
-  $('fightGuide').hidden=false;
-  $('fightGuide').innerHTML='<b>Break all 5 armor plates</b><span>Tiny · Dodge the red lane. Jump over the beetle for double damage.</span><span>Giant · After it stops, get inside the gold ring and '+(desktop?'press Space twice':'tap Jump twice')+'.</span><strong>'+(desktop?'Move with WASD':'Move the joystick')+' to begin</strong>';
+
+  showFieldGuide(true);
 }
 $('boss').onclick=startDuel;
 function endDuel(){
@@ -6732,7 +6755,8 @@ function endDuel(){
   $('result').dataset.outcome=win?'won':'failed';
   const best=Number(readSave('massSwapWatch1')),seconds=Math.ceil(time*10)/10;
   if(win&&(!best||seconds<best))writeSave('massSwapWatch1',String(seconds));
-  $('result').textContent=win?'Rattleback is down! '+seconds+'s · Best '+readSave('massSwapWatch1')+'s':
+  if(win&&b.lives>Number(readSave('watchMedal')))writeSave('watchMedal',String(b.lives));
+  $('result').textContent=win?medalName(b.lives)+' medal · '+seconds+'s · Best '+readSave('massSwapWatch1')+'s':
     'Move sideways when the red lane appears. As Giant, wait for the gold ring before slamming.';
   $('runStats').textContent=(5-b.hp)+'/5 plates · '+b.vaults+' vaults'+(win&&b.lives===3?' · FLAWLESS':'');
   $('retry').textContent='RETRY FIGHT';$('end').style.display='grid';
@@ -6819,12 +6843,12 @@ function duelTick(dt){
   a.rim.material.color.copy(a.glow.color);
   a.stripe.color.setHex(b.timer<.36?0xffe49a:0xff3520);
   $('goal').textContent=b.mode==='ready'?'Move to start':locked||rush?'Dodge sideways!':
-    open&&giant?(d>3.65?'Enter gold ring':desktop?'Space twice!':'Tap Jump twice!'):
-    giant?'Dodge, then slam':'Dodge the beetle';
+    open&&giant?(slamming?'Slamming!':d>3.65?'Enter gold ring':!grounded?(desktop?'Space again!':'Tap SLAM!'):desktop?'Space twice!':'Tap Jump twice!'):
+    giant?'Dodge, then slam':'Dodge until Giant';
   $('score').textContent=b.mode==='ready'?'Read the guide':locked?'Charge in '+b.timer.toFixed(1)+'s':open&&giant?'Slam · '+b.timer.toFixed(1)+'s':b.boost?'Next slam ×2':'Break 5 plates';
   $('clock').textContent='♥'.repeat(b.lives);
-  $('progress').textContent=b.hp+'/5 armor';
-  $('taskfill').style.width=b.hp*20+'%';
+  $('progress').textContent=(5-b.hp)+'/5 broken';
+  $('taskfill').style.width=(5-b.hp)*20+'%';
   if(!b.lives||(!b.hp&&b.mode!=='recoil'))endDuel();
 }
 // Keep the centre of the slam zone visible through the Giant's hat, even in canvas mode.
@@ -7158,9 +7182,10 @@ function loop(t) {
   }
   for (let q of shards) if(q.life>0)debrisStep(q,dt);
   if (state === "play" && !paused) {
-    if(duel?.mode==='ready'){
+    if(roaming&&!$('fightGuide').hidden){
       if(keys.a||keys.d||keys.w||keys.s||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright||Math.hypot(jx,jy)>.08||!grounded){
-        duel.mode='hunt';duel.timer=.88;$('fightGuide').hidden=true;
+        if(duel){duel.mode='hunt';duel.timer=.88}
+        $('fightGuide').hidden=true;
       }else dt=0;
     }
     time += dt;
