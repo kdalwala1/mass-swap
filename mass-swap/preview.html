@@ -1352,6 +1352,39 @@ body:has(#controls.launching) :is(#chaptermap,#zone,#hint,#actionMeter){display:
 #scanner::before{content:"";position:absolute;top:0;bottom:0;width:47%;left:var(--beam);transform:translateX(-50%);background:linear-gradient(90deg,transparent,#d67431,transparent)}
 #scanner.lit{border-color:#85ffca}
 #scanner.lit::before{background:#127953}
+
+@media (orientation:portrait) and (max-width:650px){
+ #menu h1{width:min(70%,31dvh);margin:0 0 1dvh}
+ #menu{padding-bottom:max(2dvh,env(safe-area-inset-bottom));background:linear-gradient(0deg,#082e27 8%,#082e27e8 46%,#082e2766 62%,transparent 76%)}
+ #menu #brief{font-size:clamp(12px,1.8dvh,14px);gap:3px}
+ #menu #chapters{margin-top:8px}
+ @media(max-height:700px){#menu .panel p:last-child{display:none}#menu h1{width:27dvh}}
+}
+
+@media(prefers-reduced-motion:no-preference){
+ #leafPicture .loopLeaf{animation:fallAgain 3.6s ease-in-out infinite}
+ #leafPicture .freeLeaf{animation:driftAway 7s ease-in-out forwards}
+ #leafPicture .vanes{animation:turnMill 12s linear infinite}
+ #leafPicture .breathe{animation:pipNod 3.4s ease-in-out infinite;transform-origin:0 50px}
+ #leafPicture .windUp{animation:tapBeat 3.2s ease-in-out infinite}
+ #leafPicture .unfold{animation:bloomPetals 2s cubic-bezier(.2,.78,.35,1.2) both}
+ #leafPicture .glint{animation:dropWing 1.4s ease-out both}
+ #leafPicture .fireflies{animation:fireTrail 1.1s linear infinite}
+ #leafPicture .pawStep{animation:pawPrint .45s ease-out both}
+ #leafPicture .drizzle{animation:rainSheet 1.7s linear infinite}
+}
+@keyframes fallAgain{0%,100%{transform:translate(0,0) rotate(0)}72%{transform:translate(80px,117px) rotate(270deg)}}
+@keyframes driftAway{0%{transform:translate(0,0)}45%{transform:translate(94px,105px) rotate(275deg)}to{transform:translate(560px,117px) rotate(350deg)}}
+@keyframes turnMill{to{transform:rotate(360deg)}}
+@keyframes pipNod{50%{transform:rotate(-3deg) scale(1.01,.96)}}
+@keyframes tapBeat{0%,10%,21%,100%{transform:translateY(0)}5%,16%{transform:translateY(-7px) rotate(4deg)}}
+@keyframes bloomPetals{from{transform:scale(.18) rotate(-60deg)}to{transform:scale(1)}}
+@keyframes dropWing{from{transform:translate(-80px,-70px) rotate(-65deg)}70%{transform:translate(0,-7px)}85%{transform:translate(0,-16px)}}
+@keyframes fireTrail{to{stroke-dashoffset:-20}}
+@keyframes pawPrint{from{opacity:0;transform:scale(1.5)}}
+@keyframes rainSheet{0%{opacity:0;transform:translate(26px,-65px)}25%,70%{opacity:.9}100%{opacity:0;transform:translate(-14px,35px)}}
+#journal.cinema #filmText{min-height:3em}
+@media(max-width:500px){#journal.cinema #filmText{min-height:4.2em}}
 </style>
   </head>
   <body>
@@ -1410,7 +1443,7 @@ body:has(#controls.launching) :is(#chaptermap,#zone,#hint,#actionMeter){display:
 <dialog id="journal" aria-labelledby="leafTitle">
 <div id="leafPicture"></div><section><small id="folio"></small><h2 id="leafTitle"></h2>
 <p id="leafA"></p><p id="leafB"></p><p id="leafC" aria-live="polite"></p>
-<p id="filmText" aria-live="polite"></p><div id="filmTrack"></div><nav><button id="pageBack">Back</button><button id="pageClose">Skip</button><button id="pageNext">Next</button></nav></section></dialog>
+<p id="filmText" aria-live="polite"></p><div id="filmTrack"></div><nav><button id="reel" hidden>Watch intro</button><button id="pageBack">Back</button><button id="pageClose">Skip</button><button id="pageNext">Next</button></nav></section></dialog>
 <div id="storyBeat" hidden role="status"><b></b><span></span></div>
     <div id="menu">
       <section class="panel">
@@ -3165,7 +3198,7 @@ function beginPlay() {
     guide.innerHTML='<b>'+goals[5].split(" · ")[0]+' in 6 steps</b><span>Follow the arrow. Size swaps are automatic.</span><span><strong>First</strong> · '+missionStep()+'</span><span><strong>Next</strong> · '+(chapter===3?"Shoot both pins, then tip the mug":goals[1].split(" · ")[0])+' as Giant to open the crossing.</span><strong>'+(desktop?'Move with WASD':'Move the joystick')+' to start the timer</strong>'+(records[chapter]?'<span>♛ Glide through the hoop, slam a barrier and avoid beetle penalties.</span>':'');
   }
   if(searching()){
-    $("fightGuide").innerHTML="<b>Two taps for Pip</b><span>Every night we tap twice to say “I’m here.” Pip is missing. His bell fell by the books. If I ring it, will he answer?</span><span><strong>First</strong> · "+trailHint(0)+"</span><span>Follow the arrow. Your size changes automatically.</span><strong>"+(desktop?"Move with WASD":"Move the joystick")+" to start</strong>";
+    $("fightGuide").innerHTML="<b>Two taps for Pip</b><span>Pip and I have a signal. Two taps mean “I’m here.” If I ring his bell twice, will he answer?</span><span><strong>First</strong> · "+trailHint(0)+"</span><span>Follow the arrow. Your size changes automatically.</span><strong>"+(desktop?"Move with WASD":"Move the joystick")+" to start</strong>";
   }
   if(!journey.point&&!seenScenes.has(journey.area)){openLeaf(journey.area);return}
   if (matchMedia("(pointer:fine)").matches && !document.pointerLockElement && navigator.userActivation?.isActive) {
@@ -4223,11 +4256,36 @@ let journey=loadJourney();
 // Paper cutouts share one palette and silhouettes across the eight spreads.
 // A continuous paper theatre shot followed by a cut to the desk.
 function prologue(repeat,cat,dial,sun){
+  const placeEye=x=>`<g transform="translate(${x} 0)"><ellipse rx="18" ry="23" fill="#ffce64"/><ellipse rx="13" ry="21" fill="#15192b"/><circle cx="-6" cy="-9" r="5" fill="#fff5ce"/></g>`;
   return `<svg viewBox="0 0 600 300" aria-hidden="true" width="100%" xmlns="http://www.w3.org/2000/svg">
   <defs>
   <linearGradient id="sunset" x2="0" y2="1"><stop stop-color="#ee7860"/><stop offset=".68" stop-color="#ffdb8b"/></linearGradient>
   <linearGradient id="flood" x2="0" y2="1"><stop stop-color="#182443"/><stop offset="1" stop-color="#317880"/></linearGradient>
   </defs>
+  <g id="firstNight">
+    <rect width="600" height="300" fill="#0d1931"/>
+    <path fill="#673938" d="M0 205L600 170V300H0Z"/>
+    <path fill="#b36440" d="M0 211L223 194L498 300H0Z"/>
+    <path fill="#ffc87d" opacity=".47" d="M0 218L120 199L392 300H0Z"/>
+    <g id="kitten"><path d="M-78 -8L-83 -74L-40 -46Q0 -62 36 -43L82 -77L77 -11Q88 47 0 50Q-83 50 -78 -8Z" fill="#99432e"/>
+    <path d="M-75 -60l7 38 20 -15M73 -60l-5 40-20-17" fill="#ed9763"/>
+    <path d="M-22 -49l12 17 3 -20 9 29 8 -27 3 18 12 -16" fill="#5c2d33"/>
+    <g id="nightEyes">
+    ${repeat(2,i=>placeEye(i?30:-30))}
+    </g>
+    <ellipse cy="24" rx="31" ry="17" fill="#ffc483"/><path d="M-9 15H9L0 23Z" fill="#5c2d33"/>
+    <path d="M-35 24l-60 -9m60 16 -55 6M35 24l60 -9M35 31l55 6" stroke="#ffba75" stroke-width="2"/>
+    </g>
+    <g id="littlePaw"><path d="M-24 -12Q-39 8 -6 13L38 -3L25 -38Z" fill="#d96a37"/>
+    <ellipse rx="29" ry="15" fill="#ffe0ac"/><path d="M-13 6v7M0 6v8" stroke="#db9763" stroke-width="3"/></g>
+    <path fill="#582e33" d="M0 0H600V60L0 90Z M531 43H600V209H544Z"/>
+    <path fill="#296e70" d="M0 0H600V37L0 69Z"/>
+    <path fill="none" stroke="#ffd675" stroke-width="4" stroke-dasharray="9 6" d="M0 58L600 26"/>
+    <g id="tapHand"><path d="M-200 -42L-82 -35Q-48 -62 -14 -39L25 -21Q39 -17 34 -5Q28 5 16 -1L-12 -11Q-1 9 -30 6L-200 -7" fill="#ffb26b"/>
+    <path d="M-200 -60H-75V8H-200" fill="#168473"/><path d="M-84 -60V7" stroke="#ffce61" stroke-width="8"/></g>
+    <g id="tapRings" fill="none" stroke="#ffe8a1" stroke-width="2"><ellipse rx="52" ry="11"/><ellipse rx="73" ry="17"/></g>
+    ${repeat(26,i=>'<circle cx="'+i*83%600+'" cy="'+(i*43%240+40)+'" r="'+(i%3+1)+'" fill="#ffe596" opacity=".3"/>')}
+  </g>
   <g id="lens">
   <rect width="600" height="300" fill="url(#sunset)"/>
   <g transform="translate(417 110)">${sun}</g>
@@ -4245,6 +4303,48 @@ function prologue(repeat,cat,dial,sun){
   <g transform="translate(418 165)"><g id="pipLeap">${cat.replace('<path d="M31','<path id="tailTip" d="M31').replace('<ellipse cx="-22"','<g id="pipEyes"><ellipse cx="-22"').replace('<path d="M-6 -24','</g><path d="M-6 -24')}</g></g>
   <g id="rainCurtain">${repeat(90,i=>'<path d="M'+(i*71%668)+' '+(i*53%410-110)+'l-6 16" stroke="#c1edff" stroke-width="2" opacity=".56"/>')}</g>
   <path d="M0 170Q53 180 69 258Q90 208 126 215L96 263Q300 240 530 265Q492 237 491 204Q535 221 544 249Q558 165 600 163V300H0" fill="#0c2934"/>
+  </g>
+  <g id="chase">
+    <rect width="600" height="300" fill="url(#flood)"/>
+    <g id="hills">
+      <path d="M0 95Q110 31 234 113T498 106T910 86V300H0" fill="#337574"/>
+      ${repeat(16,i=>'<path d="M'+(i*69)+' 87l-39 107h78Z" fill="#1d5059"/>')}
+      <path d="M0 189Q200 114 407 165T900 136V300H0" fill="#122e43"/>
+      ${repeat(42,i=>'<circle cx="'+i*271%850+'" cy="'+(i*37%150+28)+'" r="2" fill="#ffe8ae"/>')}
+    </g>
+    <g id="streaks">${repeat(64,i=>'<path d="M'+i*197%710+' '+(i*37%340-85)+'l-10 23" stroke="#aff4ff" opacity=".42" stroke-width="2"/>')}</g>
+    <g id="windowRail" fill="#9e5b44"><path d="M40 0H66V250H40ZM440 0H466V250H440ZM840 0H866V250H840ZM0 69H1100V84H0Z"/><path d="M0 69H1100" stroke="#ffc783" stroke-width="5"/></g>
+    <path d="M0 209L600 209V300H0Z" fill="#ab6040"/><path d="M0 207H600V269H0Z" fill="#ecac69"/>
+    <g id="grain">${repeat(40,i=>'<path d="M'+(i*137%1280)+' '+(211+i*17%52)+'h'+(25+i%6*11)+'" stroke="#864a35" stroke-width="2" opacity=".42"/>')}</g>
+    <ellipse id="heroFeet" cx="116" cy="245" rx="53" ry="10" fill="#703c32" opacity=".5"/>
+    <g id="sproutKid">
+      <path d="M-31 0v-11q15 -26 26 0V0ZM6 0v-11q9 -23 30 1V0Z" fill="#713822"/>
+      <path d="M-30 -11Q-39 -57 1 -67Q35 -61 35 -11Z" fill="#087d75"/>
+      <circle cx="25" cy="-26" r="4" fill="#ffe282"/>
+      <path d="M-35 -54q31 17 72 -1l-5 15q-36 14 -69 -4Z" fill="#de312b"/>
+      <path d="M-28 -49q-35 19 -50 -6q19 6 46 -5Z" fill="#ff5036"/>
+      <g id="kidHead"><ellipse cy="-80" rx="49" ry="38" fill="#ffc383"/>
+      <path d="M-51 -97v26l20 7 5-30 12 10 15-17Z" fill="#62322c"/>
+      <ellipse cx="15" cy="-77" rx="6" ry="10" fill="#162537"/><circle cx="17" cy="-81" r="2" fill="white"/>
+      <ellipse cx="42" cy="-77" rx="4" ry="8" fill="#162537"/><circle cx="30" cy="-61" r="5" fill="#743329"/>
+      <path d="M-66 -101Q-12 -171 62 -101Q3 -87 -66 -101Z" fill="#ef4b28"/>
+      <path d="M-66 -101Q0 -82 62 -101" stroke="#ffcd84" stroke-width="7" fill="none"/>
+      <path d="M-4 -135q-33 -2 -32 -22q20 -3 32 22q9 -29 33 -30q-5 26 -33 30" fill="#98cc44"/>
+      <g fill="#ffe4a3"><ellipse cx="-31" cy="-112" rx="10" ry="6"/><ellipse cx="8" cy="-123" rx="10" ry="6"/><ellipse cx="37" cy="-109" rx="6" ry="4"/></g></g>
+    </g>
+    <g id="runningClip"><path d="M-30 0H27a12 12 0 0 0 0 -24H-25a8 8 0 0 0 0 16h45q8 0 4 -8H-13" stroke="#ffda6c" stroke-width="5" stroke-linecap="round" fill="none"/></g>
+    <ellipse id="catShadow" cy="245" rx="61" ry="9" fill="#713932" opacity=".58"/>
+    <g id="runner">
+      <path id="runTail" d="M-32 0Q-81 20 -103 -34" fill="none" stroke="#df6a34" stroke-width="17" stroke-linecap="round"/>
+      ${repeat(4,i=>'<g id="leg'+i+'"><path fill="'+(i<2?'#bb502d':'#f98a3d')+'" d="M-10 0Q-11 -12 8 -5L9 17L4 34H-7L-5 18Z"/><ellipse cx="4" cy="34" rx="12" ry="6" fill="#ffedba"/></g>')}
+      <ellipse rx="51" ry="24" fill="#f68a3e"/><path d="M-28 -20l9 14 5-17 9 14 6-15" fill="#be502b"/>
+      <g id="runHead"><path d="M-30 -14L-33 -39L-10 -28L9 -28L25 -40L30 -9Q45 23 4 26Q-31 25 -30 -14" fill="#ffab52"/>
+      <ellipse cx="22" cy="10" rx="17" ry="12" fill="#fff2c4"/>
+      <ellipse cx="14" cy="-6" rx="5" ry="8" fill="#132c35"/><circle cx="16" cy="-9" r="2" fill="white"/>
+      <path d="M29 2H40L34 8Z" fill="#662e31"/><path d="M-28 13l35 10" stroke="#097671" stroke-width="8"/>
+      <circle id="pendant" cx="-6" cy="28" r="6" fill="#ffe474"/></g>
+    </g>
+    <g id="lostBell"><circle cy="-16" r="6" fill="none" stroke="#ffd34b" stroke-width="3"/><circle r="15" fill="#ffbc3b"/><path d="M-15 0H15M0 5V15" stroke="#913d2e" stroke-width="2"/><circle cy="6" r="3" fill="#77332a"/></g>
   </g>
   <g id="underKeys"><rect width="600" height="300" fill="#173947"/>
   <path d="M0 156h600v144H0" fill="#da8c51"/>
@@ -4265,51 +4365,98 @@ function startFilm(){
   journal.classList.add("cinema");
   $("leafPicture").innerHTML=paperScene(0,true);
   const lines=[
-    [0,"Tomorrow we move. Our new flat has no garden."],
-    [3.5,"I wanted one last afternoon with Pip. So I jammed the garden clock."],
-    [8,"Tick. I shrink. Tock. I grow. The same minute of rain keeps falling."],
-    [12.9,"Pip chased the clip. His bell rolled back to me. Pip didn’t."]
+    [0,"Pip spent his first night under my bed. I tapped twice on the floor."],
+    [4.3,"Two little taps came back. Ever since, that’s meant “I’m here.”"],
+    [8,"Tomorrow we move. I wanted one more afternoon in our garden."],
+    [12,"So I jammed the clock with a paperclip."],
+    [15,"Tick. I shrank. Tock. I grew. The clock spat the clip across my desk."],
+    [19.5,"The clip bounced back. Pip went right through the open window."],
+    [23,"His bell rolled back to me. Pip didn’t."]
   ];
   const set=(id,value)=>$(id).setAttribute("transform",value);
   const begin=performance.now();
-  let caption=-1,bellSound=0;
+  let caption=-1,lastCue=-1;
+  const cues=[2.65,3.16,5.3,5.84,12.95,14.8,16.32,17.52,18.8,21.55,22.07,24.35,24.88];
   function draw(now){
-    const t=Math.min(18,(now-begin)*.001);
+    const t=Math.max(0,Math.min(27,(now-begin)*.001));
     const ramp=(a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
     function ease(a,b){const x=ramp(a,b);return x*x*(3-2*x)}
-    const zoom=ease(2.9,5.2)-ease(8.5,10.6),pop=ease(7.4,7.55)-ease(7.55,7.94);
-    const scale=1.38+.42*zoom+.15*ease(10,13);
-    const x=411-230*zoom;
-    set("lens","translate(300 150) scale("+scale+") translate("+(-x)+" -149)");
-    set("tailTip","rotate("+(11*Math.sin(t*3))+" 36 32)");
-    set("pipLeap","translate(0 "+(-22*pop)+") rotate("+(5*Math.sin(t*2))+" 0 50)");
-    set("pipEyes","translate(0 -35) scale(1 "+(t%3.2<.15?.09:1)+") translate(0 35)");
-    set("hands","rotate("+(Math.floor(Math.min(6,t))*6+Math.sin(t*53)*4*zoom+ease(7.3,9.6)*1080)+")");
-    const drop=ease(4.8,6.2),fly=ease(7.45,8.4);
-    set("looseClip","translate("+(-170+165*drop+720*fly)+" "+(-140+120*drop-65*Math.sin(fly*3.14))+") rotate("+(-70+94*drop+660*fly)+")");
-    $("shockHalo").style.opacity=pop;
-    set("shockHalo","scale("+(.22+1.9*ramp(7.4,7.94))+")");
-    $("shadowSky").style.opacity=ease(7.6,10)*.87;
-    $("rainCurtain").style.opacity=ease(8,9);
-    set("rainCurtain","translate("+(-35*(t%.35)/.35)+" "+(94*(t%.35)/.35)+")");
-    $("underKeys").style.opacity=ease(12.5,13);
-    const beat=Math.max(0,1-Math.abs(t-14.2)*3,1-Math.abs(t-15.2)*3);
-    set("deskBell","translate(334 207) rotate("+(-12+28*beat)+")");
-    $("bellEcho").style.opacity=beat;
-    const i=t>=12.9?3:t>=8?2:t>=3.5?1:0;
-    if(bellSound<2&&t>=14.2+bellSound){
-      bellSound++;if(!muted&&ac?.state==="running")tone(1200,800,.32,.1);
+    const pulse=(when,d=.18)=>Math.max(0,1-Math.abs(t-when)/d);
+    const move=(x,y)=>"translate("+x+" "+y+")";
+    const visible=(id,alpha)=>{const el=$(id);el.style.display=alpha<=0?"none":"";el.style.opacity=alpha};
+    visible("firstNight",1-ease(7.4,8.1));
+    visible("lens",ease(7.4,8.1)-ease(15.42,15.85));
+    visible("chase",ease(15.42,15.85)-ease(22.5,23.02));
+    visible("underKeys",ease(22.5,23.02));
+    if(t<8.1){
+      const hand=pulse(2.65)+pulse(3.16),paw=pulse(5.3)+pulse(5.84);
+      set("firstNight",move(300,150)+" scale("+(1+.11*ease(0,7.5))+") translate(-300 -150)");
+      set("kitten",move(406-46*ease(3.4,5),147+6*ease(3.4,5)+2*Math.sin(t*4)));
+      set("nightEyes","scale(1 "+(1-.96*(pulse(1.94,.12)+pulse(4.54,.14)))+")");
+      set("tapHand",move(-46+171*ease(.5,2),224+16*hand)+" rotate("+(-7+14*hand)+")");
+      set("littlePaw",move(402-88*ease(4,5.1),182+21*ease(4,5.1)+13*paw));
+      visible("littlePaw",ease(4,4.5));
+      const phase=t<4?hand:paw;
+      set("tapRings",move(t<4?151:312,t<4?243:228)+" scale("+(1.3-phase*.68)+")");
+      visible("tapRings",phase);
     }
-    if(caption!==i){
-      caption=i;$("filmText").textContent=lines[i][1];
-      if(i>0)sound(["","switch","grow","collect"][i]);
+    if(t>=7.4&&t<15.86){
+      const zoom=ease(10.2,12.3)-ease(14.55,15.73),pop=pulse(14.86,.25);
+      const scale=1.28+.43*zoom,x=361-179*zoom-58*ease(14.6,15.72);
+      set("lens","translate(300 150) scale("+scale+") translate("+(-x)+" -149)");
+      set("tailTip","rotate("+(16*Math.sin(t*3))+" 36 32)");
+      set("pipLeap",move(0,-22*pop)+" rotate("+(5*Math.sin(t*2))+" 0 50)");
+      set("pipEyes","translate(0 -35) scale(1 "+(1-.96*pulse(9.18,.12))+") translate(0 35)");
+      set("hands","rotate("+(Math.floor(Math.min(5,t-8))*6+Math.sin(t*53)*4*zoom+ease(14.4,15.8)*750)+")");
+      const drop=ease(11.7,13),fly=ease(14.64,15.8);
+      set("looseClip",move(-170+165*drop+420*fly,-140+120*drop-65*Math.sin(fly*Math.PI))+" rotate("+(-70+94*drop+660*fly)+")");
+      visible("shockHalo",pop);set("shockHalo","scale("+(.22+1.9*ramp(14.6,15.15))+")");
+      visible("shadowSky",ease(14.35,15.5)*.87);visible("rainCurtain",ease(14.7,15.44));
+      set("rainCurtain",move(-35*(t%.35)/.35,94*(t%.35)/.35));
     }
-    $("filmTrack").style.transform="scaleX("+t/18+")";
-    if(t<18)filmFrame=requestAnimationFrame(draw);
+    if(t>=15.42&&t<23.02){
+      const travel=ease(18.2,22.2);
+      set("hills",move(-180*travel,0));set("windowRail",move(-394*travel,0));
+      set("grain",move(-650*travel,0));set("streaks",move(-24*(t%.36)/.36,78*(t%.36)/.36));
+      const size=.83-.55*ease(16.22,16.55)+1.14*ease(17.45,17.9)-1.16*ease(18.7,19.1);
+      set("sproutKid",move(116-650*travel,244)+" scale("+size+")");
+      set("heroFeet",move(116-650*travel,245)+" scale("+size+") translate(-116 -245)");
+      set("kidHead","rotate("+(-11+21*ease(16.4,17.7))+" 0 -56)");
+      const clip=ease(15.54,17.53),skip=ease(18.45,20.1),bounce=ease(20.1,21.25);
+      set("runningClip",move(-55+491*clip+122*skip-640*bounce,80+140*clip-93*Math.abs(Math.sin(Math.PI*skip))-53*Math.abs(Math.sin(2*Math.PI*bounce)))+" rotate("+(825*clip+650*skip-850*bounce)+")");
+      const gait=(t-18.62)*12,run=ease(18.32,18.86),leap=ease(20.4,21.1)-ease(21.1,21.75);
+      const x=-150+399*ease(17.65,19)+520*ease(19.5,22.3),y=206-13*run*Math.abs(Math.sin(gait))-95*leap;
+      set("runner",move(x,y)+" rotate("+(-13*leap)+")");
+      set("catShadow",move(x,0));visible("catShadow",1-.75*leap);
+      set("runHead",move(46,-17)+" rotate("+(-12+12*run+4*Math.sin(gait))+")");
+      set("runTail","rotate("+(17*Math.sin(gait*.5))+" -32 0)");
+      for(let k=0;k<4;k++){
+        const angle=(k%2?1:-1)*(48*Math.sin(gait+k%2)*run*(k<2?-1:1)-56*leap);
+        set("leg"+k,move(k%2?32:-32,4)+" rotate("+angle+")");
+      }
+      const fall=ramp(20.78,21.55),roll=ease(21.55,22.95);
+      visible("pendant",t<20.78?1:0);visible("lostBell",t>=20.78?1:0);
+      set("lostBell",move(515+44*fall-315*roll,131+98*fall*fall-38*Math.abs(Math.sin(roll*6.28))*(1-roll))+" rotate("+(110*fall-680*roll)+")");
+    }
+    if(t>=22.5){
+      const beat=pulse(24.35,.33)+pulse(24.88,.33),roll=ease(22.53,24.15);
+      set("deskBell",move(611-277*roll,207-17*Math.abs(Math.sin(roll*6.28))*(1-roll))+" rotate("+(-12+28*beat+180*(1-roll))+")");
+      visible("bellEcho",beat);
+    }
+    for(let j=0;j<cues.length;j++)if(lastCue<j&&t>=cues[j]){
+      lastCue=j;
+      if(t-cues[j]>.25||muted||ac?.state!=="running")continue;
+      if(j<4)tone(j<2?285:435,115,.11,.16,"triangle");
+      else if(j>=9)tone(1150,800,.29,.085);
+      else sound(["switch","rock","shrink","grow","shrink"][j-4]);
+    }
+    let i=0;while(i+1<lines.length&&t>=lines[i+1][0])i++;
+    if(caption!==i){caption=i;$("filmText").textContent=lines[i][1]}
+    $("filmTrack").style.transform="scaleX("+t/27+")";
+    if(t<27)filmFrame=requestAnimationFrame(draw);
   }
   draw(begin);
 }
-
 function paperScene(n,film=false){
   const repeat=(k,fn)=>Array.from({length:k},(_,i)=>fn(i)).join("");
   const place=(x,y,s,art)=>'<g transform="translate('+x+' '+y+') scale('+s+')">'+art+'</g>';
@@ -4334,19 +4481,21 @@ function paperScene(n,film=false){
     <ellipse cy="-14" rx="62" ry="52" fill="#bd422a"/><path d="M-57 -20Q-58 -60 0 -66Q55 -63 57 -20" fill="#fc7440"/>
     ${n===6?repeat(5,i=>'<rect x="'+(-43+18*i)+'" y="-50" width="14" height="39" rx="5" fill="#ffc454" stroke="#864528" stroke-width="2"/>'):''}
     <rect x="-42" y="-13" width="84" height="57" rx="28" fill="#153641"/><g fill="#fff2a4"><circle cx="20" cy="10" r="7"/><circle cx="-20" cy="10" r="7"/></g>`;
-  const flower='<path d="M0 0V170" stroke="#225948" stroke-width="13"/>'+repeat(8,i=>'<ellipse cy="-40" rx="19" ry="35" fill="'+(i%2?'#fa7880':'#ffac99')+'" transform="rotate('+45*i+')"/>')+'<circle r="27" fill="#ffdb73"/>';
-  const mill='<path d="M-35 126L-20 0H20L35 126" fill="#ffdd94"/><path d="M-34 4L0 -38L34 4" fill="#bc4836"/>'+repeat(4,i=>'<path d="M0 0L0 -90H24L12 -20Z" transform="rotate('+(45+90*i)+')" fill="#fff1cb" stroke="#784831" stroke-width="3"/>')+'<circle r="10" fill="#ca653d"/>';
+  const flower='<path d="M0 0V170" stroke="#225948" stroke-width="13"/><g class="unfold">'+repeat(8,i=>'<ellipse cy="-40" rx="19" ry="35" fill="'+(i%2?'#fa7880':'#ffac99')+'" transform="rotate('+45*i+')"/>')+'<circle r="27" fill="#ffdb73"/></g>';
+  const mill='<path d="M-35 126L-20 0H20L35 126" fill="#ffdd94"/><path d="M-34 4L0 -38L34 4" fill="#bc4836"/><g class="vanes">'+repeat(4,i=>'<path d="M0 0L0 -90H24L12 -20Z" transform="rotate('+(45+90*i)+')" fill="#fff1cb" stroke="#784831" stroke-width="3"/>')+'</g><circle r="10" fill="#ca653d"/>';
   const roof='<path d="M-120 140V0H120V140" fill="#8e452c"/><path d="M-145 10L-74 -38H77L145 10Z" fill="#eb7140"/><path d="M-148 10h295" stroke="#ffd38b" stroke-width="8"/>';
   const wing='<path d="M0 0Q-32 -75 73 -68Q139 -38 0 0Z" fill="#ffc15e" stroke="#9f592e" stroke-width="6"/><path d="M0 0L74 -56M30 -24L32 -57M49 -37L83 -33" stroke="#9f592e" stroke-width="4"/>';
+  const pet='<g class="breathe">'+cat+'</g>';
+  const watchBug='<g class="windUp">'+bug+'</g>';
   const props=[
     place(201,142,1.03,dial)+'<path d="M193 60l-40 68q-15 20 4 31t31 -8l31 -56q7 -15 -8 -18q-7 -1 -14 12l-23 41" stroke="#ed9c56" stroke-width="8" fill="none" stroke-linecap="round"/>'+place(428,182,1.05,cat),
-    '<rect x="139" y="126" width="206" height="100" rx="14" fill="#bd5131"/><path d="M139 158h206v35H139Z" fill="#ffd17c"/><rect x="124" y="110" width="231" height="24" rx="10" fill="#ffdd8a" transform="rotate(-9 124 110)"/>'+repeat(3,i=>place(375+61*i,206-40*i,.81,'<ellipse rx="19" ry="13" fill="#fff0bd"/><circle cx="-16" cy="-17" r="6" fill="#fff0bd"/><circle cy="-22" r="7" fill="#fff0bd"/><circle cx="16" cy="-17" r="6" fill="#fff0bd"/>')),
-    place(312,207,1,roof)+place(311,119,.87,cat),
-    place(173,119,.96,mill)+place(372,175,.97,cat)+place(420,216,.62,wing),
-    place(168,147,.74,mill)+'<path d="M252 201Q361 39 506 134" stroke="#ffe991" stroke-width="5" stroke-dasharray="1 19" stroke-linecap="round" fill="none"/>'+place(410,206,.68,cat),
-    place(302,125,1.26,flower)+place(153,207,.56,cat),
-    place(300,154,1.24,dial)+place(301,172,1.04,bug),
-    place(170,225,.62,roof)+place(306,178,1.04,cat)+place(417,202,.48,bug)
+    '<rect x="139" y="126" width="206" height="100" rx="14" fill="#bd5131"/><path d="M139 158h206v35H139Z" fill="#ffd17c"/><rect x="124" y="110" width="231" height="24" rx="10" fill="#ffdd8a" transform="rotate(-9 124 110)"/>'+repeat(3,i=>place(375+61*i,206-40*i,.81,'<g class="pawStep" style="animation-delay:'+(.48*i)+'s"><ellipse rx="19" ry="13" fill="#fff0bd"/><circle cx="-16" cy="-17" r="6" fill="#fff0bd"/><circle cy="-22" r="7" fill="#fff0bd"/><circle cx="16" cy="-17" r="6" fill="#fff0bd"/></g>')),
+    place(312,207,1,roof)+place(311,119,.87,pet),
+    place(173,119,.96,mill)+place(372,175,.97,pet)+place(420,216,.62,'<g class="glint">'+wing+'</g>'),
+    place(168,147,.74,mill)+'<path d="M252 201Q361 39 506 134" stroke="#ffe991" stroke-width="5" class="fireflies" stroke-dasharray="1 19" stroke-linecap="round" fill="none"/>'+place(410,206,.68,pet),
+    place(302,125,1.26,flower)+place(153,207,.56,pet),
+    place(300,154,1.24,dial)+place(301,172,1.04,watchBug),
+    place(170,225,.62,roof)+place(306,178,1.04,pet)+place(417,202,.48,watchBug)
   ];
   const night=n>=2&&n<=6;
   return `<svg viewBox="0 0 600 268" width="100%" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -4357,46 +4506,47 @@ function paperScene(n,film=false){
   <path d="M0 149Q160 111 266 182T600 128V268H0" fill="#1c5754"/>
   <path d="M0 224Q300 178 600 224V268H0" fill="#143d42"/>
   ${props[n]}
-  ${n<5?repeat(30,i=>'<path d="M'+(i*191%600)+' '+(i*43%243)+'l-6 15" stroke="#d3fff4" opacity=".32" stroke-width="2"/>'):''}
-  <path d="M0 163Q50 181 56 238Q86 189 116 202L92 251Q275 213 503 246Q486 203 467 195Q526 199 540 235Q541 182 600 159V268H0" fill="#102f35"/>
+  ${n===2||n===7?'<g transform="translate(87 98)"><g class="'+(n===2?'loopLeaf':'freeLeaf')+'"><path d="M-19 -5Q6 -24 22 6Q2 19 -19 -5" fill="#ff542c"/><path d="M-25 -7L15 4" stroke="#ffe49a" stroke-width="2"/></g></g>':''}
+  <g class="drizzle">${n<5?repeat(30,i=>'<path d="M'+(i*191%600)+' '+(i*43%243)+'l-6 15" stroke="#d3fff4" opacity=".32" stroke-width="2"/>'):''}
+  </g><path d="M0 163Q50 181 56 238Q86 189 116 202L92 251Q275 213 503 246Q486 203 467 195Q526 199 540 235Q541 182 600 159V268H0" fill="#102f35"/>
   ${repeat(20,i=>'<circle cx="'+(i*223%600)+'" cy="'+(231+i*19%36)+'" r="'+(2+i%4)+'" fill="#ffc670"/>')}</svg>`;
 }
 // Pip's journal follows the journey order. The last page is an epilogue.
 const leaves=[
  ["One more afternoon",
-  "Tomorrow we move. Our new flat has no garden. I wanted one more afternoon here with Pip, so I jammed the garden clock with a paperclip.",
-  "The clip flew loose. Each tick steals my size, each tock gives it back tenfold. Outside, the same minute of rain keeps falling.",
-  "Pip ran after the clip. All I found was his bell and a trail of wet paw prints."],
+  "On Pip’s first night, he hid under my bed. I tapped twice on the floor. A ginger paw tapped back. Our way of saying “I’m here.”",
+  "Tomorrow we move. I wanted one last afternoon in our garden, so I jammed the clock with a paperclip. Tick. I shrank. Tock. I grew.",
+  "The clip flew loose. Pip went after it. Only his bell rolled back."],
  ["The biscuit thief",
-  "The ant followed Pip’s scent into a packing box. I followed the ant. Neither of us expected the drop into a bowl of flour.",
-  "Pip’s paw prints cross the kitchen counter. They stop at the biscuit tin. He’s always used it as a shortcut to the garden.",
-  "First, a sugar cube. Pip knows the sound of the mixer."],
- ["Two taps",
-  "I lift the lid. No Pip. I tap out our bedtime signal on the tin. Twice, just like I did with his bell. This time I hear the answer through the rain.",
-  "Tap. Tap. Across the flooded garden, a wet ginger paw drums on the cottage roof. The little bridge is gone.",
-  "Hang on, Pip. I can grow big enough to reach you."],
- ["The thing in his teeth",
-  "Pip climbs inside my scarf. When he finally opens his mouth, a tiny brass wing falls into my palm. I know those dents. I made them.",
-  "It belongs to Rattleback, the beetle who winds the garden clock. He used to ride on Pip’s back. Where is he now?",
-  "The orchard mill powers the clock. We’ll start there."],
- ["A message in the dark",
-  "The mill turns. Its belt jerks twice, stops, then jerks twice again. Pip pricks up his ears. Someone else knows our game.",
-  "A trail of fireflies spills from the gears. They hover over three cold moonstones, waiting for a little light.",
-  "If we light the beacon, we can follow them."],
- ["Eight empty places",
-  "The beacon shines through the rain. Below us, the great pink flower that lifts the clock above the valley is folded tight.",
-  "Eight little hollows in its stem. Eight seeds scattered by the flood. Pip noses the first trail, then looks back at me.",
-  "Bring them home. The flower will carry us up."],
- ["The last spring",
-  "Rattleback is still winding. My paperclip bent the spring, and five brass plates have snapped shut around his wings. Every tick drags him into another charge.",
-  "I raise my hand. He taps the clock face twice.",
-  "“I’m here too.” Break the plates. Set him free."],
- ["Tomorrow",
-  "The last plate falls. I fit the little brass wing back into place. Rattleback waits beside the clock hand. I could still keep this afternoon.",
-  "Pip puts his paw over my finger. Together we push the hand forward one minute. The rain stops. For once, I stay exactly my size.",
-  "That night, in a room full of boxes, I tap the bedframe twice."]
+  "I followed the ant into a packing box. We landed in a bowl of flour. Someone with four small feet had been here first.",
+  "Pip’s prints lead to the biscuit tin. Beside them runs a second trail. Six tiny dents in the flour, like a little fork walking on tiptoe.",
+  "Pip always comes running when the mixer starts. Where’s the sugar?"],
+ ["One minute of rain",
+  "Two taps on the biscuit tin. Two taps from the cottage roof. Pip! He’s waving a wet paw at me across the stream.",
+  "A red leaf goes over the waterfall. The clock clicks backwards. The same leaf falls again. The rain keeps repeating, but the water keeps rising.",
+  "The bridge is gone. I’ll have to build a crossing before the water reaches Pip."],
+ ["What Pip carried",
+  "I tuck Pip into my scarf. He spits a brass wing into my hand. Six little dents. Of course. Rattleback, the clock beetle.",
+  "Every night he’d ride upstairs on Pip’s back. When we tapped goodnight, I’d hear a second, fainter pair of taps. I thought it was an echo.",
+  "Pip pulls me toward the orchard mill. Its belt runs all the way to the clock."],
+ ["The third voice",
+  "As the mill starts up, the belt knocks twice against the wood. I tap back. Two more knocks, so hard the apples shake.",
+  "Rattleback’s alive. He’s calling down the belt. It disappears into the dark, but the fireflies gather around three cold moonstones.",
+  "Light the stones and wake the beacon. Let’s see where the belt goes."],
+ ["The last lift",
+  "The beacon lights up the valley. The clock hangs high above a folded pink flower. We used to ride it up to feed Rattleback a drop of honey.",
+  "The flood washed all eight seeds out of their little beds. Pip digs at an empty one, then looks at me.",
+  "Find eight seeds and return to the flower. When it opens, we ride."],
+ ["Between the teeth",
+  "Rattleback charges straight at us. Pip stands his ground. Just before the beetle hits, I hear it. Tap. Tap.",
+  "My clip bent the spring. Five plates snapped shut over his wings. Every tick winds him up and fires him forward. He’s been trying to warn us.",
+  "I’ll build tools from the things we brought. Hit the plates. Free our friend."],
+ ["The first night",
+  "The fifth plate gives way. I put the brass wing back. Rattleback takes my finger in two tiny feet and guides it to the minute hand.",
+  "I let the afternoon go. The red leaf tumbles over the falls. This time it floats away.",
+  "That night, in our new flat, I’m the one who can’t sleep. From under the bed comes a soft tap. Then another. My turn."]
 ];
-const reply="Two taps come from under the blanket. Then two very small ones from inside my pocket.";
+const reply="Pip climbs onto my pillow. From the pocket of my packed coat come two very small taps. All three of us made it home.";
 const journal=$("journal");
 let pageIndex=0,reading=false,knocks=0;
 const seenScenes=new Set();
@@ -4411,6 +4561,7 @@ function showLeaf(n){
   $("leafB").textContent=b;
   $("leafC").textContent=c;
   $("leafPicture").innerHTML=paperScene(n);
+  $("reel").hidden=!reading||n!==0;
   $("pageBack").hidden=!reading||n===0;
   $("pageClose").textContent=reading?"Close":"Skip";
   $("pageNext").textContent=n===7?"Tap twice":reading?(n<furthest?"Next page":"Close book"):["Answer Pip","Follow the prints","Reach the roof","Start the mill","Light the beacon","Find the seeds","Build weapons"][n];
@@ -4442,6 +4593,11 @@ function closeLeaf(){
   }
 }
 $("openBook").onclick=()=>openLeaf(0,true);
+$("reel").onclick=()=>{
+  $("reel").hidden=true;
+  startFilm();
+  $("pageNext").focus({preventScroll:true});
+};
 $("pageClose").onclick=closeLeaf;
 journal.oncancel=e=>{e.preventDefault();closeLeaf()};
 $("pageBack").onclick=()=>showLeaf(pageIndex-1);
@@ -4481,7 +4637,7 @@ function storyMenu(){
   brief.replaceChildren();
   const line=document.createElement("strong");line.textContent=checkpointName();
   brief.append(line,document.createTextNode(ended?"Pip and Rattleback are safe. Play again and keep your records.":journey.point?.step===0?trailHint(journey.point.clue):journey.point?"Next up · "+(journey.point.mugFree?"Tip the mug as Giant":goals[journey.point.step].replace(" · "," as ")):[
-    "Tomorrow we move. I stopped the clock to keep Pip here a little longer. Now all I can hear is his bell.",
+    "I stopped the clock for one last afternoon with Pip. Now his bell is ringing, and he’s gone.",
     "Follow Pip’s prints to the biscuit tin.","Cross the flooded garden to rescue Pip.","Start the orchard mill to trace the broken wing.",
     "Light the beacon to find the clock.","Collect eight seeds and return to the crossroads.","Dodge the charges and break five plates to free Rattleback."
   ][n]+(n<5?" Each step saves automatically.":"")));
@@ -6168,10 +6324,14 @@ function makeDesk(g, blocks) {
     lastTick = t;
     const p = Math.max(0, Math.min(1, progress ?? Number(giant))),
       k = 1 - 0.19 * p;
-    token.visible = stage===0&&part===3;
-    chime.visible=stage===0&&part===0;
+    // The portrait camera sits directly behind the lamp. Keep all quest
+    // pieces out of its shot, including when returning from a checkpoint.
+    const onDesk=state!=="menu";
+    lightBase.visible=shade.visible=onDesk;
+    token.visible = onDesk&&stage===0&&part===3;
+    chime.visible=onDesk&&stage===0&&part===0;
     chime.rotation.z=.14*Math.sin(t*.011)*Math.max(0,1-(t%1800)/800);
-    cell.visible=stage===0&&part<=1;
+    cell.visible=onDesk&&stage===0&&part<=1;
     shade.rotation.order="YXZ";
     shade.rotation.x=1.32;
     shade.rotation.y=.4+(stage===0&&part===2?(beamX()-.5)*1.45:0);
@@ -8442,12 +8602,13 @@ function loop(t) {
     model.rotation.y = -0.3;
     contact.position.set(-5, 0.02, 4);
     contact.scale.setScalar(1.4);
-    camera.fov = 40;
+    const portrait=innerWidth<=650&&innerWidth<=innerHeight;
+    camera.fov = portrait?55:40;
     camera.updateProjectionMatrix();
     camera.position.set(-5 + Math.sin(t * 0.00023) * 0.55, 2.9, 12);
     camera.lookAt(
       -5 - (camera.aspect < 0.85 ? 0.08 : 1.22) * camera.aspect,
-      camera.aspect < 0.85 ? 1.28 : 2.12,
+      portrait?-.15:camera.aspect < 0.85 ? 1.28 : 2.12,
       4,
     );
   }
