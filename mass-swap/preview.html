@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-    <title>MASS SWAP · Clock Garden Preview</title>
+    <title>MASS SWAP · Two Taps for Home</title>
     <style>
       * {
         box-sizing: border-box;
@@ -1287,6 +1287,33 @@ body:has(#controls.launching) :is(#chaptermap,#zone,#hint,#actionMeter){display:
 #controls #slamAim{position:absolute;left:0;top:0;width:34px;height:34px;pointer-events:none;margin:-17px;filter:drop-shadow(0 2px 2px #291607);color:#ffcf49}
 #controls #slamAim[data-ready="yes"]{color:#60ffca}
 #slamAim:not([data-ready="yes"]) .hitDot{visibility:hidden}
+
+#menu #openBook{background:none;color:#ffdf92;padding:6px 0;font:700 14px system-ui;text-decoration:underline;text-underline-offset:4px;box-shadow:none;border:none;min-height:40px}
+#journal{margin:auto;border:2px solid #ffdb85;border-radius:20px;background:#fff3d8;color:#143b39;width:min(93vw,490px);max-height:94dvh;padding:0;text-align:left;overflow:auto;touch-action:pan-y;box-shadow:0 18px 60px #051c26aa;text-shadow:none}
+#journal::backdrop{background:#041a25c9}
+#leafPicture svg{display:block}
+#leafPicture.knock svg{transform:translateY(3px)}
+#journal section{padding:18px 22px}
+#journal small{font:800 11px system-ui;text-transform:uppercase;letter-spacing:1.5px;color:#924324}
+#journal h2{font:bold 29px/1.05 Georgia,serif;margin:5px 0;letter-spacing:-.6px;color:#133d38}
+#journal p{font:500 15px/1.4 system-ui;margin:10px 0;color:#173c38}
+#journal #leafC{font-weight:750;color:#934022}
+#journal nav{display:flex;gap:4px;align-items:center}
+#journal button{min-height:44px;background:none;color:#234841;font:750 14px system-ui;border:0;padding:5px 8px;border-radius:12px;box-shadow:none;margin:0}
+#journal #pageNext{margin-left:auto;background:#135545;color:white;padding:6px 14px}
+#journal button:focus-visible{outline:3px solid #d68b34;outline-offset:2px}
+#journal button[hidden]{display:none}
+@media(max-width:360px),(max-height:650px){
+#journal section{padding:10px 12px}
+#journal h2{font-size:23px}
+#journal p{font-size:13px;margin:7px 0}
+#journal button{font-size:13px}
+}
+@media(orientation:landscape) and (max-height:540px){
+#menu #openBook{grid-column:2;min-height:32px}
+#journal[open]{display:grid;grid-template-columns:36% 64%;width:min(95vw,840px)}
+#leafPicture{background:#103941;display:grid;align-items:center}
+}
 </style>
   </head>
   <body>
@@ -1333,13 +1360,17 @@ body:has(#controls.launching) :is(#chaptermap,#zone,#hint,#actionMeter){display:
       <button id="act">USE</button><button id="jump">JUMP</button><button id="mute">♪</button
       ><button id="pauseMobile">Ⅱ</button><button id="lookMode">CAMERA</button>
     </div>
-    <div id="storyBeat" hidden role="status"><b></b><span></span></div>
+    <dialog id="journal" aria-labelledby="leafTitle">
+<div id="leafPicture"></div><section><small id="folio"></small><h2 id="leafTitle"></h2>
+<p id="leafA"></p><p id="leafB"></p><p id="leafC" aria-live="polite"></p>
+<nav><button id="pageBack">Back</button><button id="pageClose">Skip</button><button id="pageNext">Next</button></nav></section></dialog>
+<div id="storyBeat" hidden role="status"><b></b><span></span></div>
     <div id="menu">
       <section class="panel">
         <small>CHAPTER 01 / THE LOST GARDEN</small>
         <h1>MASS<br /><em>SWAP.</em></h1>
         <p>
-          Small body. Giant problems.<br />A broken garden experiment has left you caught between two sizes.
+          Small body. Giant problems.<br />A jammed garden clock keeps changing your size.
           Pip is stranded across the stream. Find a way through before time runs out.
         </p>
         <div id="chapters"></div>
@@ -1349,7 +1380,7 @@ body:has(#controls.launching) :is(#chaptermap,#zone,#hint,#actionMeter){display:
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></svg>RESTART
           </button>
         </div>
-        <p style="font-size: 12px">
+        <button id="openBook">Read journal</button><p style="font-size: 12px">
           Joystick / WASD to move · Move mouse / swipe to orbit · Scroll to zoom · Space to jump · F
           grab/catch · G push · R smash · E switch/rescue · Auto swap: 20s Tiny / 15s Giant
         </p>
@@ -2969,6 +3000,7 @@ $("mute").onclick=()=>{
 };
 soundStatus();
 addEventListener("keydown", (e) => {
+  if($("journal").open)return;
   let k = e.key.toLowerCase();
   if (state !== "play" || (paused && k !== "p")) return;
   keys[k] = true;
@@ -3005,7 +3037,7 @@ function clearControls() {
 }
 function loseFocus() {
   clearControls();
-  if (state === "play" && !paused) togglePause();
+  if (state === "play" && !paused && !$("journal").open) togglePause();
 }
 // Mobile browser controls and permission sheets can blur a still-visible game.
 // Release held inputs there. A hidden page always pauses, regardless of event order.
@@ -3070,6 +3102,7 @@ function beginPlay() {
     $("hint").style.display="none";feedback=0;
     guide.innerHTML='<b>'+goals[5].split(" · ")[0]+' in 6 steps</b><span>Follow the arrow. Size swaps are automatic.</span><span><strong>First</strong> · '+missionStep()+'</span><span><strong>Next</strong> · '+(chapter===3?"Shoot both pins, then tip the mug":goals[1].split(" · ")[0])+' as Giant to open the crossing.</span><strong>'+(desktop?'Move with WASD':'Move the joystick')+' to start the timer</strong>'+(records[chapter]?'<span>♛ Glide through the hoop, slam a barrier and avoid beetle penalties.</span>':'');
   }
+  if(!journey.point&&!seenScenes.has(journey.area)){openLeaf(journey.area);return}
   if (matchMedia("(pointer:fine)").matches && !document.pointerLockElement && navigator.userActivation?.isActive) {
     mouseLook = true;
     try {
@@ -4019,25 +4052,8 @@ function tickWorld(n, t) {
 }
 
 const names = ["The Lost Garden", "Windmill Orchard", "Firefly Sanctuary"];
-const intros = [
-  "Pip is stranded on the far roof. Slip under the table, rebuild the crossing and bring him home.",
-  "The mill has stalled. Gather two apples, power the orchard and bring the fireflies back across the stream.",
-  "Restore the night sky. Link three moonstones, wake the lanterns and light the last beacon.",
-];
-const endings = [
-  "Pip is safe. The windmill across the garden has fallen silent.",
-  "The mill turns again. Only the sanctuary is still dark.",
-  "The lights return. Pip curls up beside you as the garden finally falls asleep.",
-];
 names.push("The Giant Desk", "Kitchen Catastrophe");
-intros.push(
-  "Nothing grows unless something else shrinks. Slip between the keys and borrow the mug’s size to build a pencil bridge.",
-  "The kitchen sink is flooding. Turn the tap and ride a line of rubber ducks to the cookie tin.",
-);
-endings.push(
-  "The box springs open. You tumble into the kitchen, still swapping sizes.",
-  "A meow comes from the backyard. Pip is stuck across the stream!",
-);
+const endings=["Pip is safe. He’s carrying something brass.","The mill turns. Something taps back.","The beacon reveals Bloom Valley.","The box opens beneath your feet.","Paw prints! They lead to the biscuit tin."];
 const order = [3, 4, 0, 1, 2],
   number = (i) => order.indexOf(i) + 1;
 let chapter = 3,
@@ -4068,6 +4084,150 @@ function loadJourney(){
   return {area:first<0?5:first,seeds:Number(readSave("massSwapBloom1"))&255,point:null};
 }
 let journey=loadJourney();
+// Paper cutouts share one palette and silhouettes across the eight spreads.
+function paperScene(n){
+  const repeat=(k,fn)=>Array.from({length:k},(_,i)=>fn(i)).join("");
+  const place=(x,y,s,art)=>'<g transform="translate('+x+' '+y+') scale('+s+')">'+art+'</g>';
+  const sun='<circle r="91" fill="#ffdb85"/><circle r="76" fill="#fff2b8"/>';
+  const dial='<circle r="100" fill="#123a41" stroke="#bc6537" stroke-width="8"/><circle r="93" fill="none" stroke="#ffe095" stroke-width="4"/>'+
+    repeat(24,i=>'<path d="M0 -87v'+(i%2?6:13)+'" stroke="#f8d085" stroke-width="4" transform="rotate('+i*15+')"/>')+
+    '<path d="M0 -62V0l44 20" fill="none" stroke="#ffe5a4" stroke-linecap="round" stroke-width="7"/><circle r="9" fill="#ff884b"/>';
+  const cat=`<path d="M31 44Q106 58 90 0Q83 -16 75 3Q82 38 34 26" fill="#be542d"/>
+    <path d="M-35 53Q-46 -11 0 -21Q47 -15 41 53" fill="#ed8139"/>
+    <ellipse cy="32" rx="21" ry="29" fill="#fff0c7"/>
+    <path d="M-44 -42L-48 -86L-19 -68Q0 -74 19 -68L49 -86L44 -42Q54 2 0 4Q-55 3 -44 -42" fill="#ff9e49"/>
+    <path d="M-39 -72l3 18 10 -9M39 -72l-3 18 -10 -9" fill="#c35339"/>
+    <path d="M-15 -68l6 14 3 -15 6 20 6 -20 3 15 6 -14" fill="#c25928"/>
+    <ellipse cy="-15" rx="23" ry="16" fill="#fff0c7"/>
+    <g fill="#14363b"><ellipse cx="-22" cy="-35" rx="5" ry="8"/><ellipse cx="22" cy="-35" rx="5" ry="8"/><path d="M-6 -24h12l-6 7Z"/></g>
+    <path d="M-31 -20l-27 -6m27 12 -25 4M31 -20l27 -6m-27 12 25 4" stroke="#713622" stroke-width="2.5"/>
+    <path d="M-35 0q35 15 70 0l-4 14q-31 14 -62 0" fill="#18756b"/><circle cy="20" r="7" fill="#ffdc67"/>
+    <ellipse cx="-21" cy="53" rx="17" ry="9" fill="#fff0c7"/><ellipse cx="21" cy="53" rx="17" ry="9" fill="#fff0c7"/>`;
+  const bug=`<g fill="none" stroke="#f8be61" stroke-width="7"><path d="M0 -57v-21"/><circle cx="-13" cy="-82" r="12"/><circle cx="13" cy="-82" r="12"/></g>
+    <path d="M-50 -21l-30 -18m30 38 -35 9m55 6 -39 27M50 -21l30 -18M50 -1l35 9m-55 6 39 27" stroke="#143742" stroke-width="12" stroke-linecap="round"/>
+    <ellipse cy="-14" rx="62" ry="52" fill="#bd422a"/><path d="M-57 -20Q-58 -60 0 -66Q55 -63 57 -20" fill="#fc7440"/>
+    ${n===6?repeat(5,i=>'<rect x="'+(-43+18*i)+'" y="-50" width="14" height="39" rx="5" fill="#ffc454" stroke="#864528" stroke-width="2"/>'):''}
+    <rect x="-42" y="-13" width="84" height="57" rx="28" fill="#153641"/><g fill="#fff2a4"><circle cx="20" cy="10" r="7"/><circle cx="-20" cy="10" r="7"/></g>`;
+  const flower='<path d="M0 0V170" stroke="#225948" stroke-width="13"/>'+repeat(8,i=>'<ellipse cy="-40" rx="19" ry="35" fill="'+(i%2?'#fa7880':'#ffac99')+'" transform="rotate('+45*i+')"/>')+'<circle r="27" fill="#ffdb73"/>';
+  const mill='<path d="M-35 126L-20 0H20L35 126" fill="#ffdd94"/><path d="M-34 4L0 -38L34 4" fill="#bc4836"/>'+repeat(4,i=>'<path d="M0 0L0 -90H24L12 -20Z" transform="rotate('+(45+90*i)+')" fill="#fff1cb" stroke="#784831" stroke-width="3"/>')+'<circle r="10" fill="#ca653d"/>';
+  const roof='<path d="M-120 140V0H120V140" fill="#8e452c"/><path d="M-145 10L-74 -38H77L145 10Z" fill="#eb7140"/><path d="M-148 10h295" stroke="#ffd38b" stroke-width="8"/>';
+  const wing='<path d="M0 0Q-32 -75 73 -68Q139 -38 0 0Z" fill="#ffc15e" stroke="#9f592e" stroke-width="6"/><path d="M0 0L74 -56M30 -24L32 -57M49 -37L83 -33" stroke="#9f592e" stroke-width="4"/>';
+  const props=[
+    place(201,142,1.03,dial)+'<path d="M193 60l-40 68q-15 20 4 31t31 -8l31 -56q7 -15 -8 -18q-7 -1 -14 12l-23 41" stroke="#ed9c56" stroke-width="8" fill="none" stroke-linecap="round"/>'+place(428,182,1.05,cat),
+    '<rect x="139" y="126" width="206" height="100" rx="14" fill="#bd5131"/><path d="M139 158h206v35H139Z" fill="#ffd17c"/><rect x="124" y="110" width="231" height="24" rx="10" fill="#ffdd8a" transform="rotate(-9 124 110)"/>'+repeat(3,i=>place(375+61*i,206-40*i,.81,'<ellipse rx="19" ry="13" fill="#fff0bd"/><circle cx="-16" cy="-17" r="6" fill="#fff0bd"/><circle cy="-22" r="7" fill="#fff0bd"/><circle cx="16" cy="-17" r="6" fill="#fff0bd"/>')),
+    place(312,207,1,roof)+place(311,119,.87,cat),
+    place(173,119,.96,mill)+place(372,175,.97,cat)+place(420,216,.62,wing),
+    place(168,147,.74,mill)+'<path d="M252 201Q361 39 506 134" stroke="#ffe991" stroke-width="5" stroke-dasharray="1 19" stroke-linecap="round" fill="none"/>'+place(410,206,.68,cat),
+    place(302,125,1.26,flower)+place(153,207,.56,cat),
+    place(300,154,1.24,dial)+place(301,172,1.04,bug),
+    place(170,225,.62,roof)+place(306,178,1.04,cat)+place(417,202,.48,bug)
+  ];
+  const night=n>=2&&n<=6;
+  return `<svg viewBox="0 0 600 268" width="100%" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs><linearGradient id="dusk" x2="0" y2="1"><stop stop-color="${night?'#142748':'#cb6743'}"/><stop offset="1" stop-color="${night?'#49968b':'#ffdc89'}"/></linearGradient></defs>
+  <path fill="url(#dusk)" d="M0 0H600V268H0Z"/>${place(n===2?310:428,119,1,sun)}
+  ${repeat(27,i=>'<circle cx="'+(i*197%600)+'" cy="'+(i*43%165)+'" r="'+(1+i%3)+'" fill="#ffe991"/>')}
+  <path d="M0 98Q95 177 200 129T420 130T600 89V268H0" fill="#35796f"/>
+  <path d="M0 149Q160 111 266 182T600 128V268H0" fill="#1c5754"/>
+  <path d="M0 224Q300 178 600 224V268H0" fill="#143d42"/>
+  ${props[n]}
+  ${n<5?repeat(30,i=>'<path d="M'+(i*191%600)+' '+(i*43%243)+'l-6 15" stroke="#d3fff4" opacity=".32" stroke-width="2"/>'):''}
+  <path d="M0 163Q50 181 56 238Q86 189 116 202L92 251Q275 213 503 246Q486 203 467 195Q526 199 540 235Q541 182 600 159V268H0" fill="#102f35"/>
+  ${repeat(20,i=>'<circle cx="'+(i*223%600)+'" cy="'+(231+i*19%36)+'" r="'+(2+i%4)+'" fill="#ffc670"/>')}</svg>`;
+}
+// Pip's journal follows the journey order. The last page is an epilogue.
+const leaves=[
+ ["One more afternoon",
+  "Tomorrow we move. Our new flat has no garden. I wanted one more afternoon here with Pip, so I jammed the garden clock with a paperclip.",
+  "The clip shot under my keyboard. Now each tick steals my size and each tock gives it back tenfold. Outside, the same minute of rain keeps falling.",
+  "Pip is out there. I need that clip."],
+ ["The biscuit thief",
+  "The ant I caught knew a shortcut through a packing box. He forgot to mention the drop. I landed in a bowl of flour.",
+  "Pip’s paw prints cross the kitchen counter. They stop at the biscuit tin. He’s always used it as a shortcut to the garden.",
+  "First, a sugar cube. Pip knows the sound of the mixer."],
+ ["Two taps",
+  "I lift the lid. No Pip. I tap the lid twice. It’s a game we play at bedtime. Two taps on the bedframe mean “I’m here.”",
+  "Tap. Tap. Across the flooded garden, a wet ginger paw drums on the cottage roof. The little bridge is gone.",
+  "Hang on, Pip. I can grow big enough to reach you."],
+ ["The thing in his teeth",
+  "Pip climbs inside my scarf. When he finally opens his mouth, a tiny brass wing falls into my palm. I know those dents. I made them.",
+  "It belongs to Rattleback, the beetle who winds the garden clock. He used to ride on Pip’s back. Where is he now?",
+  "The orchard mill powers the clock. We’ll start there."],
+ ["A message in the dark",
+  "The mill turns. Its belt jerks twice, stops, then jerks twice again. Pip pricks up his ears. Someone else knows our game.",
+  "A trail of fireflies spills from the gears. They hover over three cold moonstones, waiting for a little light.",
+  "If we light the beacon, we can follow them."],
+ ["Eight empty places",
+  "The beacon shines through the rain. Below us, the great pink flower that lifts the clock above the valley is folded tight.",
+  "Eight little hollows in its stem. Eight seeds scattered by the flood. Pip noses the first trail, then looks back at me.",
+  "Bring them home. The flower will carry us up."],
+ ["The last spring",
+  "Rattleback is still winding. My paperclip bent the spring, and five brass plates have snapped shut around his wings. Every tick drags him into another charge.",
+  "I raise my hand. He taps the clock face twice.",
+  "“I’m here too.” Break the plates. Set him free."],
+ ["Tomorrow",
+  "The last plate falls. I fit the little brass wing back into place. Rattleback waits beside the clock hand. I could still keep this afternoon.",
+  "Pip puts his paw over my finger. Together we push the hand forward one minute. The rain stops. For once, I stay exactly my size.",
+  "That night, in a room full of boxes, I tap the bedframe twice."]
+];
+const reply="Two taps come from under the blanket. Then two very small ones from inside my pocket.";
+const journal=$("journal");
+let pageIndex=0,reading=false,knocks=0;
+const seenScenes=new Set();
+let furthest=Math.max(journey.area,Math.min(7,Number(readSave("pipPages1"))|0));
+function showLeaf(n){
+  $("leafPicture").classList.remove("knock");pageIndex=n;knocks=0;
+  const [title,a,b,c]=leaves[n];
+  $("folio").textContent=n===7?"Epilogue":"0"+(n+1)+"  /  "+areas[n];
+  $("leafTitle").textContent=title;
+  $("leafA").textContent=a;
+  $("leafB").textContent=b;
+  $("leafC").textContent=c;
+  $("leafPicture").innerHTML=paperScene(n);
+  $("pageBack").hidden=!reading||n===0;
+  $("pageClose").textContent=reading?"Close":"Skip";
+  $("pageNext").textContent=n===7?"Tap twice":reading?(n<furthest?"Next page":"Close book"):["Find the clip","Follow the prints","Reach the roof","Start the mill","Light the beacon","Find the seeds","Free Rattleback"][n];
+  journal.scrollTop=0;
+}
+function openLeaf(n,archive=false){
+  if(journal.open)return;
+  if(!archive){
+    if(seenScenes.has(n))return;
+    seenScenes.add(n);
+    if(n>furthest){furthest=n;writeSave("pipPages1",String(n))}
+  }
+  if(document.pointerLockElement)document.exitPointerLock();
+  clearControls();
+  reading=archive;
+  showLeaf(n);
+  journal.showModal();
+  $("pageNext").focus({preventScroll:true});
+}
+function closeLeaf(){
+  journal.close();
+  clearControls();
+  last=performance.now();
+  if(!reading&&state==="play"&&desktop&&mouseLook){
+    try{cv.requestPointerLock()?.catch?.(()=>{})}catch{}
+  }
+}
+$("openBook").onclick=()=>openLeaf(0,true);
+$("pageClose").onclick=closeLeaf;
+journal.oncancel=e=>{e.preventDefault();closeLeaf()};
+$("pageBack").onclick=()=>showLeaf(pageIndex-1);
+$("pageNext").onclick=()=>{
+  if(pageIndex===7&&knocks<2){
+    knocks++;
+    if(!muted){wakeSound();if(ac?.state==="running")tone(280,115,.09,.17,"triangle")}
+    $("leafPicture").classList.toggle("knock",knocks===1);
+    $("pageNext").textContent=knocks===1?"Tap again":reading?"Close book":"See results";
+    if(knocks===2)$("leafC").textContent=reply;
+    return;
+  }
+  if(reading&&pageIndex<furthest){showLeaf(pageIndex+1);return}
+  closeLeaf();
+};
+
 function storeJourney(){
   writeSave(storyKey,JSON.stringify(journey));
 }
@@ -4084,12 +4244,16 @@ function checkpointName(){
 }
 function storyMenu(){
   const n=journey.area,ended=n===7,started=n>0||!!journey.point;
-  document.querySelector("#menu small").textContent=ended?"THE GARDEN IS SAFE":"STORY  /  "+(n+1)+" OF 7";
+  document.querySelector("#menu small").textContent=ended?"THE GARDEN IS SAFE": "TWO TAPS FOR HOME  /  "+(n+1)+" OF 7";
   const brief=document.querySelector("#menu p");
   brief.id="brief";
   brief.replaceChildren();
   const line=document.createElement("strong");line.textContent=checkpointName();
-  brief.append(line,document.createTextNode(ended?"Rattleback is beaten. Start a fresh adventure and keep your records.":n===6?"Break the five plates to free the Clock Garden.":n===5?"Grow the flower with eight seeds, then return to the crossroads to face Rattleback.":"Rescue Pip, restore the valley and defeat Rattleback. Each finished task saves a checkpoint."));
+  brief.append(line,document.createTextNode(ended?"Pip and Rattleback are safe. Play again and keep your records.":journey.point?"Next up · "+(journey.point.mugFree?"Tip the mug as Giant":goals[journey.point.step].replace(" · "," as ")):[
+    "One last afternoon before moving house. One broken clock. Find the paperclip and get back to Pip.",
+    "Follow Pip’s prints to the biscuit tin.","Cross the flooded garden to rescue Pip.","Start the orchard mill to trace the broken wing.",
+    "Light the beacon to find the clock.","Collect eight seeds and return to the crossroads.","Dodge the charges and break five plates to free Rattleback."
+  ][n]+(n<5?" Each step saves automatically.":"")));
   $("chapters").replaceChildren(...["Desk","Kitchen","Garden","Mill","Night","Valley","Boss"].map((label,k)=>{
     const node=document.createElement("span");
     const badge=k<5?(crownMask&(1<<order[k])?" ♛":wingMask&(1<<order[k])?" ★":""):"";
@@ -4165,6 +4329,7 @@ function playCheckpoint(){
   $("restartChapter").textContent="RETRY CHECKPOINT";
 }
 function newJourney(){
+  seenScenes.clear();
   journey={area:0,seeds:0,point:null};
   storeJourney();playCheckpoint();
 }
@@ -6977,7 +7142,7 @@ function showFieldGuide(boss){
   const guide=$('fightGuide'),key=desktop?'Space':'Jump';
   guide.hidden=false;
   const title=boss?'Break Rattleback’s 5 plates':petals===255?'Your garden is in full bloom':'Grow the giant flower';
-  const goal=boss?'The flower woke Rattleback. Break his armor to protect Pip and the garden.':
+  const goal=boss?'Dodge his charges and break the five plates trapping his wings.':
     petals===255?'Follow the arrow to the flower at the crossroads.':'Collect eight seeds, then return to the pink flower to face Rattleback.';
   const tiny=boss?'Step sideways out of the red lane. Dodge until you grow.':
     'Run onto a mint flower. In the air, press '+key+' to glide into the seed.';
@@ -7020,10 +7185,10 @@ function endDuel(){
     'Move sideways when the red lane appears. As Giant, wait for the gold ring before slamming.';
   $('runStats').textContent=(5-b.hp)+'/5 plates · '+b.vaults+' vaults'+(win&&b.lives===3?' · FLAWLESS':'');
   if(win){
-    journey.area=7;storeJourney();
+    journey.area=7;storeJourney();openLeaf(7);
     $('endtag').textContent='STORY COMPLETE · 7/7';
     $('endtitle').innerHTML='GARDEN<br><em>SAVED!</em>';
-    $('result').textContent='Pip is safe and the valley blooms again. '+$('result').textContent;
+    $('result').textContent='Rattleback is free. '+$('result').textContent;
     $('runStats').textContent+=' · '+wingCount()+'/5 wings';
   }
   $('retry').textContent=win?'PLAY AGAIN':'RETRY BOSS';$('end').style.display='grid';
@@ -7581,6 +7746,7 @@ function loop(t) {
   let realDt = Math.max(0, (t - last) / 1000),
     dt = Math.min(0.05, realDt);
   last = t;
+  if(journal.open)return;
   audioTick();
   if (realDt > 0.046 && realDt < 1 && ++poorFrames === 32) {
     renderer.setPixelRatio(Math.min(1, devicePixelRatio));
