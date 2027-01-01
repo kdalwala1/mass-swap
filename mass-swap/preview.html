@@ -2849,7 +2849,7 @@ function showMix(active){
   $("actionLabel").textContent=ready?"RELEASE NOW":mix.charge?"Hold for green":time<mix.until?mix.notice:"Release in green";
 }
 function reset() {
-  bellTaps=scanMiss=0;$("scanner").hidden=true;
+  bellPulse=-Infinity;bellTaps=scanMiss=0;$("scanner").hidden=true;
   mix.round=mix.charge=mix.angle=mix.until=0;
   showMix(false);
   if(clipGame)closeClip();
@@ -3495,7 +3495,15 @@ let landingForce=0;
 function walkPhysics(dt,dx,dz) {
   const yawCos=Math.cos(yaw), yawSin=Math.sin(yaw);
   const magnitude=Math.hypot(dx,dz), input=magnitude>.08;
-  const speed=(giant?4.1:gliding?5.8:4.9)/Math.max(1,magnitude);
+  // Ease a full-stick approach into the first interaction. Keep fine input
+  // and direction intact, and release the cap as soon as the bell answers.
+  let pace=giant?4.1:gliding?5.8:4.9;
+  if(input&&grounded&&!giant&&searching()&&part===0){
+    const gap=dist(...targets[0])-bellRadius;
+    const limit=1.65+3.25*T.MathUtils.smoothstep(gap,-.15,.5);
+    pace=Math.min(pace,limit/Math.min(1,magnitude));
+  }
+  const speed=pace/Math.max(1,magnitude);
   const targetX=input?(dx*yawCos+dz*yawSin)*speed:0;
   const targetZ=input?(dz*yawCos-dx*yawSin)*speed:0;
   const steps=Math.max(1,Math.ceil(dt*120)), h=dt/steps;
@@ -3648,7 +3656,8 @@ const pinPosition=new T.Vector3();
 const crossings=["Bridge","Bridge","Bridge","Pencil","Ducks"];
 // Pip's signal. These four discoveries share the existing first mission and score.
 const trailNames=["Pip’s bell","Lamp battery","Aim the lamp","Paperclip"];
-let bellTaps=0,scanMiss=0;
+const bellRadius=1.2;
+let bellPulse=-Infinity,bellTaps=0,scanMiss=0;
 function searching(){return !roaming&&chapter===3&&stage===0}
 function needsGiant(){return searching()?part===2:stage%2===1}
 function directTap(){return searching()&&(part===0||part===2)}
@@ -3657,7 +3666,7 @@ function beamReady(){return Math.abs(beamX()-.5)<.235}
 function trailHint(n){
  const press=desktop?"F":["RING","TAKE","FOCUS","GRAB"][n];
  return [
-  "Find Pip’s bell by the books. Tap "+press+" twice to tell him you’re here.",
+  "Follow the arrow to Pip’s bell. Stop inside the ring and tap "+press+" twice.",
   "Pip answered! Find the lost clip to unlock the bridge. Hold "+press+" to take the battery by the mug.",
   "Power the lamp as Giant. Tap "+press+" when the beam covers the clip.",
   "Follow the paw prints. As Tiny, slip under the space bar and hold "+press+" to take it."
@@ -3689,6 +3698,7 @@ function trailHud(near){
 function discover(){
  if(part===0){
    if(!muted&&ac?.state==="running")tone(1200,800,.32,.1);
+   bellPulse=time;
    if(++bellTaps<2){tell("Tap once more. Two taps mean “I’m here.”");return}
    if(!muted&&ac?.state==="running"){
      tone(380,160,.12,.15,"triangle",fxBus,.44);
@@ -6355,6 +6365,16 @@ function makeDesk(g, blocks) {
     b(ink,0,.22,.296*sign,.023,.14,.019).rotation.x=-sign*.24;
   }
   cast(chime);
+  const bellPad=group(-11,.036,5.8);
+  function bellCircle(radius,width,color){
+    const o=mesh(new T.RingGeometry(radius-width,radius,48),
+      new T.MeshBasicMaterial({color,side:T.DoubleSide}),0,0,0,bellPad);
+    o.castShadow=o.receiveShadow=false;o.rotation.x=-Math.PI/2;
+    return o;
+  }
+  const reach=bellCircle(bellRadius,.055,0xffca4a);
+  const echo=bellCircle(1,.065,0xfff7c0);
+  echo.position.y=.012;
   const cell=group(-3.5,.19,-5.5);
   drum(ink,0,0,0,.176,.81);
   drum(amber,0,.29,0,.18,.23);
@@ -6517,8 +6537,17 @@ function makeDesk(g, blocks) {
     const onDesk=state!=="menu";
     lightBase.visible=shade.visible=onDesk;
     token.visible = onDesk&&stage===0&&part===3;
-    chime.visible=onDesk&&stage===0&&part===0;
-    chime.rotation.z=.14*Math.sin(t*.011)*Math.max(0,1-(t%1800)/800);
+    const pulse=(time-bellPulse)/.45;
+    const ringing=onDesk&&stage===0&&pulse>=0&&pulse<1;
+    const firstClue=onDesk&&stage===0&&part===0;
+    chime.visible=firstClue||ringing;
+    bellPad.visible=chime.visible;
+    reach.visible=firstClue;
+    if(firstClue)reach.material.color.setHex(inRange()?0x58ffbb:0xffca4a);
+    echo.visible=ringing;
+    if(ringing)echo.scale.setScalar(.32+1.3*pulse);
+    chime.rotation.z=ringing?.38*Math.sin(pulse*14)*(1-pulse):
+      .14*Math.sin(t*.011)*Math.max(0,1-(t%1800)/800);
     cell.visible=onDesk&&stage===0&&part<=1;
     shade.rotation.order="YXZ";
     shade.rotation.x=1.32;
@@ -8200,7 +8229,7 @@ function inRange() {
   return (
     pos.y + 0.12 >= heightAt(...currentTarget()) &&
     giant === needsGiant() &&
-    dist(...currentTarget()) < [searching()&&part===2 ? 3.1 : chapter ? 1.2 : 1.9, 3.5, 1.5, 3, baitTask()&&lure.mode==="eat"?1.62:1.35, 3.6][stage] &&
+    dist(...currentTarget()) < [searching()&&part===2 ? 3.1 : searching()&&part===0 ? bellRadius : chapter ? 1.2 : 1.9, 3.5, 1.5, 3, baitTask()&&lure.mode==="eat"?1.62:1.35, 3.6][stage] &&
     (stage !== 0 || (searching()&&part===2) || (chapter > 0 && chapter < 3) || pos.y < 0.65)
   );
 }
