@@ -1314,6 +1314,38 @@ body:has(#controls.launching) :is(#chaptermap,#zone,#hint,#actionMeter){display:
 #journal[open]{display:grid;grid-template-columns:36% 64%;width:min(95vw,840px)}
 #leafPicture{background:#103941;display:grid;align-items:center}
 }
+
+#filmText,#filmTrack{display:none}
+#journal.cinema[open]{display:block;width:min(96vw,900px,118dvh);background:#0c2631;border:1px solid #f7c98b55}
+#journal.cinema :is(#leafA,#leafB,#leafC,#folio){display:none}
+#journal.cinema h2{color:#ffda86;font:800 12px system-ui;letter-spacing:2px;text-transform:uppercase}
+#journal.cinema #filmText{display:block;font:600 clamp(16px,2vw,21px)/1.35 Georgia,serif;color:#fff7e3;min-height:2.8em}
+#journal.cinema #filmTrack{display:block;background:#ffd884;height:2px;transform-origin:left;margin:10px 0}
+#journal.cinema button{color:white}
+#journal.cinema #pageNext{color:#132e30;background:#ffd884}
+@media(orientation:landscape) and (max-height:540px){
+#journal.cinema[open]{display:grid;grid-template-columns:57% 43%;width:94vw}
+#journal.cinema #filmText{min-height:5.5em;font-size:15px}
+}
+
+#workbench{margin:auto;padding:18px;border-radius:20px;width:min(94vw,480px);max-height:94dvh;overflow:auto;touch-action:pan-y;background:#0d3735;color:#fff4d8;border:2px solid #ffd274;text-align:center}
+#workbench::backdrop{background:#061b25e6}
+#workbench h2{font:700 24px Georgia;color:#ffdc88;margin:8px 0}
+#workbench p{margin:10px 0;font:600 15px/1.35 system-ui}
+#workbench #buildNote{color:#a4ffde}
+#parts:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#workbench button{margin:0;background:#ffda8a;color:#0d3735;font:800 15px system-ui;min-height:44px;padding:8px 12px;border-radius:10px;box-shadow:none}
+#workbench button:disabled{opacity:.35}
+@media(orientation:landscape) and (max-height:540px){#workbench[open]{display:grid;grid-template-columns:42% 55%;gap:3%;width:min(95vw,780px);align-items:center}}
+
+#cubeRow{display:none;position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);gap:8px}
+#cubeRow.show{display:flex}
+#cubeRow b{font:900 16px/32px system-ui;width:33px;color:#173637;background:#ffe3b3;border:3px solid #fd7750;border-radius:7px;box-shadow:0 4px #a44d32;transition:opacity .15s, transform .15s}
+#cubeRow b:nth-child(2){border-color:#eeaa32;box-shadow:0 4px #975426}
+#cubeRow b:nth-child(3){border-color:#38a99d;box-shadow:0 4px #106460}
+#cubeRow b.broken{opacity:.3;transform:scale(.76) rotate(-16deg)}
+#actionMeter[data-beat="hit"] #cubeRow b.next{background:#ffd338;outline:3px solid white;transform:scale(1.14) rotate(8deg)}
+#journal.cinema::backdrop,#workbench::backdrop{background:#071c25}
 </style>
   </head>
   <body>
@@ -1332,7 +1364,7 @@ body:has(#controls.launching) :is(#chaptermap,#zone,#hint,#actionMeter){display:
     </div>
     <div id="hint"></div>
     <div id="actionMeter">
-      <span id="actionLabel"></span>
+      <aside id="cubeRow" aria-hidden="true"><b>1</b><b>2</b><b>3</b></aside><span id="actionLabel"></span>
       <div><i id="actionFill"></i></div>
     </div>
     <div id="pauseLayer">
@@ -1360,10 +1392,19 @@ body:has(#controls.launching) :is(#chaptermap,#zone,#hint,#actionMeter){display:
       <button id="act">USE</button><button id="jump">JUMP</button><button id="mute">♪</button
       ><button id="pauseMobile">Ⅱ</button><button id="lookMode">CAMERA</button>
     </div>
-    <dialog id="journal" aria-labelledby="leafTitle">
+    <dialog id="workbench" aria-labelledby="plan">
+<section><small>CLOCK GARDEN · WORKBENCH</small><h2 id="plan"></h2>
+<svg viewBox="0 0 320 100" width="100%" aria-hidden="true">
+<g transform="translate(60 73) rotate(33)">
+<g id="piece0"><rect x="-6" y="-56" width="12" height="82" fill="#ffbc50" rx="3"/><path d="M-6 15H6V26H-6Z" fill="#d86844"/></g>
+<g id="piece1"><path d="M-12 -19l24 -7 -24 -1 24 -7 -24 -1 24 -7" stroke="#ffdd85" stroke-width="4" fill="none"/><rect x="-32" y="-63" width="64" height="22" rx="4" fill="#3db39b"/><path d="M-30 -67v30m60 0v-30" stroke="#ffcf6e" stroke-width="10"/></g></g>
+<g transform="translate(231 52)"><g id="piece2" fill="#ffc953" stroke="#d38239" stroke-width="2"><path d="M0 0Q-60 -61 -72 -8Q-25 15 0 0Q60 -61 72 -8Q25 15 0 0"/><circle r="18"/></g><g id="piece3" fill="#93ffe1"><path d="M0 -38L8 -7L34 0L7 8L0 37L-7 7L-34 0L-8 -7Z"/></g></g></svg></section>
+<section><p id="partHelp"></p><div id="parts"><button data-part="2">Brass wing</button><button data-part="0">Pencil</button><button data-part="3">Spark</button><button data-part="1">Paperclip</button></div>
+<p id="buildNote" role="status"></p><button id="equip">Equip both</button></section></dialog>
+<dialog id="journal" aria-labelledby="leafTitle">
 <div id="leafPicture"></div><section><small id="folio"></small><h2 id="leafTitle"></h2>
 <p id="leafA"></p><p id="leafB"></p><p id="leafC" aria-live="polite"></p>
-<nav><button id="pageBack">Back</button><button id="pageClose">Skip</button><button id="pageNext">Next</button></nav></section></dialog>
+<p id="filmText" aria-live="polite"></p><div id="filmTrack"></div><nav><button id="pageBack">Back</button><button id="pageClose">Skip</button><button id="pageNext">Next</button></nav></section></dialog>
 <div id="storyBeat" hidden role="status"><b></b><span></span></div>
     <div id="menu">
       <section class="panel">
@@ -2734,6 +2775,9 @@ function reset() {
   effort = 0;
   smashCount = 0;
   strikeTime=-Infinity;
+  cleanBreak=true;blockedUntil=0;
+  lureMode("place");lure.retries=0;
+  $("cubeRow").classList.remove("show");
   delete $("actionMeter").dataset.beat;
   delete $("act").dataset.hit;
   impactRing.visible=false;
@@ -2888,6 +2932,7 @@ function swap() {
     grounded = true;
     tell("POP! You grew onto the table.");
   } else tell(giant ? "GIANT · Jump twice to slam." : "TINY · Jump twice to glide.");
+  if(!giant&&baitTask())tell(missionStep());
   if(!giant&&stage===2&&!wingStep)tell(mixing()?missionStep():"Bonus · Jump at the arrows, then glide.");
   if(giant&&stage===3&&wingStep===1)tell("Jump twice by the smash target for your wing.");
   sound(giant ? "grow" : "shrink");
@@ -2963,18 +3008,24 @@ $("jump").addEventListener("pointerdown", e => {
   if (e.button === 0) jump();
 });
 $("jump").onclick = e => { if (e.detail === 0) jump() };
+const lure={mode:"place",start:0,retries:0,armed:false};
 let touchAction = false;
 $("act").onpointerdown = (e) => {
   e.preventDefault();
+  if(duel){fireWing();return}
+  if(baitTask()&&!paused&&!$("fightGuide").hidden)return;
+  if(baitTask()&&!paused&&(lure.mode==="dash"||lure.mode==="eat"))lure.armed=true;
   touchAction = true;
   $("act").setPointerCapture(e.pointerId);
-  if (stage === 3 && $("fightGuide").hidden) use();
+  if ((stage === 3||baitTask()) && $("fightGuide").hidden) use();
 };
 $("act").onpointerup=()=>{
+  lure.armed=false;
   if(touchAction)releaseMix();
   touchAction=false;
 };
 $("act").onpointercancel=$("act").onlostpointercapture=()=>{
+  lure.armed=false;
   if(touchAction)mix.charge=0;
   touchAction=false;
 };
@@ -3000,9 +3051,11 @@ $("mute").onclick=()=>{
 };
 soundStatus();
 addEventListener("keydown", (e) => {
-  if($("journal").open)return;
+  if($("journal").open||$("workbench").open)return;
   let k = e.key.toLowerCase();
   if (state !== "play" || (paused && k !== "p")) return;
+  if(baitTask()&&k==="f"&&!e.repeat&&(lure.mode==="dash"||lure.mode==="eat"))lure.armed=true;
+  if(duel&&k==="e"&&!e.repeat)fireWing();
   keys[k] = true;
   if ([" ", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)) e.preventDefault();
   if (!e.repeat && k === " ") {if(clipGame)shootClip();else jump()}
@@ -3014,14 +3067,16 @@ addEventListener("keydown", (e) => {
   if (!e.repeat && k === "l" && state === "play") $("lookMode").click();
   if (!e.repeat && state === "play" && (k === "p" || (k === "escape" && !document.pointerLockElement)))
     togglePause();
-  if (!e.repeat && state === "play" && k === actionKeys[stage] && stage === 3) use();
+  if (!e.repeat && state === "play" && k === actionKeys[stage] && (stage === 3||baitTask())) use();
 });
 addEventListener("keyup",e=>{
   const k=e.key.toLowerCase();
+  if(k==="f")lure.armed=false;
   if(k==="e"&&keys[k])releaseMix();
   keys[k]=false;
 });
 function clearControls() {
+  lure.armed=false;
   pendingTrick = false;
   bufferedUntil = -1;
   keys = {};
@@ -3037,7 +3092,7 @@ function clearControls() {
 }
 function loseFocus() {
   clearControls();
-  if (state === "play" && !paused && !$("journal").open) togglePause();
+  if (state === "play" && !paused && !$("journal").open && !$("workbench").open) togglePause();
 }
 // Mobile browser controls and permission sheets can blur a still-visible game.
 // Release held inputs there. A hidden page always pauses, regardless of event order.
@@ -3467,6 +3522,8 @@ $("controls").append(compass);
 const pinPosition=new T.Vector3();
 const crossings=["Bridge","Bridge","Bridge","Pencil","Ducks"];
 function missionStep(){
+ if(cubes())return "Giant · Smash once, then tap "+(desktop?"R":"SMASH")+" on gold for each remaining cube. The ring repeats.";
+ if(baitTask())return "Tiny · Tap "+(desktop?"F":"BAIT")+" at the marker, back away 1.8 m, then run in and hold "+(desktop?"F":"CATCH")+" while it eats.";
  if(mixing())return "As Tiny, hold "+(desktop?"E":"MIX")+" at the mixer and release in green twice. The needle comes back if you miss.";
  if(clipGame)return "Hit both pins in two shots for a shield. "+(desktop?"Press Space":"Tap FIRE")+" when the arc turns green. Then tip the mug as Giant.";
  const button=desktop?actionKeys[stage].toUpperCase():actions[stage];
@@ -3476,7 +3533,7 @@ function missionStep(){
  return where+". "+(stage%2?"As Giant":"As Tiny")+", "+(stage===3?"tap "+button+" three times.":"hold "+button+" until the bar fills.");
 }
 function pauseInstructions(){
- $("missionHelp").textContent=duel?"Dodge the red lane. As Giant, enter the gold ring and jump twice to smash a plate. Break all five.":
+ $("missionHelp").textContent=duel?"Tiny · Fire on gold with E or FIRE. Vault a charge to reload. Giant · Jump twice in the gold ring for a hammer strike.":
  roaming?"Tiny · Bounce on mint flowers and glide into seeds. Giant · Jump twice inside a ring as it turns gold.":
  "Step "+(stage+1)+"/6 · "+missionStep()+" "+(loss?"Crown missed this run.":wingStep===2?"Finish without a beetle penalty for the crown.":"Crown challenge · Glide through the hoop, slam a barrier and lose no time to beetles.");
 }
@@ -3492,6 +3549,10 @@ function placeRoutePin(){
  pin.hidden=true;
  if(state!=="play"||!$("fightGuide").hidden||inRange())return;
  let [x,z]=currentTarget(),label=goals[stage].split(" · ")[0];
+ if(baitTask()){
+   if(lure.mode==="retreat"||lure.mode==="escape")return;
+   label=lure.mode==="place"?"Drop crumb":"Catch here";
+ }
  if(keyboardExit()){[x,z]=exitPoint;label="Exit keyboard"}
  else if(bridgeReady&&pos.x<3&&x>7){x=3;z=2;label=crossings[chapter]}
  camera.updateMatrixWorld();
@@ -4085,7 +4146,91 @@ function loadJourney(){
 }
 let journey=loadJourney();
 // Paper cutouts share one palette and silhouettes across the eight spreads.
-function paperScene(n){
+// A continuous paper theatre shot followed by a cut to the desk.
+function prologue(repeat,cat,dial,sun){
+  return `<svg viewBox="0 0 600 300" aria-hidden="true" width="100%" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+  <linearGradient id="sunset" x2="0" y2="1"><stop stop-color="#ee7860"/><stop offset=".68" stop-color="#ffdb8b"/></linearGradient>
+  <linearGradient id="flood" x2="0" y2="1"><stop stop-color="#182443"/><stop offset="1" stop-color="#317880"/></linearGradient>
+  </defs>
+  <g id="lens">
+  <rect width="600" height="300" fill="url(#sunset)"/>
+  <g transform="translate(417 110)">${sun}</g>
+  <path fill="#fff6cb" opacity=".7" d="M10 76q18 -20 45 -13q21 -55 62 0q39 -4 45 13Z M443 55q26 -13 41 -9q24 -49 58 0q39 -6 50 9Z"/>
+  <path d="M0 100Q130 192 223 134T420 142T600 102V300H0" fill="#6f9b70"/>
+  <path d="M0 188Q143 118 315 201T600 150V300H0" fill="#25736a"/>
+  <rect id="shadowSky" width="600" height="300" fill="url(#flood)"/>
+  <path d="M0 241Q300 204 600 223V300H0" fill="#123c46"/>
+  ${repeat(17,i=>'<g transform="translate('+(i*83%590)+' '+(245+i*13%40)+')"><path d="M0 0q-8 -30 4 -47" stroke="#6aae76" stroke-width="3" fill="none"/><circle cx="4" cy="-47" r="7" fill="#fff0be"/><circle cx="4" cy="-47" r="3" fill="#f59235"/></g>')}
+  <g transform="translate(181 139)"><path d="M-29 80h58l9 69h-76Z" fill="#ad522e"/>
+  ${dial.replace('<path d="M0 -62','<path id="hands" d="M0 -62')}
+  <circle id="shockHalo" r="90" fill="none" stroke="#fff5aa" stroke-width="4"/>
+  <path id="looseClip" d="M0 -38v67a14 14 0 0 0 28 0v-62a10 10 0 0 0 -20 0v56q0 8 9 4v-50" stroke="#ffc558" stroke-width="5" fill="none" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(418 165)"><g id="pipLeap">${cat.replace('<path d="M31','<path id="tailTip" d="M31').replace('<ellipse cx="-22"','<g id="pipEyes"><ellipse cx="-22"').replace('<path d="M-6 -24','</g><path d="M-6 -24')}</g></g>
+  <g id="rainCurtain">${repeat(90,i=>'<path d="M'+(i*71%668)+' '+(i*53%410-110)+'l-6 16" stroke="#c1edff" stroke-width="2" opacity=".56"/>')}</g>
+  <path d="M0 170Q53 180 69 258Q90 208 126 215L96 263Q300 240 530 265Q492 237 491 204Q535 221 544 249Q558 165 600 163V300H0" fill="#0c2934"/>
+  </g>
+  <g id="underKeys"><rect width="600" height="300" fill="#173947"/>
+  <path d="M0 156h600v144H0" fill="#da8c51"/>
+  ${repeat(12,i=>'<path d="M0 '+(165+12*i)+'q173 -9 303 0t297 1" stroke="#ffc784" stroke-width="2" fill="none"/>')}
+  <path d="M0 143h600v47L0 229" fill="#733e36" opacity=".72"/>
+  <rect y="75" width="600" height="73" rx="12" fill="#09252f"/>
+  <rect y="65" width="600" height="66" rx="10" fill="#156059"/>
+  ${repeat(7,i=>'<g transform="translate('+(i*90-12)+' 10)"><rect y="19" width="82" height="65" rx="9" fill="#b87941"/><rect width="82" height="66" rx="9" fill="#ffdf9f"/><text x="41" y="46" text-anchor="middle" font-size="32" font-weight="bold" fill="#74352d">'+('ASDFGHJ'[i])+'</text></g>')}
+  <g id="foundClip"><path d="M-68 0H55a23 23 0 0 0 0 -46H-55a16 16 0 0 0 0 32H43q17 0 7 -16H-42" stroke="#864224" stroke-width="13" transform="translate(0 6)" fill="none"/><path d="M-68 0H55a23 23 0 0 0 0 -46H-55a16 16 0 0 0 0 32H43q17 0 7 -16H-42" stroke="#ffdb66" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <path d="M74 -71l5 17 16 5 -16 4 -5 17 -5 -17 -16 -4 16 -5Z" fill="#fffada"/></g></g></svg>`;
+}
+let filmFrame=0;
+function endFilm(){
+  cancelAnimationFrame(filmFrame);
+  journal.classList.remove("cinema");
+}
+function startFilm(){
+  journal.classList.add("cinema");
+  $("leafPicture").innerHTML=paperScene(0,true);
+  const lines=[
+    [0,"Tomorrow we move. Our new flat has no garden."],
+    [3.5,"I wanted one last afternoon with Pip. So I jammed the garden clock."],
+    [8,"Tick. I shrink. Tock. I grow. The same minute of rain keeps falling."],
+    [12.9,"Pip is trapped outside. The clip flew under my keyboard. I need it back."]
+  ];
+  const set=(id,value)=>$(id).setAttribute("transform",value);
+  const begin=performance.now();
+  let caption=-1;
+  function draw(now){
+    const t=Math.min(18,(now-begin)*.001);
+    const ramp=(a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
+    function ease(a,b){const x=ramp(a,b);return x*x*(3-2*x)}
+    const zoom=ease(2.9,5.2)-ease(8.5,10.6),pop=ease(7.4,7.55)-ease(7.55,7.94);
+    const scale=1.38+.42*zoom+.15*ease(10,13);
+    const x=411-230*zoom;
+    set("lens","translate(300 150) scale("+scale+") translate("+(-x)+" -149)");
+    set("tailTip","rotate("+(11*Math.sin(t*3))+" 36 32)");
+    set("pipLeap","translate(0 "+(-22*pop)+") rotate("+(5*Math.sin(t*2))+" 0 50)");
+    set("pipEyes","translate(0 -35) scale(1 "+(t%3.2<.15?.09:1)+") translate(0 35)");
+    set("hands","rotate("+(Math.floor(Math.min(6,t))*6+Math.sin(t*53)*4*zoom+ease(7.3,9.6)*1080)+")");
+    const drop=ease(4.8,6.2),fly=ease(7.45,8.4);
+    set("looseClip","translate("+(-170+165*drop+720*fly)+" "+(-140+120*drop-65*Math.sin(fly*3.14))+") rotate("+(-70+94*drop+660*fly)+")");
+    $("shockHalo").style.opacity=pop;
+    set("shockHalo","scale("+(.22+1.9*ramp(7.4,7.94))+")");
+    $("shadowSky").style.opacity=ease(7.6,10)*.87;
+    $("rainCurtain").style.opacity=ease(8,9);
+    set("rainCurtain","translate("+(-35*(t%.35)/.35)+" "+(94*(t%.35)/.35)+")");
+    $("underKeys").style.opacity=ease(12.5,13);
+    set("foundClip","translate("+(740-440*ease(13,14.25))+" "+(212+6*Math.sin(t*4))+") rotate("+(-9+360*(1-ease(13,14.25)))+")");
+    const i=t>=12.9?3:t>=8?2:t>=3.5?1:0;
+    if(caption!==i){
+      caption=i;$("filmText").textContent=lines[i][1];
+      if(i>0)sound(["","switch","grow","collect"][i]);
+    }
+    $("filmTrack").style.transform="scaleX("+t/18+")";
+    if(t<18)filmFrame=requestAnimationFrame(draw);
+  }
+  draw(begin);
+}
+
+function paperScene(n,film=false){
   const repeat=(k,fn)=>Array.from({length:k},(_,i)=>fn(i)).join("");
   const place=(x,y,s,art)=>'<g transform="translate('+x+' '+y+') scale('+s+')">'+art+'</g>';
   const sun='<circle r="91" fill="#ffdb85"/><circle r="76" fill="#fff2b8"/>';
@@ -4103,6 +4248,7 @@ function paperScene(n){
     <path d="M-31 -20l-27 -6m27 12 -25 4M31 -20l27 -6m-27 12 25 4" stroke="#713622" stroke-width="2.5"/>
     <path d="M-35 0q35 15 70 0l-4 14q-31 14 -62 0" fill="#18756b"/><circle cy="20" r="7" fill="#ffdc67"/>
     <ellipse cx="-21" cy="53" rx="17" ry="9" fill="#fff0c7"/><ellipse cx="21" cy="53" rx="17" ry="9" fill="#fff0c7"/>`;
+  if(film)return prologue(repeat,cat,dial,sun);
   const bug=`<g fill="none" stroke="#f8be61" stroke-width="7"><path d="M0 -57v-21"/><circle cx="-13" cy="-82" r="12"/><circle cx="13" cy="-82" r="12"/></g>
     <path d="M-50 -21l-30 -18m30 38 -35 9m55 6 -39 27M50 -21l30 -18M50 -1l35 9m-55 6 39 27" stroke="#143742" stroke-width="12" stroke-linecap="round"/>
     <ellipse cy="-14" rx="62" ry="52" fill="#bd422a"/><path d="M-57 -20Q-58 -60 0 -66Q55 -63 57 -20" fill="#fc7440"/>
@@ -4176,6 +4322,7 @@ let pageIndex=0,reading=false,knocks=0;
 const seenScenes=new Set();
 let furthest=Math.max(journey.area,Math.min(7,Number(readSave("pipPages1"))|0));
 function showLeaf(n){
+  endFilm();
   $("leafPicture").classList.remove("knock");pageIndex=n;knocks=0;
   const [title,a,b,c]=leaves[n];
   $("folio").textContent=n===7?"Epilogue":"0"+(n+1)+"  /  "+areas[n];
@@ -4186,7 +4333,7 @@ function showLeaf(n){
   $("leafPicture").innerHTML=paperScene(n);
   $("pageBack").hidden=!reading||n===0;
   $("pageClose").textContent=reading?"Close":"Skip";
-  $("pageNext").textContent=n===7?"Tap twice":reading?(n<furthest?"Next page":"Close book"):["Find the clip","Follow the prints","Reach the roof","Start the mill","Light the beacon","Find the seeds","Free Rattleback"][n];
+  $("pageNext").textContent=n===7?"Tap twice":reading?(n<furthest?"Next page":"Close book"):["Find the clip","Follow the prints","Reach the roof","Start the mill","Light the beacon","Find the seeds","Build weapons"][n];
   journal.scrollTop=0;
 }
 function openLeaf(n,archive=false){
@@ -4201,13 +4348,16 @@ function openLeaf(n,archive=false){
   reading=archive;
   showLeaf(n);
   journal.showModal();
+  if(!n&&!archive&&!matchMedia("(prefers-reduced-motion:reduce)").matches)startFilm();
   $("pageNext").focus({preventScroll:true});
 }
 function closeLeaf(){
+  endFilm();
   journal.close();
   clearControls();
   last=performance.now();
-  if(!reading&&state==="play"&&desktop&&mouseLook){
+  if(!reading&&pageIndex===6)startBuild();
+  if(!reading&&!bench.open&&state==="play"&&desktop&&mouseLook){
     try{cv.requestPointerLock()?.catch?.(()=>{})}catch{}
   }
 }
@@ -5494,10 +5644,10 @@ function levelFrame(t) {
   const share = T.MathUtils.clamp((visualScale - 0.2) / (GIANT_SCALE - 0.2), 0, 1);
   if (chapter >= 3) {
     room.props.tick(state === "play" ? time * 1000 : t, giant, stage, share);
-    const obj = room.props.ant || room.props.bubble;
+    const obj = room.props.bubble;
     if (obj && stage === 4) {
       obj.position.copy(fly.position);
-      if (chapter === 3) obj.position.y = 0.19;
+
     }
   } else {
     tickWorld(chapter, t);
@@ -5857,6 +6007,19 @@ function makeDesk(g, blocks) {
       ]);
   }
   cast(ant);
+  const crumb=group(11,.015,-1);
+  for(let i=0;i<7;i++){
+    const a=i*2.4;
+    const chip=b(i%2?cream:amber,.16*Math.sin(a),.07+i*.018,.16*Math.cos(a),.16,.14,.17);
+    chip.rotation.set(a,.4,a*.4);
+  }
+  cast(crumb);
+  const boundary=group(11,.04,-1);
+  for(let i=0;i<32;i++){
+    const a=i*tau/32;
+    b(cream,1.8*Math.sin(a),0,1.8*Math.cos(a),.24,.03,.067).rotation.y=a;
+  }
+  cast(boundary);
   const finish = group(13, 0, -5);
   for (let s of [-1, 1]) {
     b(blue, 1.91 * s, 1.16, 0, 0.18, 2.32, 3.62);
@@ -5898,17 +6061,24 @@ function makeDesk(g, blocks) {
     rubber.hi = pad.scale.y * 0.55;
     toys.forEach(([a, o], i) => {
       a.visible = stage < 4 && !(stage === 3 && typeof smashCount !== "undefined" && i < smashCount);
-      a.scale.setScalar(k);
-      o.hi = a.visible ? 1.32 * k : 0;
+      const active=stage===3&&i===smashCount&&giant;
+      a.scale.set(k,k*(active&&strikeBeat()==="hit"?1.15:1),k);
+      a.rotation.y=active?.055*Math.sin(time*18):0;
+      o.hi = a.visible ? 1.32 * a.scale.y : 0;
       o.hx = o.hz = 0.665 * k;
     });
     ant.visible = stage === 4;
-    ant.position.set(
-      11 + 0.85 * Math.sin(t * 0.0016),
-      0.195 + 0.018 * Math.sin(t * 0.038),
-      -1 + 0.85 * Math.cos(t * 0.0016),
-    );
-    ant.rotation.y = t * 0.0016 + Math.PI / 2;
+    crumb.visible=ant.visible&&lure.mode!=="place";
+    boundary.visible=ant.visible&&(lure.mode==="retreat"||lure.mode==="escape");
+    if(ant.visible){
+      const age=time-lure.start;
+      const travel=lure.mode==="dash"?Math.min(1,age/.86):lure.mode==="eat"?1:lure.mode==="escape"?Math.max(0,1-age/.65):0;
+      const u=travel*travel*(3-2*travel);
+      ant.position.set(11.46+2.48*(1-u),.195+.018*Math.sin(time*38),-1+2*(1-u)+.32*Math.sin(u*Math.PI));
+      ant.rotation.y=lure.mode==="escape"?.89:lure.mode==="eat"?-Math.PI/2:-2.25;
+      ant.rotation.x=lure.mode==="eat"?.25+.21*Math.sin(time*14):0;
+      crumb.scale.setScalar(lure.mode==="eat"?1-.2*Math.min(3,age):1);
+    }
     if (stage < 6) finishedAt = 0;
     else if (!finishedAt) finishedAt = performance.now();
     open = finishedAt ? Math.min(1, (performance.now() - finishedAt) * 0.00145) : 0;
@@ -7063,6 +7233,82 @@ function valleyTick(dt){
 
 // Rattleback lives on a watch face suspended above the garden.
 let arena,duel=null;
+// Every route to the watch has already crossed the desk and lit the beacon.
+// Derive the parts from chapter progress so older saves can build both tools.
+const bench=$("workbench");
+let recipe=0;
+function startBuild(){
+  if(!duel||journey.gear===1||journey.area!==6)return;
+  if(document.pointerLockElement)document.exitPointerLock();
+  clearControls();recipe=0;showRecipe();bench.showModal();
+}
+function showRecipe(){
+  $("plan").textContent=recipe===4?"Ready to free Rattleback":recipe<2?"Giant · Spring hammer":"Tiny · Wing blade";
+  $("partHelp").textContent=[
+    "The clock is full of loose parts. Start with the pencil you crossed on the desk.",
+    "Wind the paperclip around the pencil to make a spring-loaded head.",
+    "Fit Rattleback’s brass wing to the hub. It can cut through the plate locks.",
+    "Charge the wing with a spark from the beacon. It will fly back to you.",
+    "Tiny fires at a stunned target. Giant jumps twice to swing the hammer inside the gold ring."
+  ][recipe];
+  for(const b of bench.querySelectorAll("[data-part]")){
+    b.disabled=+b.dataset.part<recipe;
+    $("piece"+b.dataset.part).style.opacity=b.disabled?"1":".14";
+  }
+  $("parts").hidden=recipe===4;
+  $("equip").hidden=recipe!==4;
+  $("buildNote").textContent=recipe+"/4 parts fitted";
+}
+bench.oncancel=e=>e.preventDefault();
+$("parts").onclick=e=>{
+  const part=e.target.closest("[data-part]");
+  if(!part||part.disabled)return;
+  if(+part.dataset.part!==recipe){$("buildNote").textContent="Try the "+["pencil","paperclip","brass wing","spark"][recipe]+" first.";return}
+  recipe++;sound("switch");showRecipe();
+  if(recipe===4)$("equip").focus();
+};
+$("equip").onclick=()=>{
+  if(recipe!==4)return;
+  journey.gear=1;storeJourney();bench.close();clearControls();last=performance.now();sound("collect");
+};
+const hammerReach=4.25;
+function forge(world,brass,enamel,ink){
+  const hammer=new T.Group(),blade=new T.Group();
+  world.add(hammer,blade);
+  const wood=mat(0xff9f24);
+  mesh(new T.CylinderGeometry(.085,.09,1.65,6),wood,0,.61,0,hammer);
+  mesh(new T.CylinderGeometry(.11,.09,.26,8),ink,0,-.12,0,hammer);
+  mesh(new T.CylinderGeometry(.27,.27,1.06,12),enamel,0,1.28,0,hammer).rotation.z=Math.PI/2;
+  for(const s of [-1,1]){
+    mesh(new T.CylinderGeometry(.32,.32,.17,12),brass,s*.5,1.28,0,hammer).rotation.z=Math.PI/2;
+    const foil=ball(.32,brass,s*.34,0,.08,blade);
+    foil.scale.set(1.24,.14,.42);foil.rotation.y=-s*.44;
+  }
+  const points=[];
+  for(let i=0;i<=52;i++)points.push(new T.Vector3(.146*Math.cos(i*.48),.44+i*.011,.146*Math.sin(i*.48)));
+  mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points),52,.031,5,false),brass,0,0,0,hammer);
+  ball(.16,new T.MeshBasicMaterial({color:0x89ffec}),0,0,0,blade);
+  return {hammer,blade};
+}
+function fireWing(){
+  if(!duel||giant||paused||state!=="play"||!duel.ammo||duel.mode!=="stunned"||bench.open||journal.open)return;
+  duel.ammo=false;
+  duel.shot={at:time,from:pos.clone(),to:arena.root.position.clone()};
+  sound("switch");
+}
+function gearTick(){
+  const b=duel,{hammer,blade}=arena;
+  hammer.visible=giant;
+
+  blade.visible=!!b.shot||(!giant&&b.ammo);
+  blade.rotation.y=time*(b.shot?23:3);
+  if(b.shot){
+    const u=Math.min(1,(time-b.shot.at)/.32);
+    blade.position.lerpVectors(b.shot.from,b.shot.to,u);blade.position.y+=.65+Math.sin(u*Math.PI)*1.4;
+    if(u>=1){b.shot=null;strikeBoss(true);sound("hit")}
+  }else blade.position.set(pos.x+.68,pos.y+.65,pos.z);
+}
+
 function buildWatch(){
   const world=new T.Scene();
   world.background=new T.Color(0xffce92);
@@ -7132,11 +7378,11 @@ function buildWatch(){
   for(const side of [-1,1])box(.085,.02,1,stripe,side*1.35,.035,.5,lane);
   const wash=new T.MeshBasicMaterial({color:0xfa3923,transparent:true,opacity:.33,depthWrite:false});
   box(2.68,.008,1,wash,0,.024,.5,lane);
-  const weak=ring(world,3.65,.076,flat(0xfff09a),.07);
+  const weak=ring(world,hammerReach,.076,flat(0xfff09a),.07);
   const heroRing=ring(world,.54,.052,flat(0xfffddd),.085);
   const shadow=mesh(new T.CircleGeometry(1.31,28),new T.MeshBasicMaterial({color:0x243330,transparent:true,opacity:.42}),0,.012,0,world);
   shadow.rotation.x=-Math.PI/2;
-  return {world,root,winding,rim,plates,jaws,glow,weak,lane,stripe,heroRing,shadow,walls:[],blockers:[]};
+  return {...forge(world,brass,enamel,ink),world,root,winding,rim,plates,jaws,glow,weak,lane,stripe,heroRing,shadow,walls:[],blockers:[]};
 }
 function showFieldGuide(boss){
   const guide=$('fightGuide'),key=desktop?'Space':'Jump';
@@ -7144,16 +7390,16 @@ function showFieldGuide(boss){
   const title=boss?'Break Rattleback’s 5 plates':petals===255?'Your garden is in full bloom':'Grow the giant flower';
   const goal=boss?'Dodge his charges and break the five plates trapping his wings.':
     petals===255?'Follow the arrow to the flower at the crossroads.':'Collect eight seeds, then return to the pink flower to face Rattleback.';
-  const tiny=boss?'Step sideways out of the red lane. Dodge until you grow.':
+  const tiny=boss?'Dodge sideways. On gold, '+(desktop?'press E':'tap FIRE')+' to fire your wing. Jump over a charge to reload.':
     'Run onto a mint flower. In the air, press '+key+' to glide into the seed.';
-  const giant=boss?'Dodge, then enter the gold ring. Press '+key+' once to jump and again in midair to slam.':
+  const giant=boss?'Inside the gold ring, press '+key+' twice to swing your hammer.':
     'Follow the orange ring. When it turns gold, press '+key+' twice to slam inside. Repeat for each hit.';
   guide.innerHTML='<b>'+title+'</b><span>'+goal+'</span><span><strong>Tiny</strong> · '+tiny+'</span><span><strong>Giant</strong> · '+giant+'</span><strong>Sizes swap automatically · '+(desktop?'WASD to start':'Move joystick to start')+'</strong>';
 }
 function startDuel(){
   if(!arena)arena=buildWatch();
   roaming=true;
-  duel={mode:'ready',timer:0,hp:5,lives:3,boost:false,vaults:0,dx:0,dz:1,remaining:0,ended:false};
+  duel={ammo:true,shot:null,mode:'ready',timer:0,hp:5,lives:3,boost:false,vaults:0,dx:0,dz:1,remaining:0,ended:false};
   arena.world.add(player,contact,shock,model.userData.dust,model.userData.sparks);
   arena.root.position.set(0,0,-5);arena.root.rotation.set(0,0,0);
   TINY=9;GIANT=11;
@@ -7167,6 +7413,7 @@ function startDuel(){
   $('hint').style.display='none';feedback=0;
 
   showFieldGuide(true);
+  if(!journal.open)startBuild();
 }
 
 function endDuel(){
@@ -7194,12 +7441,12 @@ function endDuel(){
   $('retry').textContent=win?'PLAY AGAIN':'RETRY BOSS';$('end').style.display='grid';
   sound(win?'success':'fail');
 }
-function strikeBoss(){
+function strikeBoss(ranged=false){
   const b=duel,p=arena.root.position;
-  if(!giant||b.mode!=='stunned'){signal('WAIT FOR GOLD',true);return}
-  if(dist(p.x,p.z)>3.65){signal('LAND INSIDE THE RING',true);return}
-  const power=b.boost?2:1;
-  b.hp=Math.max(0,b.hp-power);b.boost=false;
+  if(!ranged&&(!giant||b.mode!=='stunned')){signal('WAIT FOR GOLD',true);return}
+  if(!ranged&&dist(p.x,p.z)>hammerReach){signal('LAND INSIDE THE RING',true);return}
+  const power=!ranged&&b.boost?2:1;
+  b.hp=Math.max(0,b.hp-power);if(!ranged)b.boost=false;
   // Knock the beetle across the face. Deflect it toward the centre at the rim.
   const side=b.hp%2?1:-1;
   let dx=p.x-pos.x-b.dz*side*2.3,dz=p.z-pos.z+b.dx*side*2.3;
@@ -7225,7 +7472,8 @@ function lockLane(){
 function duelTick(dt){
   const b=duel,a=arena,p=a.root.position;
   alertTime-=dt;if(alertTime<=0)danger.hidden=true;
-  if(b.mode!=='ready')b.timer-=dt;
+  gearTick();
+  if(b.mode!=='ready'&&!b.shot)b.timer-=dt;
   if(b.mode==='recoil'){
     const u=1-Math.max(0,b.timer/.62)**2;
     p.set(T.MathUtils.lerp(b.fromX,b.toX,u),1.8*Math.sin(Math.PI*u),T.MathUtils.lerp(b.fromZ,b.toZ,u));
@@ -7247,7 +7495,7 @@ function duelTick(dt){
     if(!b.hit&&!b.cleared&&d<1.35){
       if(pos.y>=1.04){
         b.cleared=true;
-        if(!giant){b.boost=true;b.vaults++;shieldNotice('VAULT · NEXT SLAM ×2')}
+        if(!giant){b.ammo=b.boost=true;b.vaults++;shieldNotice('RELOADED · HAMMER ×2')}
       }else{
         b.hit=true;b.lives--;screenShake=.31;signal('HIT · MOVE SIDEWAYS',true);sound('hit');
       }
@@ -7267,7 +7515,7 @@ function duelTick(dt){
   a.winding.rotation.y+=dt*(rush?18:open?0:5);
   a.jaws.forEach((jaw,i)=>jaw.rotation.y=(i?1:-1)*(.15+.25*Math.sin(time*13)));
   a.plates.forEach((o,i)=>o.visible=i<b.hp);
-  a.weak.visible=open&&giant;a.weak.position.set(p.x,.07,p.z);
+  a.weak.visible=open&&(giant||b.ammo);a.weak.position.set(p.x,.07,p.z);
   a.shadow.position.set(p.x,.012,p.z);
   a.heroRing.position.set(pos.x,.085,pos.z);a.heroRing.scale.setScalar(giant?2.3:1);
   a.heroRing.material.color.setHex(b.boost?0xffdc36:0xd8fffa);
@@ -7275,9 +7523,16 @@ function duelTick(dt){
   a.rim.material.color.copy(a.glow.color);
   a.stripe.color.setHex(b.timer<.36?0xffe49a:0xff3520);
   $('goal').textContent=b.mode==='ready'?'Move to start':locked||rush?'Dodge sideways!':
-    open&&giant?(slamming?'Slamming!':d>3.65?'Enter gold ring':!grounded?(desktop?'Space again!':'Tap SLAM!'):desktop?'Space twice!':'Tap Jump twice!'):
+    open&&giant?(slamming?'Slamming!':d>hammerReach?'Enter gold ring':!grounded?(desktop?'Space again!':'Tap SLAM!'):desktop?'Space twice!':'Tap Jump twice!'):
     giant?'Dodge, then slam':'Dodge until Giant';
   $('score').textContent=b.mode==='ready'?'Read the guide':locked?'Charge in '+b.timer.toFixed(1)+'s':open&&giant?'Slam · '+b.timer.toFixed(1)+'s':b.boost?'Next slam ×2':'Break 5 plates';
+  const shoot=!giant&&open&&b.ammo;
+  $('act').style.display=shoot&&!desktop?'':'none';
+  if(shoot){
+    $('act').textContent='FIRE';$('act').classList.add('ready');
+    $('goal').textContent=desktop?'Fire wing · E':'Tap FIRE';
+    $('score').textContent='Gold · '+b.timer.toFixed(1)+'s';
+  }else if(!giant&&!b.ammo&&b.mode==='hunt')$('score').textContent='Vault to reload';
   $('clock').textContent='♥'.repeat(b.lives);
   $('progress').textContent=(5-b.hp)+'/5 broken';
   $('taskfill').style.width=(5-b.hp)*20+'%';
@@ -7292,7 +7547,7 @@ function placeSlamAim(){
   camera.updateMatrixWorld();
   const p=arena.root.position;
   aimProjection.set(p.x,.07,p.z).project(camera);
-  cue.dataset.ready=dist(p.x,p.z)<=3.65?'yes':'no';
+  cue.dataset.ready=dist(p.x,p.z)<=hammerReach?'yes':'no';
   cue.style.transform='translate('+Math.round((1+aimProjection.x)*innerWidth/2)+'px,'+
     Math.round((1-aimProjection.y)*innerHeight/2)+'px)';
 }
@@ -7340,13 +7595,14 @@ function showSwap(t) {
   transfer.instanceMatrix.needsUpdate = true;
 }
 function currentTarget() {
+  if(baitTask())return targets[4];
   return stage === 4 ? [fly.position.x, fly.position.z] : targets[Math.min(stage, 5)];
 }
 function inRange() {
   return (
     pos.y + 0.12 >= heightAt(...currentTarget()) &&
     giant === !!(stage % 2) &&
-    dist(...currentTarget()) < [chapter ? 1.2 : 1.9, 3.5, 1.5, 3, 1.35, 3.6][stage] &&
+    dist(...currentTarget()) < [chapter ? 1.2 : 1.9, 3.5, 1.5, 3, baitTask()&&lure.mode==="eat"?1.62:1.35, 3.6][stage] &&
     (stage !== 0 || (chapter > 0 && chapter < 3) || pos.y < 0.65)
   );
 }
@@ -7373,25 +7629,75 @@ function finish() {
   advanceStory();
 }
 // The ring and the input window use game time so a pause never spends the beat.
+// Desk challenges run on the simulation clock, including after checkpoint retries.
+function cubes(){return !roaming&&chapter===3&&stage===3}
+function baitTask(){return !roaming&&chapter===3&&stage===4}
+
+let cleanBreak=true,blockedUntil=0;
+function beatDelay(){return smashCount===1?.94:.58}
+function beatAge(){return (time-strikeTime)%(beatDelay()+.64)}
+function lureMode(mode){
+  lure.mode=mode;lure.start=time;
+  if(mode==="place"||mode==="escape")lure.armed=false;
+}
+function lureTick(){
+  if(!baitTask())return;
+  const age=time-lure.start;
+  if(lure.mode==="retreat"&&dist(...targets[4])>=1.8){
+    lureMode("dash");sound("switch");
+  }else if(lure.mode==="dash"&&age>=.86){
+    lureMode("eat");sound("collect");tell("Run to the crumb and hold "+(desktop?"F":"CATCH"));
+  }else if(lure.mode==="eat"&&age>=3.6){
+    lure.retries++;lureMode("escape");tell("It got away! Back up for another try.");
+  }else if(lure.mode==="escape"&&age>=.65)lureMode("retreat");
+}
+function lureHud(near,button){
+  const m=lure.mode,eating=m==="eat",place=m==="place",back=m==="retreat"||m==="escape";
+  const distance=dist(...targets[4]);
+  const label=place?(desktop?"F":"BAIT"):button;
+  const countdown=Math.max(0,3.6-(time-lure.start));
+  const ready=near&&(eating||place);
+  $("act").textContent=place?"BAIT":back?"BACK UP":"CATCH";
+  $("act").classList.toggle("ready",ready);
+  $("act").toggleAttribute("data-hit",near&&eating);
+  $("goal").textContent=place?"Drop a crumb":back?"Move away":eating?"Catch the ant":"Ant incoming";
+  $("score").textContent=giant?"Tiny in "+Math.ceil(phaseLeft)+"s":back?
+    (distance<1.8?"Back up "+(1.8-distance).toFixed(1)+" m":"Stay back"):
+    m==="dash"?"Run in · Hold "+button:(near?"Tap "+label:eating?"Hold "+button:"Follow arrow")+(eating?" · "+countdown.toFixed(1)+"s":"");
+  $("actionMeter").style.display=ready?"block":"none";
+  $("actionLabel").textContent=place?"Tap "+label+" to bait":"Tap "+label+" now!";
+  $("actionFill").style.width=(place?100:countdown/3.6*100)+"%";
+  if(back)compass.style.display="none";
+}
+
 let strikeTime=-Infinity;
 const impactRing=new T.Mesh(new T.TorusGeometry(1,.032,6,48),new T.MeshBasicMaterial({color:0x86ffdc}));
 impactRing.rotation.x=-Math.PI/2;
 impactRing.visible=false;
 scene.add(impactRing);
 function strikeBeat(){
+  if(cubes()&&giant&&smashCount>0&&smashCount<3)return beatAge()<beatDelay()?"wait":"hit";
   if(stage!==3||smashCount!==1||!giant)return "";
   const age=time-strikeTime;
   return age<.7?"wait":age<1.2?"hit":"";
 }
 function showStrikeBeat(near){
   const beat=strikeBeat(),meter=$("actionMeter");
+  const row=$("cubeRow"),show=near&&cubes();
+  if(show||row.classList.contains("show")){
+    row.classList.toggle("show",show);
+    for(let i=0;i<3;i++){
+      row.children[i].classList.toggle("broken",i<smashCount);
+      row.children[i].classList.toggle("next",i===smashCount);
+    }
+  }
   impactRing.visible=!!beat;
   if(!near||!beat){
     if(meter.dataset.beat){delete meter.dataset.beat;delete $("act").dataset.hit}
     if(!beat)return;
   }
-  const open=beat==="hit",u=Math.max(0,1-(time-strikeTime)/.7);
-  impactRing.position.set(targets[3][0],heightAt(...targets[3])+.11,targets[3][1]);
+  const open=beat==="hit",u=Math.max(0,1-(cubes()?beatAge()/beatDelay():(time-strikeTime)/.7));
+  impactRing.position.set(targets[3][0]+(cubes()?(smashCount-1)*1.45:0),heightAt(...targets[3])+(cubes()?1.52:.11),targets[3][1]);
   impactRing.scale.setScalar(1.5+u*2.8);
   impactRing.material.color.setHex(open?0xffcd24:0x86ffdc);
   if(!near)return;
@@ -7557,22 +7863,41 @@ function clipTick(dt){
 
 function use() {
   if (clipGame || !$("fightGuide").hidden || state !== "play" || paused || !inRange()) return;
+  if(baitTask()){
+    if(lure.mode==="place"){
+      lureMode("retreat");sound("switch");tell("Crumb down! Move away until the ant runs in.");return;
+    }
+    if(lure.mode!=="eat")return;
+    lure.armed=false;
+    delete $("act").dataset.hit;
+    if(!lure.retries){setShield(true);shieldNotice("FIRST CATCH · SHIELD READY")}
+  }
+  if(cubes()&&smashCount){
+    if(time<blockedUntil)return;
+    if(strikeBeat()!=="hit"){
+      blockedUntil=time+.22;cleanBreak=false;
+      tell("Too early! Wait for gold.");return;
+    }
+  }
   actionPulse = 1;
   if (stage === 3) {
     screenShake = 0.3;
-    burst(targets[3][0] - 1 + smashCount, 0.7, targets[3][1]);
+    burst(targets[3][0]+(smashCount-1)*(cubes()?1.45:1), 0.7, targets[3][1]);
     sound("hit");
     const perfect=strikeBeat()==="hit";
     crates[smashCount++].visible = false;
-    if(smashCount===1)strikeTime=time;
-    if(perfect){
+    if(smashCount===1||cubes())strikeTime=time;
+    if(cubes()&&smashCount===3&&cleanBreak){
+      setShield(true);shieldNotice("CLEAN TRIPLE · SHIELD READY");
+    }
+    if(perfect&&!cubes()){
       crates[smashCount++].visible=false;
       burst(targets[3][0]+1,.7,targets[3][1]);
       setShield(true);shieldNotice("DOUBLE SMASH · SHIELD READY");
     }
     if(smashCount>=2)showStrikeBeat(false);
     if (smashCount < 3) {
-      tell(smashCount===1?"Hit on gold to break both and earn a shield!":"One more hit!");
+      tell(cubes()?(smashCount===1?"Hit on gold twice for a shield!":"Faster now! Hit on gold."):smashCount===1?"Hit on gold to break both and earn a shield!":"One more hit!");
       return;
     }
     barricade.forEach((o) => (o.visible = false));
@@ -7622,6 +7947,7 @@ function use() {
   }
   if(stage===3){
     gateVisible(false);
+    if(cubes()){tell(wingStep===1?"Jump twice to slam the first cube. Hit the rest on gold.":missionStep());return}
     if(wingStep===1){
       tell("Smash three times. Use a Giant slam for one hit to earn a wing.");
       return;
@@ -7634,8 +7960,8 @@ function use() {
             "",
             "Tip the mug when you grow.",
             "Cross the pencil to the eraser.",
-            "Strike the blocks three times.",
-            "Catch the ant as Tiny.",
+            "Smash once, then hit on gold twice.",
+            missionStep(),
             "Open the box as Giant.",
           ]
         : [
@@ -7746,7 +8072,7 @@ function loop(t) {
   let realDt = Math.max(0, (t - last) / 1000),
     dt = Math.min(0.05, realDt);
   last = t;
-  if(journal.open)return;
+  if(journal.open||bench.open)return;
   audioTick();
   if (realDt > 0.046 && realDt < 1 && ++poorFrames === 32) {
     renderer.setPixelRatio(Math.min(1, devicePixelRatio));
@@ -7841,6 +8167,8 @@ function loop(t) {
     patrolTick(dt);if(taskLeft<=0){fail();return}
     if (grounded && vaultJump) landVault();
     if (grounded && time <= bufferedUntil) jump();
+    lureTick();
+    if(baitTask()&&lure.mode==="eat"&&lure.armed&&(keys.f||touchAction)&&inRange())use();
     let near = inRange();
     let held = !!keys[actionKeys[stage]] || touchAction;
     if (near && held && stage !== 3) actionPulse = Math.max(actionPulse, 0.35);
@@ -7849,7 +8177,7 @@ function loop(t) {
         mix.charge+=dt;
         mix.angle+=dt*(2+speedLevel()*13);
       }else mix.charge=0;
-    }else if (near && held && stage !== 3 && dt>0) {
+    }else if (near && held && stage !== 3 && !baitTask() && dt>0) {
       effort += dt;
       if (effort >= durations[stage]) {
         effort = 0;
@@ -7897,6 +8225,12 @@ function loop(t) {
     $("zone").textContent = "0" + number(chapter) + " / " + names[chapter].toUpperCase();
     drawMap();
     pointToGoal();
+    if(cubes()&&near&&smashCount){
+      const hit=strikeBeat()==="hit";
+      $("goal").textContent="Cube "+(smashCount+1)+"/3";
+      $("score").textContent=hit?"Tap "+button+" now!":"Wait for gold";
+    }
+    if(baitTask())lureHud(near,button);
     let sec = Math.ceil(taskLeft);
     $("clock").textContent = Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
     $("taskfill").style.width = (taskLeft / TASKS[stage]) * 100 + "%";
@@ -7948,7 +8282,13 @@ function loop(t) {
   if(roaming){
     if(duel)placeSlamAim();
     heroFrame(t,dt,moving);
-    if(duel)renderer.render(arena.world,camera);else renderer.render(valley.world,camera);
+    if(duel){
+      const h=arena.hammer;
+      arms[1].getWorldPosition(h.position);
+      h.scale.setScalar(visualScale*.45);
+      h.rotation.set(0,model.rotation.y,slamming?-2.28:waveAge<.38?-2.28+1.58*waveAge/.38:-.7,"YXZ");
+      renderer.render(arena.world,camera);
+    }else renderer.render(valley.world,camera);
     return;
   }
   placeRoutePin();
