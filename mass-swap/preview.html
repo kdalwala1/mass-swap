@@ -3499,9 +3499,9 @@ function walkPhysics(dt,dx,dz) {
   const yawCos=Math.cos(yaw), yawSin=Math.sin(yaw);
   const magnitude=Math.hypot(dx,dz), input=magnitude>.08;
   // Ease a full-stick approach into the first interaction. Keep fine input
-  // and direction intact for both pickups. The lamp has a wider range.
+  // and direction intact for the pickups. The lamp has a wider range.
   let pace=giant?4.1:gliding?5.8:4.9;
-  if(input&&grounded&&!giant&&searching()&&part<2){
+  if(input&&grounded&&!giant&&searching()&&part!==2){
     const gap=dist(...targets[0])-pickupRadius;
     const limit=1.65+3.25*T.MathUtils.smoothstep(gap,-.15,.5);
     pace=Math.min(pace,limit/Math.min(1,magnitude));
@@ -3678,7 +3678,7 @@ function trailHint(n){
   "Follow the arrow to Pip’s bell. Stop inside the ring and tap "+press+" twice.",
   "Pip answered! Power the lamp to find the clip. Stop in the ring by the mug and hold "+press+".",
   "Stop in the lamp ring. As Giant, tap "+press+" when the moving line is inside the green zone.",
-  "Follow the paw prints. As Tiny, slip under the space bar and hold "+press+" to take it."
+  (giant?"Wait by the space bar until you shrink. ":"")+"Go under the keys and hold "+press+" to grab the clip."
  ][n];
 }
 function trailHud(near){
@@ -3692,7 +3692,7 @@ function trailHud(near){
  $("progress").textContent="Clue "+(part+1)+"/4";
  $("goal").textContent=waitingForLamp()?"Wait here":atKeys()?(dist(-10,-1.6)<1.6?"Wait here":"To space bar"):trailNames[part];
  $("score").textContent=giant!==needsGiant()?(giant?"Tiny":"Giant")+" in "+Math.ceil(phaseLeft)+"s":
-  !near?["By the books","Beside the mug","Follow arrow","Under space bar"][part]:
+  !near?["By the books","Beside the mug","Follow arrow",keyboardWaypoint()?"Around keys":"Under the keys"][part]:
   part===0?"Tap "+btn+" · "+bellTaps+"/2":part===2?(beamReady()?"Tap "+btn+" now":"Wait for green"):"Hold "+btn;
  if(!near)return;
  if(part===0){
@@ -3749,7 +3749,20 @@ function keyboardExit(){
   return chapter===3&&stage===1&&!giant&&pos.y<.78&&
     pos.x>-13.2&&pos.x<-6.8&&pos.z>=-8.25&&pos.z< -3.55;
 }
-const exitPoint=[-10,-3];
+const exitPoint=[-10,-3],keyWait=[-10,-1.6],keyRear=[-10,-9.3];
+const keyCorners=[[-14.7,-3],[-5.3,-3],[-14.7,-9.3],[-5.3,-9.3]];
+// Clear the end of a solid riser before steering across the tunnel mouth.
+function keyboardWaypoint(){
+  if(keyboardExit())return exitPoint;
+  if(!searching()||part!==3)return null;
+  if(giant)return keyWait;
+  const side=pos.x+10;
+  if(pos.y>=.78&&Math.abs(side)<4.1&&pos.z>=-8.35&&pos.z< -3.3)return exitPoint;
+  if(Math.abs(side)<3.11)return null;
+  const rear=pos.z< -6;
+  if(pos.z> -3.4||pos.z< -8.7)return rear?keyRear:exitPoint;
+  return keyCorners[(rear?2:0)+(side>0?1:0)];
+}
 // Keep steering along the crossing until the player can turn on solid ground.
 function crossingRoute(x){
   if(!bridgeReady)return null;
@@ -3766,12 +3779,13 @@ function placeRoutePin(){
  if(state!=="play"||!$("fightGuide").hidden||waitingForLamp()||(inRange()&&!backingAway()))return;
  let [x,z]=guideTarget(),label=goals[stage].split(" · ")[0];
  if(searching())label=trailNames[part];
- if(atKeys()){x=-10;z=-1.6;label=dist(x,z)<1.6?"Wait for Tiny":"Space bar"}
+ if(atKeys())label=dist(x,z)<1.6?"Wait for Tiny":"Space bar";
+ else if(searching()&&keyboardWaypoint())label="Around keys";
  if(baitTask()){
    if(backingAway()&&dist(...targets[4])>=1.8)return;
    label=backingAway()?"Exit ring":lure.mode==="place"?"Drop crumb":"Catch here";
  }
- if(keyboardExit()){[x,z]=exitPoint;label="Exit keyboard"}
+ if(keyboardExit())label="Exit keyboard";
  else{
    const path=crossingRoute(x);
    if(path){x=path.x;z=2;label=(path.approach?"Find ":"Cross ")+crossings[chapter]}
@@ -3788,12 +3802,9 @@ function placeRoutePin(){
 function atKeys(){return searching()&&part===3&&giant}
 function pointToGoal() {
   if(waitingForLamp()){compass.style.display="none";return}
-  let [x, z] = keyboardExit()?exitPoint:currentTarget(),
+  let [x, z] = keyboardWaypoint()||currentTarget(),
     d = dist(x, z);
-  if(atKeys()){
-    x=-10;z=-1.6;d=dist(x,z);
-    if(d<1.6){compass.style.display="none";return}
-  }
+  if(atKeys()&&d<1.6){compass.style.display="none";return}
   const path=keyboardExit()?null:crossingRoute(x);
   if(path){x=path.x;z=2}
   let angle = Math.atan2(x - pos.x, pos.z - z) + yaw;
@@ -3880,8 +3891,7 @@ function drawMap() {
   mc.setLineDash([4, 4]);
   mc.beginPath();
   mc.moveTo(X(pos.x), Z(pos.z));
-  if(atKeys())target=[-10,-1.6];
-  if(keyboardExit())mc.lineTo(X(exitPoint[0]),Z(exitPoint[1]));
+
   const path=crossingRoute(target[0]);
   if(path){
     mc.lineTo(X(path.x),Z(2));
@@ -6425,6 +6435,10 @@ function makeDesk(g, blocks) {
     for(let j=-1;j<=1;j++)ell(cream,x+.083*j-.05,0,z-.137-.028*(1-Math.abs(j)),.037,.012,.046);
   }
   cast(prints,false);
+  const waitPad=group(keyWait[0],.036,keyWait[1]);
+  const waitRing=pickupCircle(1.6,.075,0xffca4a,waitPad);
+  const clipPad=group(-10,.036,-6);
+  const clipRing=pickupCircle(pickupRadius,.055,0xffca4a,clipPad);
   const token = group(-10, 0.26, -6);
   stroke(amber, 0.055, [
     [-0.34, 0, 0],
@@ -6585,6 +6599,10 @@ function makeDesk(g, blocks) {
     shade.rotation.y=.4+(stage===0&&part===2?(beamX()-.5)*1.45:0);
     bulb.visible=stage>0||part>=2;
     prints.visible=token.visible;
+    waitPad.visible=token.visible&&giant;
+    if(waitPad.visible)waitRing.material.color.setHex(dist(...keyWait)<1.6?0x8bdfff:0xffca4a);
+    clipPad.visible=token.visible&&!giant;
+    if(clipPad.visible)clipRing.material.color.setHex(inRange()?0x58ffbb:0xffca4a);
     token.rotation.y = 0.55 * Math.sin(t * 0.002);
     token.position.y = 0.28 + 0.075 * Math.sin(t * 0.003);
     drop = stage >= 2 ? Math.min(1, drop + dt * 2.25) : 0;
@@ -8260,7 +8278,7 @@ function inRange() {
   return (
     pos.y + 0.12 >= heightAt(...currentTarget()) &&
     giant === needsGiant() &&
-    dist(...currentTarget()) < [searching()&&part===2 ? lampRadius : searching()&&part<2 ? pickupRadius : chapter ? 1.2 : 1.9, 3.5, 1.5, 3, baitTask()&&lure.mode==="eat"?1.62:1.35, 3.6][stage] &&
+    dist(...currentTarget()) < [searching()&&part===2 ? lampRadius : searching() ? pickupRadius : chapter ? 1.2 : 1.9, 3.5, 1.5, 3, baitTask()&&lure.mode==="eat"?1.62:1.35, 3.6][stage] &&
     (stage !== 0 || (searching()&&part===2) || (chapter > 0 && chapter < 3) || pos.y < 0.65)
   );
 }
@@ -8302,7 +8320,7 @@ function backingAway(){
   return baitTask()&&(lure.mode==="retreat"||lure.mode==="escape");
 }
 function guideTarget(){
-  return backingAway()?antExit:currentTarget();
+  return keyboardWaypoint()||(backingAway()?antExit:currentTarget());
 }
 function lureMode(mode){
   if(mode==="escape"||mode==="retreat"){
