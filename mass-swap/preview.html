@@ -3044,7 +3044,7 @@ function swap() {
     tell("POP! You grew onto the table.");
   } else tell(giant ? (desktop?"GIANT · Space twice to smash tiles!":"GIANT · Tap Jump twice to smash tiles!") : "TINY · Jump twice to glide.");
   if((!giant&&baitTask())||searching())tell(missionStep());
-  if(!giant&&stage===2&&!wingStep)tell(mixing()?missionStep():chapter===3?"Walk across the pencils. For a bonus, jump twice at the arrows to glide.":"Bonus · Jump at the arrows, then glide.");
+  if(!giant&&stage===2&&!wingStep)tell(mixing()?missionStep():chapter===3?"Walk across or jump twice at the arrows. Glide through gold for a wing step, mint for a shield.":"Bonus · Jump at the arrows, then glide.");
   if(giant&&stage===3&&wingStep===1)tell("Jump twice by the smash target for your wing.");
   sound(giant ? "grow" : "shrink");
 }
@@ -7242,6 +7242,11 @@ function makeGate(){
   return frame;
 }
 const wingGate=makeGate();
+const bullseyeRadius=.36;
+const bullseye=mesh(new T.TorusGeometry(bullseyeRadius,.024,6,40),
+  new T.MeshBasicMaterial({color:0x52ffcf}),0,0,0,wingGate);
+bullseye.rotation.y=Math.PI/2;
+bullseye.castShadow=bullseye.receiveShadow=false;
 // Each pair of arrows is a single mesh. Aim toward the middle of the bridge.
 function launchMark(side){
   const pieces=[];
@@ -7267,21 +7272,36 @@ function gateVisible(on){
 function tickGate(oldX,oldY,oldZ){
   gateVisible(stage===2&&bridgeReady&&wingStep===0);
   if(!wingGate.visible)return;
-  for(const mark of launchMarks)mark.position.y=.15+.045*Math.sin(time*5);
+  bullseye.visible=chapter===3&&!giant;
+  for(const mark of launchMarks)mark.position.y=(chapter===3?.33:.15)+.045*Math.sin(time*5);
   const center=wingGate.position;
   const size=giant?.65:1;
   wingGate.scale.setScalar(size);
-  if(giant||!gliding||grounded||oldX===pos.x)return;
+  if(giant||grounded||oldX===pos.x)return;
   // Test the segment through the plane, so fast movement cannot skip the hoop.
   const t=(center.x-oldX)/(pos.x-oldX);
   if(t<=0||t>1)return;
   const y=oldY+(pos.y-oldY)*t+bodyHeight()*.5;
   const z=oldZ+(pos.z-oldZ)*t;
-  if(Math.hypot(y-center.y,z-center.z)>.95)return;
+  const miss=Math.hypot(y-center.y,z-center.z);
+  if(!gliding||miss>.95){
+    if(chapter===3&&alertTime<=0){
+      const hint=!gliding?(desktop?"Press Space twice to glide":"Tap Jump twice to glide"):
+        Math.abs(z-center.z)>.55?"Aim for the middle pencil":"Jump at the arrows";
+      tell(hint+". Try from either side or keep going.");
+    }
+    return;
+  }
   wingStep=1;
   gateVisible(false);
-  signal("WING  1/2  ·  GLIDE");
-  sound("collect");
+  if(chapter===3&&miss<=bullseyeRadius){
+    setShield(true);
+    shieldNotice("WING 1/2 · CENTER · SHIELD");
+  }else{
+    signal("WING  1/2  ·  GLIDE");
+    sound("collect");
+  }
+  if(chapter===3)tell("Press the eraser, then slam a block as Giant for wing step 2.");
 }
 
 // A second jump press activates a different airborne move for each form.
@@ -8684,7 +8704,7 @@ function use() {
   if(chapter===3&&stage===1){beginClip();return}
   if(stage===2){
     const crossing=["the bridge to the switch","the bridge to the mill","the bridge to the lanterns","the pencil to the eraser","the ducks to the mixer"][chapter];
-    tell(chapter===3?"Follow the arrow to the pencils. Walk across or glide through the hoop as Tiny.":chapter===4?"Cross the ducks. At the mixer, release in green twice.":"Cross "+crossing+". Bonus · Glide through the hoop as Tiny.");
+    tell(chapter===3?"Follow the arrow. Walk across or glide as Tiny. Gold earns a wing step. Mint grants a shield (max 1).":chapter===4?"Cross the ducks. At the mixer, release in green twice.":"Cross "+crossing+". Bonus · Glide through the hoop as Tiny.");
     return;
   }
   if(stage===3){
@@ -8958,6 +8978,15 @@ function loop(t) {
     $("score").textContent=near?(stage===3?targetName:effort>0?"Keep holding…":targetName):
       keyboardExit()?"Exit keyboard":nearby&&giant!==!!(stage%2)?required+" in "+Math.ceil(phaseLeft)+"s":
       stage===0?firstHint:stage===2&&pos.x<7?"Cross · "+crossings[chapter]:required+" · Follow arrow";
+    if(chapter===3&&wingGate.visible&&!giant&&!near&&Math.abs(pos.z-2)<1.15){
+      const dxToHoop=5-pos.x;
+      if(dxToHoop*velocity.x>0){
+        if(grounded&&Math.abs(Math.abs(dxToHoop)-2.95)<.72)
+          $("score").textContent=desktop?"Bonus · Space ×2":"Bonus · Jump ×2";
+        else if(!grounded&&Number.isFinite(airborneSince))
+          $("score").textContent=gliding?"Aim for mint":desktop?"Space to glide":"Tap Glide";
+      }
+    }
     if(pencilOpening()){
       $("goal").textContent="Pencil bridge";
       $("score").textContent="Rising… "+Math.floor(100*(1-bridgeOpening))+"%";
@@ -9004,6 +9033,7 @@ function loop(t) {
   const crossing=!roaming&&chapter===3?crossingRoute(target[0]):null;
   if(crossing)marker.position.set(crossing.x,0,2);
   else marker.position.set(target[0], 0, target[1]);
+  arrow.visible=!(chapter===3&&wingGate.visible&&!giant&&Math.abs(pos.x-5)<4&&Math.abs(pos.z-2)<1.15);
   arrow.position.y = 2.5 + Math.sin(t * 0.005) * 0.3 + (stage === 5 ? 2 : 0);
   marker.rotation.y = t * 0.001;
   marker.scale.setScalar(giant ? 1.25 : 0.65);
