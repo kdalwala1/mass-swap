@@ -3044,7 +3044,7 @@ function swap() {
     tell("POP! You grew onto the table.");
   } else tell(giant ? (desktop?"GIANT · Space twice to smash tiles!":"GIANT · Tap Jump twice to smash tiles!") : "TINY · Jump twice to glide.");
   if((!giant&&baitTask())||searching())tell(missionStep());
-  if(!giant&&stage===2&&!wingStep)tell(mixing()?missionStep():"Bonus · Jump at the arrows, then glide.");
+  if(!giant&&stage===2&&!wingStep)tell(mixing()?missionStep():chapter===3?"Walk across the pencils. For a bonus, jump twice at the arrows to glide.":"Bonus · Jump at the arrows, then glide.");
   if(giant&&stage===3&&wingStep===1)tell("Jump twice by the smash target for your wing.");
   sound(giant ? "grow" : "shrink");
 }
@@ -3767,7 +3767,11 @@ function keyboardWaypoint(){
   return keyCorners[(rear?2:0)+(side>0?1:0)];
 }
 // Keep steering along the crossing until the player can turn on solid ground.
+function pencilOpening(){
+  return !roaming&&chapter===3&&stage===2&&bridgeOpening>0;
+}
 function crossingRoute(x){
+  if(pencilOpening())return {x:2.8,exit:7.4,approach:true};
   if(!bridgeReady)return null;
   const forward=x>7&&pos.x<7.15,back=x<3&&pos.x>2.85;
   if(!forward&&!back)return null;
@@ -3791,6 +3795,7 @@ function placeRoutePin(){
  if(keyboardExit())label="Exit keyboard";
  else{
    const path=crossingRoute(x);
+   if(path&&chapter===3)return; // The compass already names this crossing.
    if(path){x=path.x;z=2;label=(path.approach?"Find ":"Cross ")+crossings[chapter]}
  }
  camera.updateMatrixWorld();
@@ -6490,8 +6495,12 @@ function makeDesk(g, blocks) {
   }
   cast(obstacle,true,new T.MeshStandardMaterial({vertexColors:true,roughness:.29}));
   const bridge = group(5, 0, 2);
-  for (let i = -1; i <= 1; i++) pencil(-0.25, -0.36, i * 0.8, [red, amber, blue][i + 1], 5.3, 0.427);
-  cast(bridge);
+  // The flat top of the hexagonal barrel meets the walking surface at y=.24.
+  const pencils=[red,amber,blue].map((color,i)=>{
+    const r=.427;
+    pencil(-.18,.24-r*Math.cos(Math.PI/6),(i-1)*.8,color,3.54,r);
+    return cast(bridge);
+  });
   const pad = group(9, 0, 5),
     rubber = bound(9, 5, 0.91, 0.53, 0.54);
   molded(pink, 0, 0.26, 0, 1.8, 0.52, 1);
@@ -6615,7 +6624,15 @@ function makeDesk(g, blocks) {
     mug.hi = 3.3 * k * (1 - 0.52 * drop);
     mug.hx = mug.hz = 1.25 * k;
     bridge.visible = stage >= 2;
-    bridge.position.y = -0.15 * Math.sin(Math.PI * drop);
+    // Lift the outside rails first, with the center pencil locking in last.
+    // Drive all three from the collision timer so retries open immediately.
+    if(bridge.visible){
+      for(let i=0;i<pencils.length;i++){
+        const delay=i===1?.36:i===2?.18:0;
+        const u=T.MathUtils.smoothstep(1-bridgeOpening,delay,delay+.64);
+        pencils[i].position.y=-3.8*(1-u);
+      }
+    }
     pad.scale.y = stage >= 3 ? 0.2 : k;
     rubber.hi = pad.scale.y * 0.55;
     toys.forEach(([a, o], i) => {
@@ -8667,7 +8684,7 @@ function use() {
   if(chapter===3&&stage===1){beginClip();return}
   if(stage===2){
     const crossing=["the bridge to the switch","the bridge to the mill","the bridge to the lanterns","the pencil to the eraser","the ducks to the mixer"][chapter];
-    tell(chapter===4?"Cross the ducks. At the mixer, release in green twice.":"Cross "+crossing+". Bonus · Glide through the hoop as Tiny.");
+    tell(chapter===3?"Follow the arrow to the pencils. Walk across or glide through the hoop as Tiny.":chapter===4?"Cross the ducks. At the mixer, release in green twice.":"Cross "+crossing+". Bonus · Glide through the hoop as Tiny.");
     return;
   }
   if(stage===3){
@@ -8941,6 +8958,10 @@ function loop(t) {
     $("score").textContent=near?(stage===3?targetName:effort>0?"Keep holding…":targetName):
       keyboardExit()?"Exit keyboard":nearby&&giant!==!!(stage%2)?required+" in "+Math.ceil(phaseLeft)+"s":
       stage===0?firstHint:stage===2&&pos.x<7?"Cross · "+crossings[chapter]:required+" · Follow arrow";
+    if(pencilOpening()){
+      $("goal").textContent="Pencil bridge";
+      $("score").textContent="Rising… "+Math.floor(100*(1-bridgeOpening))+"%";
+    }
     if(near&&mixing()){
       $("goal").textContent=mix.round?"2/2 · Whip":"1/2 · Fold";
       $("score").textContent=onBand()?"Release now!":mix.charge?"Keep holding":"Hold "+button;
@@ -8980,7 +9001,9 @@ function loop(t) {
   wa.rotation.z = Math.sin(t * 0.045) * 0.6;
   wb.rotation.z = -wa.rotation.z;
   let target = guideTarget();
-  marker.position.set(target[0], 0, target[1]);
+  const crossing=!roaming&&chapter===3?crossingRoute(target[0]):null;
+  if(crossing)marker.position.set(crossing.x,0,2);
+  else marker.position.set(target[0], 0, target[1]);
   arrow.position.y = 2.5 + Math.sin(t * 0.005) * 0.3 + (stage === 5 ? 2 : 0);
   marker.rotation.y = t * 0.001;
   marker.scale.setScalar(giant ? 1.25 : 0.65);
