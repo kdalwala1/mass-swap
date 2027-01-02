@@ -1369,7 +1369,10 @@ body:has(#controls.launching) :is(#chaptermap,#zone,#hint,#actionMeter){display:
 
 #scanner{position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);background:#112d33;border:2px solid #dda050;width:185px;border-radius:12px;color:#fff4ce;overflow:hidden}
 #scanner svg{display:block;width:100%;position:relative;z-index:1}
-#scanner::before{content:"";position:absolute;top:0;bottom:0;width:47%;left:var(--beam);transform:translateX(-50%);background:linear-gradient(90deg,transparent,#d67431,transparent)}
+#scanner::before{content:"";position:absolute;inset:0 auto 0 50%;width:var(--window);transform:translateX(-50%);background:#21584c;box-shadow:inset 2px 0 #97edc6,inset -2px 0 #97edc6}
+#scanner::after{content:"";position:absolute;top:0;bottom:0;width:4px;left:var(--beam);transform:translateX(-50%);background:#ffca54;box-shadow:0 0 9px 2px #ffa726}
+#scanner.lit::after{background:white;box-shadow:0 0 8px 3px #77ffc7}
+#controls #act.focusNow{background:#93ffca;color:#0a342c;box-shadow:0 0 0 4px #effff1,0 4px #126048}
 #scanner.lit{border-color:#85ffca}
 #scanner.lit::before{background:#127953}
 
@@ -3662,13 +3665,19 @@ function searching(){return !roaming&&chapter===3&&stage===0}
 function needsGiant(){return searching()?part===2:stage%2===1}
 function directTap(){return searching()&&(part===0||part===2)}
 function beamX(){return .5+.46*Math.sin(time*1.75)}
-function beamReady(){return Math.abs(beamX()-.5)<.235}
+const focusHalfWidth=.235,lampRadius=3.1;
+$("scanner").style.setProperty("--window",200*focusHalfWidth+"%");
+function beamReady(){return Math.abs(beamX()-.5)<focusHalfWidth}
+function waitingForLamp(){
+ return searching()&&part===2&&!giant&&dist(...targets[0])<lampRadius&&pos.y+.12>=heightAt(...targets[0]);
+}
+let scanAdvice="";
 function trailHint(n){
  const press=desktop?"F":["RING","TAKE","FOCUS","GRAB"][n];
  return [
   "Follow the arrow to Pip’s bell. Stop inside the ring and tap "+press+" twice.",
   "Pip answered! Power the lamp to find the clip. Stop in the ring by the mug and hold "+press+".",
-  "Power the lamp as Giant. Tap "+press+" when the beam covers the clip.",
+  "Stop in the lamp ring. As Giant, tap "+press+" when the moving line is inside the green zone.",
   "Follow the paw prints. As Tiny, slip under the space bar and hold "+press+" to take it."
  ][n];
 }
@@ -3676,22 +3685,24 @@ function trailHud(near){
  const on=searching();
  const active=on&&part===2&&near;
  $("scanner").hidden=!active;
+ $("act").classList.toggle("focusNow",active&&beamReady());
  if(!on)return;
  const label=["RING","TAKE","FOCUS","GRAB"][part],btn=desktop?"F":label;
  $("act").textContent=label;
  $("progress").textContent="Clue "+(part+1)+"/4";
- $("goal").textContent=atKeys()?(dist(-10,-1.6)<1.6?"Wait here":"To space bar"):trailNames[part];
+ $("goal").textContent=waitingForLamp()?"Wait here":atKeys()?(dist(-10,-1.6)<1.6?"Wait here":"To space bar"):trailNames[part];
  $("score").textContent=giant!==needsGiant()?(giant?"Tiny":"Giant")+" in "+Math.ceil(phaseLeft)+"s":
   !near?["By the books","Beside the mug","Follow arrow","Under space bar"][part]:
-  part===0?"Tap "+btn+" · "+bellTaps+"/2":part===2?(beamReady()?"Tap "+btn+" now":"Light the clip"):"Hold "+btn;
+  part===0?"Tap "+btn+" · "+bellTaps+"/2":part===2?(beamReady()?"Tap "+btn+" now":"Wait for green"):"Hold "+btn;
  if(!near)return;
  if(part===0){
    $("actionLabel").textContent=bellTaps?"One more tap · "+btn:"Tap "+btn+" twice";
    $("actionFill").style.width=bellTaps?"50%":"0%";
  }else if(active){
+   $("act").classList.toggle("ready",beamReady());
    $("scanner").style.setProperty("--beam",100*beamX()+"%");
    $("scanner").classList.toggle("lit",beamReady());
-   $("actionLabel").textContent=beamReady()?"Tap "+btn+" now!":time<scanMiss?"Miss · try again":"Focus on the clip";
+   $("actionLabel").textContent=beamReady()?"Tap "+btn+" now!":time<scanMiss?scanAdvice:"Watch the moving line";
    $("actionFill").style.width="0%";
  }else if(part===1&&effort>0){
    $("actionLabel").textContent="Keep holding "+btn;
@@ -3708,6 +3719,7 @@ function discover(){
    }
  }
  if(part===2&&!beamReady()){
+   scanAdvice=(beamX()-.5)*Math.cos(time*1.75)<0?"Early · wait for green":"Late · next pass";
    scanMiss=time+.8;return;
  }
  part++;effort=0;retarget();startWindow();saveTask();
@@ -3751,7 +3763,7 @@ function crossingRoute(x){
 function placeRoutePin(){
  const pin=$("routePin");
  pin.hidden=true;
- if(state!=="play"||!$("fightGuide").hidden||(inRange()&&!backingAway()))return;
+ if(state!=="play"||!$("fightGuide").hidden||waitingForLamp()||(inRange()&&!backingAway()))return;
  let [x,z]=guideTarget(),label=goals[stage].split(" · ")[0];
  if(searching())label=trailNames[part];
  if(atKeys()){x=-10;z=-1.6;label=dist(x,z)<1.6?"Wait for Tiny":"Space bar"}
@@ -3775,6 +3787,7 @@ function placeRoutePin(){
 }
 function atKeys(){return searching()&&part===3&&giant}
 function pointToGoal() {
+  if(waitingForLamp()){compass.style.display="none";return}
   let [x, z] = keyboardExit()?exitPoint:currentTarget(),
     d = dist(x, z);
   if(atKeys()){
@@ -6389,6 +6402,8 @@ function makeDesk(g, blocks) {
     b(cream,0,.29,sign*.18,.023,.12,.012);
   }
   cast(cell);cell.rotation.z=Math.PI/2;
+  const lampPad=group(-5,.036,6);
+  const lampReach=pickupCircle(lampRadius,.075,0xffca4a,lampPad);
   const lightBase=group(-5,0,6);
   drum(teal,0,.085,0,.81,.17);
   drum(amber,0,.183,0,.67,.042);
@@ -6563,6 +6578,8 @@ function makeDesk(g, blocks) {
     }
     cell.position.y=.19+.55*lift;
     cell.rotation.z=Math.PI/2-.85*lift;
+    lampPad.visible=onDesk&&stage===0&&part===2;
+    if(lampPad.visible)lampReach.material.color.setHex(waitingForLamp()?0x8bdfff:inRange()&&beamReady()?0x58ffbb:0xffca4a);
     shade.rotation.order="YXZ";
     shade.rotation.x=1.32;
     shade.rotation.y=.4+(stage===0&&part===2?(beamX()-.5)*1.45:0);
@@ -8243,7 +8260,7 @@ function inRange() {
   return (
     pos.y + 0.12 >= heightAt(...currentTarget()) &&
     giant === needsGiant() &&
-    dist(...currentTarget()) < [searching()&&part===2 ? 3.1 : searching()&&part<2 ? pickupRadius : chapter ? 1.2 : 1.9, 3.5, 1.5, 3, baitTask()&&lure.mode==="eat"?1.62:1.35, 3.6][stage] &&
+    dist(...currentTarget()) < [searching()&&part===2 ? lampRadius : searching()&&part<2 ? pickupRadius : chapter ? 1.2 : 1.9, 3.5, 1.5, 3, baitTask()&&lure.mode==="eat"?1.62:1.35, 3.6][stage] &&
     (stage !== 0 || (searching()&&part===2) || (chapter > 0 && chapter < 3) || pos.y < 0.65)
   );
 }
