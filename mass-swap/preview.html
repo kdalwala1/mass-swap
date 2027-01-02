@@ -1300,8 +1300,11 @@
 body:has(#controls.launching) :is(#chaptermap,#zone,#hint,#actionMeter){display:none!important}
 #controls.launching #fireClip,#controls.launching #clipTip{position:absolute;display:block;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));background:#103932f2;color:#fff5d4;border:2px solid #ffda75;border-radius:24px;padding:12px 28px;min-height:48px;font:900 15px system-ui;white-space:nowrap}
 #controls.launching #clipTip{bottom:76px;border:0;padding:6px 12px;font-size:13px;min-height:0;pointer-events:none}
+#controls.launching #fireClip{width:154px;padding-inline:6px}
+#controls.launching #fireClip[aria-disabled="true"]{background:#203434;color:#e1e8dc;border-color:#91a99a}
+#controls.launching #clipTip{width:max-content;max-width:calc(100vw - 24px);white-space:normal;text-align:center}
 #controls.launching #fireClip.aimed{background:#80ffcb;color:#123f37;box-shadow:0 0 18px #70ffce}
-@media(max-height:540px){#controls.launching #fireClip{left:auto;right:15px;transform:none}#controls.launching #clipTip{bottom:12px;left:12px;transform:none;font-size:11px}}
+@media(max-height:540px){#controls.launching #fireClip{left:auto;right:15px;transform:none}#controls.launching #clipTip{bottom:12px;left:12px;transform:none;font-size:11px;max-width:calc(100vw - 192px)}}
 #controls #slamAim{position:absolute;left:0;top:0;width:34px;height:34px;pointer-events:none;margin:-17px;filter:drop-shadow(0 2px 2px #291607);color:#ffcf49}
 #controls #slamAim[data-ready="yes"]{color:#60ffca}
 #slamAim:not([data-ready="yes"]) .hitDot{visibility:hidden}
@@ -8413,6 +8416,9 @@ function showStrikeBeat(near){
 // Use the same trajectory for preview and collision, even after a long frame.
 let clipGame=null,clipSet=null;
 const flightTime=.42;
+function pinHitAt(q,x,arrival){
+  return q.hits.findIndex((down,i)=>!down&&Math.abs(pinX(i,arrival)-x)<=.79);
+}
 function buildClipSet(){
   const world=new T.Scene(),cam=new T.PerspectiveCamera(42,1,.1,80);
   world.background=new T.Color(0x244640);
@@ -8441,8 +8447,9 @@ function buildClipSet(){
   const mug=room.props.obstacle.clone();
   mug.position.set(0,0,-5.25);mug.rotation.set(0,0,0);mug.scale.setScalar(1.32);
   world.add(mug);
-  box(7,.36,.38,ink,0,1,-2.65,world);
-  box(7,.1,.39,brass,0,1.03,-2.63,world);
+  const latch=new T.Group();world.add(latch);
+  box(7,.36,.38,ink,0,1,-2.65,latch);
+  box(7,.1,.39,brass,0,1.03,-2.63,latch);
   const pins=[-1,1].map(side=>{
     const g=new T.Group();world.add(g);
     box(.42,1.5,.4,brass,0,-.38,-.32,g);
@@ -8463,7 +8470,7 @@ function buildClipSet(){
   const shadow=cyl(.26,.26,.015,ink,0,.015,0,world);
   const path=Array.from({length:10},()=>ball(.073,gold,0,0,0,world));
   const aim=hoop(.44,.067,gold,0,1.17,-1.96);
-  return {world,cam,arm,shot,shadow,path,aim,pins,brass,gold,mint};
+  return {world,cam,arm,shot,shadow,path,aim,pins,latch,brass,gold,mint};
 }
 function mugPrompt(){
   const action=desktop?"G":"TIP MUG";
@@ -8481,7 +8488,7 @@ function startMugWindow(){
 function beginClip(){
   if(!clipSet)clipSet=buildClipSet();
   clearControls();
-  clipGame={age:0,angle:0,hits:[false,false],shots:0,flight:null,done:0,notice:"",until:0};
+  clipGame={age:0,angle:0,hits:[false,false],impact:[0,0],shots:0,flight:null,done:0,notice:"",until:0};
   $("controls").classList.add("launching");
   $("hint").style.display="none";feedback=0;
   $("actionMeter").style.display="none";$("routePin").hidden=true;
@@ -8510,9 +8517,9 @@ function clipTick(dt){
   if(!q.flight&&!q.done)q.angle+=dt*(q.shots>=4?1.28:1.74);
   if(q.flight&&q.age-q.flight.at>=flightTime){
     const f=q.flight;
-    const hit=q.hits.findIndex((down,i)=>!down&&Math.abs(pinX(i,f.at+flightTime)-f.x)<=.79);
+    const hit=pinHitAt(q,f.x,f.at+flightTime);
     if(hit>=0){
-      q.hits[hit]=true;sound("collect");
+      q.hits[hit]=true;q.impact[hit]=f.at+flightTime;sound("collect");
       if(q.hits.every(Boolean)){
         q.done=q.age+.48;
         if(q.shots===2)setShield(true);
@@ -8532,26 +8539,38 @@ function clipTick(dt){
     return;
   }
   const x=3.22*Math.sin(q.angle);
-  let lined=false;
+  // Lock the prediction to the actual arrival once the shot leaves the arm.
+  const arrival=(q.flight?.at??q.age)+flightTime;
+  const target=pinHitAt(q,x,arrival);
+  const busy=!!(q.flight||q.done),lined=!busy&&target>=0;
   for(const [i,p] of v.pins.entries()){
-    p.g.visible=!q.hits[i];
-    p.g.position.set(pinX(i,q.age),1.17,-2.39);
-    const ready=!q.hits[i]&&Math.abs(pinX(i,q.age+flightTime)-x)<=.79;
-    p.rim.material=ready?v.mint:v.brass;
-    lined||=ready;
+    const drop=q.hits[i]?T.MathUtils.clamp((q.age-q.impact[i])/.36,0,1):0;
+    p.g.visible=drop<1;
+    p.g.position.set(pinX(i,q.hits[i]?q.impact[i]:q.age),1.17-2.2*drop*drop,-2.39);
+    p.g.rotation.x=-.35*Math.sin(Math.PI*drop);
+    p.rim.material=i===target||q.hits[i]?v.mint:v.brass;
   }
+  v.latch.position.y=q.done?-1.24*T.MathUtils.smoothstep(q.age,q.done-.38,q.done):0;
+  v.aim.visible=!busy;
+  v.shot.visible=v.shadow.visible=!q.done;
   v.arm.rotation.y=-Math.atan2(x,5.9);
   v.arm.rotation.x=q.flight?-.27*Math.sin((q.age-q.flight.at)/flightTime*Math.PI):0;
   v.aim.position.x=x;v.aim.material=lined?v.mint:v.gold;
-  v.path.forEach((dot,i)=>{shotAt(dot,x,(i+1)/11);dot.material=v.aim.material});
+  v.path.forEach((dot,i)=>{dot.visible=!busy;shotAt(dot,x,(i+1)/11);dot.material=v.aim.material});
   shotAt(v.shot,x,q.flight?(q.age-q.flight.at)/flightTime:0);
   v.shadow.position.set(v.shot.position.x,.015,v.shot.position.z);
   $("goal").textContent=q.done?"Unlocked!":"Hit both pins";
-  $("score").textContent=q.age<q.until?q.notice:q.flight?"In flight":lined?"Shoot now!":"Wait for green";
+  $("score").textContent=q.flight?"In flight":lined?"Shoot now!":q.age<q.until?q.notice:"Wait for green";
   $("progress").textContent=q.hits.filter(Boolean).length+"/2 pins";
-  $("fireClip").textContent=desktop?"SPACE · FIRE":lined?"FIRE NOW":"FIRE";
-  $("fireClip").classList.toggle("aimed",lined&&!q.flight);
-  $("clipTip").textContent=q.done?"Next · Tip the mug as Giant":q.age<2.5&&!q.shots?"Use the clip to free the mug and lower the bridge":(desktop?"Press Space":"Tap FIRE")+" when the arc turns green";
+  const fire=$("fireClip");
+  fire.textContent=q.done?"RELEASED":q.flight?"IN FLIGHT":desktop?"SPACE · FIRE":lined?"FIRE NOW":"FIRE";
+  fire.setAttribute("aria-disabled",String(busy));
+  fire.classList.toggle("aimed",lined);
+  const action=desktop?"Press Space":"Tap FIRE";
+  $("clipTip").textContent=q.done?(q.shots===2?"Perfect pair · Shield earned":"Next · Tip the mug as Giant"):
+    q.flight?"Two pins release the mug":lined?action+" now!":
+    !q.shots?action+" on green · 2 shots, 2 hits = shield":
+    q.shots===1&&q.hits.includes(true)?"One more clean hit for a shield":action+" when the arc turns green";
   $("form").textContent=giant?"GIANT":"TINY";
   $("phasecard").classList.toggle("giant",giant);$("phasecard").classList.toggle("tiny",!giant);
   $("phaseTime").textContent=(giant?"Tiny":"Giant")+" in "+Math.ceil(phaseLeft)+"s";
